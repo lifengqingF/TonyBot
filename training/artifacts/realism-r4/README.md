@@ -60,3 +60,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 800ms dev targeted pinky hover +1mm (group hover2mm), recovery pitch .05, C/F/C5 calibrated dev leads, seed20277800 8/8 strict, all64 on/off, no contact faults, worst11ms. Fresh independent40 seed20277900 reserved.
 
 800ms independent seed20277900: 38/40 strict, 320 actual ons/offs. Two scenarios had brief G and B pad contact before their cues in recovery: late recovery descent/settling overshoot across fingers, not erroneous pinky-only target. All timing/hold and other gates pass. Existing 850ms remains fully validated. Need measured velocity/clearance cushioning during recovery settling, not permanent increased hover for all.
+
+800ms measured Jacobian recovery velocity governor gain .015s, development seed20278000: 8/8 strict all64 notes, no contacts/force faults, max13ms. Reserve independent40 seed20278100. No oracle, physical key and note gates unchanged.
