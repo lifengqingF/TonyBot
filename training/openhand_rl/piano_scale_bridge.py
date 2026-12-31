@@ -31,7 +31,7 @@ class Bridge:
     def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18,plant_factory=None,initial_assign=None,initial_reaches=None):
         self.p=TendonPiano(params,roll_net=roll) if plant_factory is None else plant_factory(params,roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64} if initial_assign is None else dict(initial_assign);self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
-        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.;self.coord=None;self.coord_trace=[];self.coord_last=None;self.transition_goal=None
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.contact_faults=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.;self.coord=None;self.coord_trace=[];self.coord_last=None;self.transition_goal=None
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
         pose,reach=feasible_group_pose(p,g,False,reach_options=initial_reaches)
@@ -50,6 +50,17 @@ class Bridge:
     def step(self):
         p=self.p;ev=p.step();f=max(p._contact.values());self.peak=max(self.peak,f);self.breach+=int(f>CONTACT_CAP_N)
         w,b,c,_=p.contacts(self.assign);self.wrong+=w;self.nonpad+=b;self.inter+=c
+        if w or b or f>CONTACT_CAP_N:
+            fvec=np.zeros(6)
+            for j,contact in enumerate(p.data.contact):
+                a,bg=int(contact.geom1),int(contact.geom2)
+                key=p.key_geoms.get(a,p.key_geoms.get(bg))
+                if key is None:continue
+                mujoco.mj_contactForce(p.model,p.data,j,fvec)
+                if fvec[0]<=1e-5:continue
+                digit=p.owner.get(a,p.owner.get(bg))
+                if self.assign.get(digit)!=key or fvec[0]>CONTACT_CAP_N or digit is None or p.pad[digit] not in (a,bg):
+                    self.contact_faults.append(dict(t=float(p.data.time),phase=self.phase,midi=key,digit=digit,assigned=self.assign.get(digit),force=float(fvec[0]),geoms=[p.model.geom(a).name,p.model.geom(bg).name]))
         if c:
             fvec=np.zeros(6)
             for j,contact in enumerate(p.data.contact):
@@ -389,7 +400,7 @@ class Bridge:
         return dict(success=ok,failure=self.failed,expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
             p95_abs_ms=float(np.percentile(np.abs(errors),95)) if errors else None,max_abs_ms=max(map(abs,errors),default=None),
             actual_crossing=cross_ok,min_cross_separation_mm=min((1000*x[2] for x in crossing),default=None),cross_start_x_mm=1000*self.cross[0][1] if self.cross else None,cross_end_x_mm=1000*self.cross[-1][1] if self.cross else None,
-            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions,coord_trace=self.coord_trace)
+            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions,contact_faults=self.contact_faults,coord_trace=self.coord_trace)
 NETS=None
 def init_worker(p1,short,thumb,wrist):
     global NETS
