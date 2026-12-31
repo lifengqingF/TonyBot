@@ -20,3 +20,5 @@ Independent seed20275700, source4689e4d: 40/40 strictly passed, 320/320 physical
 Speed development: unchanged strict adaptive controller, 1150ms interval, cross .40s/recovery .35s, seed20275800 8/8 strict (64 on/off), worst event12ms, zero contact faults. Next fresh independent40 seed20275900.
 
 Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero wrong/nonpad/interdigit/force breach, unchanged acceptance and adaptive sensor-only control. Source5d5a2b8. The 1150ms interval is 8% shorter than the first strict 1250ms baseline. Reproduce with the documented estimator and thumb guard along with cross .40, recover .35 and the same physical stress/local I/O profile, hold tolerance20ms. Next develop a 1050ms interval; faster runs are not passing milestones unless independent40 complete without faults.
+
+1050ms development seed20276000 cross .35 recovery .31, unchanged estimator/guard, 8/8 strict with 64 true ons/offs, max event15ms and zero contact faults. Reserve new independent40 seed20276100.
