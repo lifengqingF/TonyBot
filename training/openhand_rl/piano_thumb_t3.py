@@ -22,7 +22,7 @@ from .common import json_write,sha256,provenance
 NOTES=(60,62,64,65,67)
 DEV_SEED=20270129
 TEST_SEED=20270130
-MODES=("random_single","random_mixed","five_repeat","variable_speed")
+MODES=("random_single","random_mixed","five_repeat","variable_speed","thumb_under")
 SPEEDS_NORMAL=(.065,.11,.16)
 SPEEDS_THUMB=(.065,.11,.15)
 
@@ -188,7 +188,7 @@ def fixtures(seed,per):
             notes=groups[int(rng.integers(len(groups)))];level=j%3 if mode=="variable_speed" else (1+j%2 if mode=="random_mixed" else 2)
             speed_factor=float(rng.uniform(.97,1.03));speeds={d:(SPEEDS_THUMB if d==0 else SPEEDS_NORMAL)[level]*speed_factor for d in FINGERS}
             t=float(rng.uniform(.131,.236));cues=[]
-            counts=([1]*10 if mode=="random_single" else [5]*8 if mode=="five_repeat" else rng.permutation([1,2,3,4,5]*2))
+            counts=([] if mode=="thumb_under" else [1]*10 if mode=="random_single" else [5]*8 if mode=="five_repeat" else rng.permutation([1,2,3,4,5]*2))
             for sz in counts:
                 selected=notes if mode=="five_repeat" else sorted(rng.choice(notes,sz,replace=False))
                 hold=float((.32,.22,.16)[level]+rng.uniform(-.008,.008))
@@ -204,10 +204,13 @@ def init_worker(p1,thumb):
     for n,p in [(NET,p1),(THUMB,thumb)]:n.load_state_dict(torch.load(p,weights_only=True,map_location="cpu"));n.eval()
 def work(job):
     mode,j,notes,level,speeds,cues,params,yaw=job
-    task=FixedTask(NET,THUMB,params,notes,yaw)
-    try:task.play(cues,speeds)
-    except ValueError as e:task.error=str(e)
-    r=task.report()
+    if mode=="thumb_under":
+        r=crossover(NET,THUMB,params,notes,yaw,speed=.12*speeds[0]/.15)
+    else:
+        task=FixedTask(NET,THUMB,params,notes,yaw)
+        try:task.play(cues,speeds)
+        except ValueError as e:task.error=str(e)
+        r=task.report()
     return {"mode":mode,"index":j,"notes":notes,"level":level,"yaw":yaw,"speeds":speeds,
        "params":asdict(params),**{k:v for k,v in r.items() if k!="trace"}}
 def summarize(rows):
@@ -220,7 +223,9 @@ def summarize(rows):
        "inter_finger_contacts":sum(r["inter_finger_contacts"] for r in rows),"force_breach_samples":sum(r["force_breach_samples"] for r in rows),
        "all_rearmed":all(r["all_rearmed"] for r in rows),"max_sync_ms":max(r["max_sync_skew_ms"] for r in rows),
        "max_interval_ms":max(r["max_interval_error_ms"] for r in rows),
-       "max_palm_displacement_mm":max(r["max_palm_displacement_mm"] for r in rows)}
+       "max_palm_displacement_mm":max(r["max_palm_displacement_mm"] for r in rows),
+       "actual_crossing_count":sum(bool(r.get("crossing_actual",False)) for r in rows),
+       "min_index_plane_vertical_separation_mm":min((r["min_vertical_separation_at_index_plane_mm"] for r in rows if r.get("crossing_actual")),default=None)}
 def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument("--p1",type=Path,required=True);a.add_argument("--thumb",type=Path,required=True)
     a.add_argument("--out",type=Path,required=True);a.add_argument("--suite",choices=("dev","test"),required=True)
