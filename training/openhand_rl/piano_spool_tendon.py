@@ -107,8 +107,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.,spool_velocity_ff=0.,thumb_tension_gain=0.,estimate_stiffness=False):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.spool_velocity_ff=float(spool_velocity_ff);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch);self.thumb_tension_gain=float(thumb_tension_gain);self.max_thumb_tension_correction=0.;self.estimate_stiffness=bool(estimate_stiffness);self.stiffness_estimator=None
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.,pitch_reaction_filter=0.,spool_velocity_ff=0.,thumb_tension_gain=0.,estimate_stiffness=False):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.pitch_reaction_filter=float(pitch_reaction_filter);self.filtered_pitch_reaction=0.;self.max_pitch_reaction_correction_Nm=0.;self.spool_velocity_ff=float(spool_velocity_ff);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch);self.thumb_tension_gain=float(thumb_tension_gain);self.max_thumb_tension_correction=0.;self.estimate_stiffness=bool(estimate_stiffness);self.stiffness_estimator=None
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
         qidx=[int(q) for d in self.driven for q in self.fq[d]]
         vidx=[int(v) for d in self.driven for v in self.fv[d]]
@@ -199,7 +199,13 @@ class SpoolTendonPiano(TendonPiano):
         if self.pitch_enabled and self.pitch_reaction_gain:
             # The finger cable reaction adds real pitch torque. Compensate
             # from estimated cable tension, not from a direct joint force.
-            requested[-1]+=self.pitch_reaction_gain*float(control_route@obs['tension'])
+            reaction=float(control_route@obs['tension'])
+            if self.pitch_reaction_filter>0.:
+                self.filtered_pitch_reaction+=(reaction-self.filtered_pitch_reaction)*(1-np.exp(-self.dt/self.pitch_reaction_filter))
+                correction=float(np.clip(self.pitch_reaction_gain*self.filtered_pitch_reaction,-.020,.020))
+            else:correction=self.pitch_reaction_gain*reaction
+            self.max_pitch_reaction_correction_Nm=max(self.max_pitch_reaction_correction_Nm,abs(correction))
+            requested[-1]+=correction
         requested=np.clip(requested,-self.tau_cap,self.tau_cap)
         pair=np.column_stack((cs.preload_N+np.maximum(0.,-requested/np.abs(self.cable_moment[::2])),
                               cs.preload_N+np.maximum(0.,requested/np.abs(self.cable_moment[::2])))).ravel()
@@ -255,7 +261,7 @@ class SpoolTendonPiano(TendonPiano):
         return events
 
     def drive_report(self):
-        return dict(params=asdict(self.spool),estimate_stiffness=self.estimate_stiffness,estimated_thumb_stiffness_N_m=None if self.stiffness_estimator is None else self.stiffness_estimator.value[self.thumb_cable_mask].tolist(),estimated_thumb_stiffness_residual_N_m=None if self.stiffness_estimator is None else np.sqrt(self.stiffness_estimator.variance[self.thumb_cable_mask]).tolist(),stiffness_samples=None if self.stiffness_estimator is None else self.stiffness_estimator.samples[self.thumb_cable_mask].tolist(),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,spool_velocity_ff=self.spool_velocity_ff,thumb_tension_gain=self.thumb_tension_gain,max_thumb_tension_correction_rad=self.max_thumb_tension_correction,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
+        return dict(params=asdict(self.spool),estimate_stiffness=self.estimate_stiffness,estimated_thumb_stiffness_N_m=None if self.stiffness_estimator is None else self.stiffness_estimator.value[self.thumb_cable_mask].tolist(),estimated_thumb_stiffness_residual_N_m=None if self.stiffness_estimator is None else np.sqrt(self.stiffness_estimator.variance[self.thumb_cable_mask]).tolist(),stiffness_samples=None if self.stiffness_estimator is None else self.stiffness_estimator.samples[self.thumb_cable_mask].tolist(),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,pitch_reaction_filter=self.pitch_reaction_filter,max_pitch_reaction_correction_Nm=self.max_pitch_reaction_correction_Nm,spool_velocity_ff=self.spool_velocity_ff,thumb_tension_gain=self.thumb_tension_gain,max_thumb_tension_correction_rad=self.max_thumb_tension_correction,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
             min_tension_N=self.min_tension,max_tension_N=self.max_tension,max_proxy_force=self.max_proxy_force,
             tendon_torque_max_error_Nm=self.torque_mismatch,max_motor_torque_Nm=self.max_motor_torque,
             max_spool_speed_rads=self.max_spool_speed,max_spool_travel_rad=self.max_spool_travel,
