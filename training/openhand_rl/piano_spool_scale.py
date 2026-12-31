@@ -12,8 +12,8 @@ from .piano import PianoKeyParams
 from .common import json_write,provenance,sha256
 
 def worker(job):
-    i,seed,params,spool,yaw,gap,early,cross,recover,prep,margin,quick,thumb_margin,thumb_force_ff,retreat,pitch_lift=job
-    factory=lambda p,r:SpoolTendonPiano(p,roll_net=r,spool=spool,driven=(0,1,2,3,4),pitch=True,depth_margin_mm=margin,thumb_margin_mm=thumb_margin,thumb_force_ff=thumb_force_ff)
+    i,seed,params,spool,yaw,gap,early,cross,recover,prep,margin,quick,thumb_margin,thumb_force_ff,retreat,pitch_lift,payout=job
+    factory=lambda p,r:SpoolTendonPiano(p,roll_net=r,spool=spool,driven=(0,1,2,3,4),pitch=True,depth_margin_mm=margin,thumb_margin_mm=thumb_margin,thumb_force_ff=thumb_force_ff,payout_compensation=payout)
     bridge=b.Bridge(*b.NETS,params,seed,initial_yaw=yaw,plant_factory=factory)
     p=bridge.p
     r=bridge.run(gap=gap,follow=gap,sequence=True,fast=True,early_mm=early,early_yaw=.045,
@@ -30,16 +30,16 @@ def main():
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
     a.add_argument('--seed',type=int,required=True);a.add_argument('--gap',type=float,default=.95);a.add_argument('--count',type=int,default=4)
     a.add_argument('--early',type=float,default=12);a.add_argument('--cross',type=float,default=.26);a.add_argument('--recover',type=float,default=.24)
-    a.add_argument('--prep',type=float,default=0.);a.add_argument('--margin',type=float,default=1.);a.add_argument('--quick',action='store_true');a.add_argument('--thumb-margin',type=float);a.add_argument('--thumb-force-ff',type=float,default=0.);a.add_argument('--retreat',type=float,default=0.);a.add_argument('--pitch-lift',type=float,default=0.)
+    a.add_argument('--prep',type=float,default=0.);a.add_argument('--margin',type=float,default=1.);a.add_argument('--quick',action='store_true');a.add_argument('--thumb-margin',type=float);a.add_argument('--thumb-force-ff',type=float,default=0.);a.add_argument('--retreat',type=float,default=0.);a.add_argument('--pitch-lift',type=float,default=0.);a.add_argument('--route-radius',type=float,default=0.);a.add_argument('--payout',action='store_true')
     a.add_argument('--workers',type=int,default=4)
     cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);jobs=[]
     for i in range(cfg.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        spool=replace(SpoolParams.sample(rng),joint_kp_scale=.12,joint_kd_scale=.18,spool_kp=.04,spool_kd=.003)
-        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.gap,cfg.early,cfg.cross,cfg.recover,cfg.prep,cfg.margin,cfg.quick,cfg.thumb_margin,cfg.thumb_force_ff,cfg.retreat,cfg.pitch_lift))
+        spool=replace(SpoolParams.sample(rng),joint_kp_scale=.12,joint_kd_scale=.18,spool_kp=.04,spool_kd=.003,wrist_route_radius=cfg.route_radius)
+        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.gap,cfg.early,cfg.cross,cfg.recover,cfg.prep,cfg.margin,cfg.quick,cfg.thumb_margin,cfg.thumb_force_ff,cfg.retreat,cfg.pitch_lift,cfg.payout))
     paths=(cfg.p1,cfg.short,cfg.thumb,cfg.wrist);rows=[]
     with ProcessPoolExecutor(max_workers=cfg.workers,initializer=b.init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r);print(i,r['success'],r['failure'],r['observed'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],'timing',r['max_abs_ms'],flush=True)
-    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,gap=cfg.gap,count=cfg.count,early=cfg.early,cross=cfg.cross,recover=cfg.recover,prep=cfg.prep,margin=cfg.margin,thumb_margin=cfg.thumb_margin,thumb_force_ff=cfg.thumb_force_ff,retreat=cfg.retreat,pitch_lift=cfg.pitch_lift,quick=cfg.quick,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
+    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,gap=cfg.gap,count=cfg.count,early=cfg.early,cross=cfg.cross,recover=cfg.recover,prep=cfg.prep,margin=cfg.margin,thumb_margin=cfg.thumb_margin,thumb_force_ff=cfg.thumb_force_ff,retreat=cfg.retreat,pitch_lift=cfg.pitch_lift,route_radius=cfg.route_radius,payout=cfg.payout,quick=cfg.quick,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
 if __name__=='__main__':main()
