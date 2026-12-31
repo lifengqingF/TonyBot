@@ -1,0 +1,6751 @@
+{
+  "suite": "dev",
+  "seed": 8441,
+  "model_sha256": "2a64c63e3162bd07c66c8d6465221996acc8614af7fd543f81b6ea57c8bd6cc7",
+  "summary": [
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.45,
+      "p95_s": 2.45,
+      "median_peak_force_N": 4.604614749134747,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "n": 12,
+      "wins": 9,
+      "median_s": 2.0,
+      "p95_s": 2.0,
+      "median_peak_force_N": 4.596254300830566,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {
+        "hold_drift": 3
+      }
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.05,
+      "p95_s": 2.05,
+      "median_peak_force_N": 6.479059542325457,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "n": 12,
+      "wins": 9,
+      "median_s": 6.5,
+      "p95_s": 6.5,
+      "median_peak_force_N": 7.343003962191913,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {
+        "hold_drift": 3
+      }
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.45,
+      "p95_s": 2.45,
+      "median_peak_force_N": 4.511859718340906,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "n": 12,
+      "wins": 9,
+      "median_s": 2.0,
+      "p95_s": 2.0,
+      "median_peak_force_N": 4.595286149618145,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {
+        "hold_drift": 3
+      }
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.0,
+      "p95_s": 2.0,
+      "median_peak_force_N": 6.455211007460193,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "n": 12,
+      "wins": 9,
+      "median_s": 6.4,
+      "p95_s": 6.45,
+      "median_peak_force_N": 8.062668931573477,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {
+        "hold_drift": 3
+      }
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.45,
+      "p95_s": 2.45,
+      "median_peak_force_N": 4.511859718340906,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.0,
+      "p95_s": 2.0,
+      "median_peak_force_N": 6.552958270584481,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.2,
+      "p95_s": 2.2,
+      "median_peak_force_N": 7.615104264617413,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 6.6,
+      "p95_s": 6.6,
+      "median_peak_force_N": 8.18030459375603,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.45,
+      "p95_s": 2.45,
+      "median_peak_force_N": 4.514075217592721,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.0,
+      "p95_s": 2.0,
+      "median_peak_force_N": 6.55522562386187,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 2.2,
+      "p95_s": 2.2,
+      "median_peak_force_N": 7.617955521415778,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "n": 12,
+      "wins": 12,
+      "median_s": 6.6,
+      "p95_s": 6.6,
+      "median_peak_force_N": 8.189142048071583,
+      "drops": 0,
+      "unsafe": 0,
+      "reasons": {}
+    }
+  ],
+  "gates": {
+    "fixed": false,
+    "force": false,
+    "teacher": true,
+    "hybrid": true
+  },
+  "scenarios": [
+    {
+      "id": "dev_000",
+      "scenario": {
+        "friction": 0.8651937307527919,
+        "mass": 0.08960731030231146,
+        "radius": 0.030043232157153228,
+        "offset_x": 0.0006026904297860376,
+        "offset_y": -0.00015582708712054449,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_001",
+      "scenario": {
+        "friction": 0.9875494738649602,
+        "mass": 0.07856981093133918,
+        "radius": 0.029642998867093068,
+        "offset_x": 0.0006643298592475457,
+        "offset_y": 0.0005971146054826345,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_002",
+      "scenario": {
+        "friction": 0.9416432343529695,
+        "mass": 0.0887798854467239,
+        "radius": 0.030396360125670947,
+        "offset_x": 0.0008304485181752806,
+        "offset_y": 0.00018643084826656942,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_003",
+      "scenario": {
+        "friction": 0.9519230355442878,
+        "mass": 0.08074322528108481,
+        "radius": 0.03080722134749273,
+        "offset_x": 0.00019630711935845926,
+        "offset_y": -0.0006479169987317295,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_004",
+      "scenario": {
+        "friction": 0.9683956499512223,
+        "mass": 0.10664432665839121,
+        "radius": 0.02946571540439924,
+        "offset_x": -2.564716936428546e-05,
+        "offset_y": 0.000376235548509241,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_005",
+      "scenario": {
+        "friction": 0.7517113164909314,
+        "mass": 0.08793954175604318,
+        "radius": 0.029661581141637614,
+        "offset_x": -0.00010565766274190128,
+        "offset_y": -0.00017725424517897115,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_006",
+      "scenario": {
+        "friction": 0.8078330741577961,
+        "mass": 0.12255551091559783,
+        "radius": 0.0294755780393778,
+        "offset_x": 0.0008905661326732274,
+        "offset_y": -0.0009155310018393772,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_007",
+      "scenario": {
+        "friction": 0.8502677726023591,
+        "mass": 0.10846232113190035,
+        "radius": 0.030229577201666996,
+        "offset_x": 0.0003340297203591556,
+        "offset_y": -0.0002559186213434186,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_008",
+      "scenario": {
+        "friction": 0.8697566406714481,
+        "mass": 0.07715157979154845,
+        "radius": 0.030320318012268345,
+        "offset_x": -0.0003076749891992252,
+        "offset_y": -0.0003983411906065637,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_009",
+      "scenario": {
+        "friction": 0.9723644798753265,
+        "mass": 0.09038976377094342,
+        "radius": 0.029318795673370424,
+        "offset_x": -0.0008954280603796958,
+        "offset_y": 1.2845223685088291e-05,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_010",
+      "scenario": {
+        "friction": 0.9625756281171491,
+        "mass": 0.08738672258604152,
+        "radius": 0.030910532898794245,
+        "offset_x": -0.0007714611316194935,
+        "offset_y": -0.0009306403019282817,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "id": "dev_011",
+      "scenario": {
+        "friction": 0.9354319230147496,
+        "mass": 0.09463124157736508,
+        "radius": 0.03019018546267982,
+        "offset_x": 8.972415133370925e-06,
+        "offset_y": -0.0003696658241530466,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    }
+  ],
+  "results": [
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.608101573252168,
+      "max_hold_drift_m": 0.00034655474126978547,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.608101573252168,
+          "max_slip_m": 0.00031301694297896753,
+          "hold_drift_m": 0.00034655474126978547,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.6156667391394155,
+      "max_hold_drift_m": 0.00032482129808715596,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.6156667391394155,
+          "max_slip_m": 0.00032516187384829166,
+          "hold_drift_m": 0.00032482129808715596,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.631075665291423,
+      "max_hold_drift_m": 0.00034467795163623964,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.631075665291423,
+          "max_slip_m": 0.00039628364893156006,
+          "hold_drift_m": 0.00034467795163623964,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.675884024526125,
+      "max_hold_drift_m": 0.0003299981246704859,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.675884024526125,
+          "max_slip_m": 0.00023447645764744867,
+          "hold_drift_m": 0.0003299981246704859,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.520512088697648,
+      "max_hold_drift_m": 0.000386079672208666,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.520512088697648,
+          "max_slip_m": 0.00020727364678247264,
+          "hold_drift_m": 0.000386079672208666,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.600308734465548,
+      "max_hold_drift_m": 0.0027734645815930435,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.600308734465548,
+          "max_slip_m": 6.936345664051294e-05,
+          "hold_drift_m": 0.0027734645815930435,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.605374763603151,
+      "max_hold_drift_m": 0.002620036272782961,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.605374763603151,
+          "max_slip_m": 6.606371360018348e-05,
+          "hold_drift_m": 0.002620036272782961,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.623826176243307,
+      "max_hold_drift_m": 0.0027588709627979014,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.623826176243307,
+          "max_slip_m": 6.900820467280233e-05,
+          "hold_drift_m": 0.0027588709627979014,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.665989868582063,
+      "max_hold_drift_m": 0.0026627606696871774,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.665989868582063,
+          "max_slip_m": 6.717000594542684e-05,
+          "hold_drift_m": 0.0026627606696871774,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_004",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.5105338153559575,
+      "max_hold_drift_m": 0.0030143021834973275,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.5105338153559575,
+          "max_slip_m": 7.738233202928723e-05,
+          "hold_drift_m": 0.0030143021834973275,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.421024158881404,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.421024158881404,
+          "max_slip_m": 0.0009220905870333006,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.327277635092255,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.327277635092255,
+          "max_slip_m": 0.0008373337235399454,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.3892382655338125,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.3892382655338125,
+          "max_slip_m": 0.0009050628614841094,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.300301969240175,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.300301969240175,
+          "max_slip_m": 0.0008716279601451943,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.663649485350438,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.663649485350438,
+          "max_slip_m": 0.0010389748303905146,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.179836759039882,
+      "max_hold_drift_m": 0.0027732575406398657,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.608101573252168,
+          "max_slip_m": 0.00031301694297896753,
+          "hold_drift_m": 0.00034655474126978547,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.600342889565479,
+          "max_slip_m": 6.93554765421514e-05,
+          "hold_drift_m": 0.0027732575406398657,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.179836759039882,
+          "max_slip_m": 0.0013226157438914756,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.419832958536821,
+      "max_hold_drift_m": 0.002614759430187042,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.6156667391394155,
+          "max_slip_m": 0.00032516187384829166,
+          "hold_drift_m": 0.00032482129808715596,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.606173308921101,
+          "max_slip_m": 6.58687650299238e-05,
+          "hold_drift_m": 0.002614759430187042,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.1,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.419832958536821,
+          "max_slip_m": 0.0010166989065256398,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.370400509997543,
+      "max_hold_drift_m": 0.0027585430473414992,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.631075665291423,
+          "max_slip_m": 0.00039628364893156006,
+          "hold_drift_m": 0.00034467795163623964,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.623893271225317,
+          "max_slip_m": 6.899474217477458e-05,
+          "hold_drift_m": 0.0027585430473414992,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.370400509997543,
+          "max_slip_m": 0.0013121270558015285,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.468580719466092,
+      "max_hold_drift_m": 0.0026580618744113612,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.675884024526125,
+          "max_slip_m": 0.00023447645764744867,
+          "hold_drift_m": 0.0003299981246704859,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.666725995308304,
+          "max_slip_m": 6.69995216559625e-05,
+          "hold_drift_m": 0.0026580618744113612,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.468580719466092,
+          "max_slip_m": 0.001136783474149097,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_004",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.520512088697648,
+      "max_hold_drift_m": 0.0030145742322526805,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.520512088697648,
+          "max_slip_m": 0.00020727364678247264,
+          "hold_drift_m": 0.000386079672208666,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.510586691403647,
+          "max_slip_m": 7.739093629671802e-05,
+          "hold_drift_m": 0.0030145742322526805,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.52172445485296,
+      "max_hold_drift_m": 0.00033759371733509743,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.52172445485296,
+          "max_slip_m": 0.00027855911939042414,
+          "hold_drift_m": 0.00033759371733509743,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.518575374387568,
+      "max_hold_drift_m": 0.0003244544289101172,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.518575374387568,
+          "max_slip_m": 0.0002884404334629504,
+          "hold_drift_m": 0.0003244544289101172,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521364566453712,
+      "max_hold_drift_m": 0.00035431044109355446,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521364566453712,
+          "max_slip_m": 0.00036993356300006575,
+          "hold_drift_m": 0.00035431044109355446,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51055907619347,
+      "max_hold_drift_m": 0.0003297730430014484,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51055907619347,
+          "max_slip_m": 0.00015006333655959988,
+          "hold_drift_m": 0.0003297730430014484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.508844466261177,
+      "max_hold_drift_m": 0.00039499612172652523,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.508844466261177,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.00039499612172652523,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.59922246301031,
+      "max_hold_drift_m": 0.0028168366455109174,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.59922246301031,
+          "max_slip_m": 8.362618962651077e-05,
+          "hold_drift_m": 0.0028168366455109174,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.604268216035873,
+      "max_hold_drift_m": 0.0026672692574485754,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.604268216035873,
+          "max_slip_m": 7.986410432952623e-05,
+          "hold_drift_m": 0.0026672692574485754,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.62266856286589,
+      "max_hold_drift_m": 0.002819507709828308,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.62266856286589,
+          "max_slip_m": 8.211461588994349e-05,
+          "hold_drift_m": 0.002819507709828308,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.664472885140669,
+      "max_hold_drift_m": 0.002737599564163836,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.664472885140669,
+          "max_slip_m": 8.49335643167948e-05,
+          "hold_drift_m": 0.002737599564163836,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_004",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.523696707816596,
+      "max_hold_drift_m": 0.003020997818310577,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.523696707816596,
+          "max_slip_m": 8.360676745709424e-05,
+          "hold_drift_m": 0.003020997818310577,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.621983722109672,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.621983722109672,
+          "max_slip_m": 0.0009429198488208476,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.1388013843035445,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.1388013843035445,
+          "max_slip_m": 0.0008528210894370624,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.165519341706669,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.165519341706669,
+          "max_slip_m": 0.0009320801275748035,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.108700440702709,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.108700440702709,
+          "max_slip_m": 0.000845653406322361,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.761428609346694,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.761428609346694,
+          "max_slip_m": 0.0010064116607962103,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.135690309662833,
+      "max_hold_drift_m": 0.0027856821272650724,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.52172445485296,
+          "max_slip_m": 0.00027855911939042414,
+          "hold_drift_m": 0.00033759371733509743,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.526316649401964,
+          "max_slip_m": 7.481408129300216e-05,
+          "hold_drift_m": 0.0027856821272650724,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.135690309662833,
+          "max_slip_m": 0.0013090788320145705,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.3,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.008311403894863,
+      "max_hold_drift_m": 0.0026230130671543246,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.518575374387568,
+          "max_slip_m": 0.0002884404334629504,
+          "hold_drift_m": 0.0003244544289101172,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.516742270774998,
+          "max_slip_m": 7.227562472046422e-05,
+          "hold_drift_m": 0.0026230130671543246,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.008311403894863,
+          "max_slip_m": 0.0010081959461531943,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.4,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.117026459252088,
+      "max_hold_drift_m": 0.002752281343172177,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521364566453712,
+          "max_slip_m": 0.00036993356300006575,
+          "hold_drift_m": 0.00035431044109355446,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.517164928509604,
+          "max_slip_m": 7.617380248034158e-05,
+          "hold_drift_m": 0.002752281343172177,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.117026459252088,
+          "max_slip_m": 0.0012700156408228293,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.170640974378106,
+      "max_hold_drift_m": 0.002646339978415883,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51055907619347,
+          "max_slip_m": 0.00015006333655959988,
+          "hold_drift_m": 0.0003297730430014484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.513032348165835,
+          "max_slip_m": 7.05162927014264e-05,
+          "hold_drift_m": 0.002646339978415883,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.170640974378106,
+          "max_slip_m": 0.0011109918180828766,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_004",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.5096959066469315,
+      "max_hold_drift_m": 0.0030103317334001676,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.508844466261177,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.00039499612172652523,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.5096959066469315,
+          "max_slip_m": 8.142179623626439e-05,
+          "hold_drift_m": 0.0030103317334001676,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.52172445485296,
+      "max_hold_drift_m": 0.00033759371733509743,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.52172445485296,
+          "max_slip_m": 0.00027855911939042414,
+          "hold_drift_m": 0.00033759371733509743,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.518575374387568,
+      "max_hold_drift_m": 0.0003244544289101172,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.518575374387568,
+          "max_slip_m": 0.0002884404334629504,
+          "hold_drift_m": 0.0003244544289101172,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521364566453712,
+      "max_hold_drift_m": 0.00035431044109355446,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521364566453712,
+          "max_slip_m": 0.00036993356300006575,
+          "hold_drift_m": 0.00035431044109355446,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51055907619347,
+      "max_hold_drift_m": 0.0003297730430014484,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51055907619347,
+          "max_slip_m": 0.00015006333655959988,
+          "hold_drift_m": 0.0003297730430014484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.508844466261177,
+      "max_hold_drift_m": 0.00039499612172652523,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.508844466261177,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.00039499612172652523,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.559620263708074,
+      "max_hold_drift_m": 0.0016334027603986158,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.559620263708074,
+          "max_slip_m": 0.00014080343492270343,
+          "hold_drift_m": 0.0016334027603986158,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.553065340450047,
+      "max_hold_drift_m": 0.001596927525072519,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.553065340450047,
+          "max_slip_m": 0.000147599247998461,
+          "hold_drift_m": 0.001596927525072519,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.56078398112847,
+      "max_hold_drift_m": 0.0016382323723963018,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.56078398112847,
+          "max_slip_m": 0.00014239408109462324,
+          "hold_drift_m": 0.0016382323723963018,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.552851200718915,
+      "max_hold_drift_m": 0.001665280153205301,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.552851200718915,
+          "max_slip_m": 0.00014080509069684644,
+          "hold_drift_m": 0.001665280153205301,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.556734459339172,
+      "max_hold_drift_m": 0.0019428761539701926,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.556734459339172,
+          "max_slip_m": 0.00015042081656268518,
+          "hold_drift_m": 0.0019428761539701926,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.585294386246857,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.585294386246857,
+          "max_slip_m": 0.000906004155298813,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.601240921453911,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.601240921453911,
+          "max_slip_m": 0.0007309267332934482,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.549708891111778,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.549708891111778,
+          "max_slip_m": 0.0008788906089985382,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.578071915532336,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.578071915532336,
+          "max_slip_m": 0.0007189942113928086,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.909243254486853,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.909243254486853,
+          "max_slip_m": 0.0008207258129897356,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.041443599304671,
+      "max_hold_drift_m": 0.0016032175518379307,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.52172445485296,
+          "max_slip_m": 0.00027855911939042414,
+          "hold_drift_m": 0.00033759371733509743,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.54690624101083,
+          "max_slip_m": 0.00015570286283593182,
+          "hold_drift_m": 0.0016032175518379307,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.041443599304671,
+          "max_slip_m": 0.0012648088911094543,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.206963813235015,
+      "max_hold_drift_m": 0.001540183742095957,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.518575374387568,
+          "max_slip_m": 0.0002884404334629504,
+          "hold_drift_m": 0.0003244544289101172,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.544539563372316,
+          "max_slip_m": 0.00016465387028705698,
+          "hold_drift_m": 0.001540183742095957,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.206963813235015,
+          "max_slip_m": 0.0011082107305781523,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.011412707388049,
+      "max_hold_drift_m": 0.001569893257941454,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521364566453712,
+          "max_slip_m": 0.00036993356300006575,
+          "hold_drift_m": 0.00035431044109355446,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.550401001068951,
+          "max_slip_m": 0.0001553026829289266,
+          "hold_drift_m": 0.001569893257941454,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.011412707388049,
+          "max_slip_m": 0.001235611137462761,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.153645374277044,
+      "max_hold_drift_m": 0.0015621786041729723,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51055907619347,
+          "max_slip_m": 0.00015006333655959988,
+          "hold_drift_m": 0.0003297730430014484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.551027843810884,
+          "max_slip_m": 0.00016048470192795816,
+          "hold_drift_m": 0.0015621786041729723,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.153645374277044,
+          "max_slip_m": 0.0010768767302802664,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.556810105745754,
+      "max_hold_drift_m": 0.0019277368762912867,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.508844466261177,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.00039499612172652523,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.553922339231293,
+          "max_slip_m": 0.00015100331565673047,
+          "hold_drift_m": 0.0019277368762912867,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.556810105745754,
+          "max_slip_m": 0.001221670806970668,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521413170295474,
+      "max_hold_drift_m": 0.0003386825175677423,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521413170295474,
+          "max_slip_m": 0.0002784920782336424,
+          "hold_drift_m": 0.0003386825175677423,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.515840308395715,
+      "max_hold_drift_m": 0.00032572714156437025,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.515840308395715,
+          "max_slip_m": 0.0002884200213784716,
+          "hold_drift_m": 0.00032572714156437025,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.519820637017733,
+      "max_hold_drift_m": 0.0003554391547836545,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.519820637017733,
+          "max_slip_m": 0.0003703020472787782,
+          "hold_drift_m": 0.0003554391547836545,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.511064889540175,
+      "max_hold_drift_m": 0.0003308477900862207,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511064889540175,
+          "max_slip_m": 0.000150029679531271,
+          "hold_drift_m": 0.0003308477900862207,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.35,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.510067988753287,
+      "max_hold_drift_m": 0.0003962515142486484,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.510067988753287,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.0003962515142486484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.564281379131374,
+      "max_hold_drift_m": 0.0016291048203034106,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.564281379131374,
+          "max_slip_m": 0.0001417301247550174,
+          "hold_drift_m": 0.0016291048203034106,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.562780114662886,
+      "max_hold_drift_m": 0.0015908118748553786,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.562780114662886,
+          "max_slip_m": 0.0001484555492184711,
+          "hold_drift_m": 0.0015908118748553786,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.5673169437509,
+      "max_hold_drift_m": 0.0016336821946175352,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.5673169437509,
+          "max_slip_m": 0.00014328746999347721,
+          "hold_drift_m": 0.0016336821946175352,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.557835230182249,
+      "max_hold_drift_m": 0.001661829360298894,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.557835230182249,
+          "max_slip_m": 0.00014171882713054305,
+          "hold_drift_m": 0.001661829360298894,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.55108642525769,
+      "max_hold_drift_m": 0.0019410228664251273,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.55108642525769,
+          "max_slip_m": 0.0001513784603937159,
+          "hold_drift_m": 0.0019410228664251273,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.5876603417342725,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.5876603417342725,
+          "max_slip_m": 0.0009062802279854644,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.604474222255153,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.604474222255153,
+          "max_slip_m": 0.0007314315001120686,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.552577627621795,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.552577627621795,
+          "max_slip_m": 0.0008791234662008146,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.580338397474108,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.580338397474108,
+          "max_slip_m": 0.0007194398808634598,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.911128193730161,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.911128193730161,
+          "max_slip_m": 0.0008208786521871518,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_000",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.043215763294931,
+      "max_hold_drift_m": 0.0015992316007744,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521413170295474,
+          "max_slip_m": 0.0002784920782336424,
+          "hold_drift_m": 0.0003386825175677423,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.548443281842973,
+          "max_slip_m": 0.00015430634752447366,
+          "hold_drift_m": 0.0015992316007744,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.043215763294931,
+          "max_slip_m": 0.0012651866626128235,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_001",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.209853039329648,
+      "max_hold_drift_m": 0.0015329374976264737,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.515840308395715,
+          "max_slip_m": 0.0002884200213784716,
+          "hold_drift_m": 0.00032572714156437025,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.5484475966801226,
+          "max_slip_m": 0.0001636363627000891,
+          "hold_drift_m": 0.0015329374976264737,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.209853039329648,
+          "max_slip_m": 0.0011086823553092878,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_002",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.013698030421526,
+      "max_hold_drift_m": 0.0015645762349320467,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.519820637017733,
+          "max_slip_m": 0.0003703020472787782,
+          "hold_drift_m": 0.0003554391547836545,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.558628279826568,
+          "max_slip_m": 0.00015381628083812078,
+          "hold_drift_m": 0.0015645762349320467,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.013698030421526,
+          "max_slip_m": 0.0012358757947760928,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_003",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.155633958632286,
+      "max_hold_drift_m": 0.0015574097821722758,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511064889540175,
+          "max_slip_m": 0.000150029679531271,
+          "hold_drift_m": 0.0003308477900862207,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.558250621265874,
+          "max_slip_m": 0.00015921971254520445,
+          "hold_drift_m": 0.0015574097821722758,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.155633958632286,
+          "max_slip_m": 0.0010772929636325968,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_004",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.558627370395076,
+      "max_hold_drift_m": 0.0019252520700069916,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.35,
+          "contact_s": 0.4,
+          "support_s": null,
+          "peak_normal_N": 4.510067988753287,
+          "max_slip_m": 0.0001320372552356687,
+          "hold_drift_m": 0.0003962515142486484,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.555856395181164,
+          "max_slip_m": 0.00014952396300094143,
+          "hold_drift_m": 0.0019252520700069916,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.558627370395076,
+          "max_slip_m": 0.0012217858207496531,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.591228909309186,
+      "max_hold_drift_m": 0.0003428673747849724,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.591228909309186,
+          "max_slip_m": 0.0002246948301699245,
+          "hold_drift_m": 0.0003428673747849724,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.46735768064905,
+      "max_hold_drift_m": 0.00042512353381714784,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.46735768064905,
+          "max_slip_m": 0.0003990353164388428,
+          "hold_drift_m": 0.00042512353381714784,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.563027392579614,
+      "max_hold_drift_m": 0.0003894502781052317,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.563027392579614,
+          "max_slip_m": 0.00024248543428006972,
+          "hold_drift_m": 0.0003894502781052317,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.659870402942921,
+      "max_hold_drift_m": 0.0003193653341149778,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.659870402942921,
+          "max_slip_m": 0.00024154533259079788,
+          "hold_drift_m": 0.0003193653341149778,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.564192713240072,
+      "max_hold_drift_m": 0.0003483767549494058,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.564192713240072,
+          "max_slip_m": 0.0004012966283198064,
+          "hold_drift_m": 0.0003483767549494058,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.582838187105422,
+      "max_hold_drift_m": 0.0027443254689057156,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.582838187105422,
+          "max_slip_m": 6.8645272730462e-05,
+          "hold_drift_m": 0.0027443254689057156,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_006",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.451800506404414,
+      "max_hold_drift_m": 0.003069503874769122,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.451800506404414,
+          "max_slip_m": 8.554127365679353e-05,
+          "hold_drift_m": 0.003069503874769122,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_007",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.554262139965481,
+      "max_hold_drift_m": 0.0030391393337873304,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.554262139965481,
+          "max_slip_m": 7.796547992483996e-05,
+          "hold_drift_m": 0.0030391393337873304,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.651816747622188,
+      "max_hold_drift_m": 0.002565844289345343,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.651816747622188,
+          "max_slip_m": 6.441721606535531e-05,
+          "hold_drift_m": 0.002565844289345343,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.555704411429255,
+      "max_hold_drift_m": 0.0027866613677472022,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.555704411429255,
+          "max_slip_m": 6.967450956661613e-05,
+          "hold_drift_m": 0.0027866613677472022,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.88032656948811,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.88032656948811,
+          "max_slip_m": 0.0008949264715072558,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 9.124955274469352,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 9.124955274469352,
+          "max_slip_m": 0.0010621978865195184,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.141864155093386,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.141864155093386,
+          "max_slip_m": 0.0011164182872657512,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.2456207592174104,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.2456207592174104,
+          "max_slip_m": 0.0008385419576543318,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.484464182118249,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.484464182118249,
+          "max_slip_m": 0.0009471787566503618,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.018270108428919,
+      "max_hold_drift_m": 0.0027440694950335793,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.591228909309186,
+          "max_slip_m": 0.0002246948301699245,
+          "hold_drift_m": 0.0003428673747849724,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.582893874395741,
+          "max_slip_m": 6.863617133174195e-05,
+          "hold_drift_m": 0.0027440694950335793,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.018270108428919,
+          "max_slip_m": 0.0013776239515888148,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_006",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.46735768064905,
+      "max_hold_drift_m": 0.003070330327496211,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.46735768064905,
+          "max_slip_m": 0.0003990353164388428,
+          "hold_drift_m": 0.00042512353381714784,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.451963762074137,
+          "max_slip_m": 8.556846857116378e-05,
+          "hold_drift_m": 0.003070330327496211,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_007",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.563027392579614,
+      "max_hold_drift_m": 0.003038990812629005,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.563027392579614,
+          "max_slip_m": 0.00024248543428006972,
+          "hold_drift_m": 0.0003894502781052317,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.554295968723932,
+          "max_slip_m": 7.79599636718429e-05,
+          "hold_drift_m": 0.003038990812629005,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.186930822553753,
+      "max_hold_drift_m": 0.0025623662929040903,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.659870402942921,
+          "max_slip_m": 0.00024154533259079788,
+          "hold_drift_m": 0.0003193653341149778,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.652287017152385,
+          "max_slip_m": 6.428969221220197e-05,
+          "hold_drift_m": 0.0025623662929040903,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.186930822553753,
+          "max_slip_m": 0.001149804542583633,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.451327912292572,
+      "max_hold_drift_m": 0.002786764396161018,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.564192713240072,
+          "max_slip_m": 0.0004012966283198064,
+          "hold_drift_m": 0.0003483767549494058,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.555704384797162,
+          "max_slip_m": 6.967635934804142e-05,
+          "hold_drift_m": 0.002786764396161018,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.451327912292572,
+          "max_slip_m": 0.001322519911928419,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.511634312326602,
+      "max_hold_drift_m": 0.0003411007076474665,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511634312326602,
+          "max_slip_m": 0.00013419390944957626,
+          "hold_drift_m": 0.0003411007076474665,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.510065797357615,
+      "max_hold_drift_m": 0.00042627624656332055,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.510065797357615,
+          "max_slip_m": 0.00036630980842578095,
+          "hold_drift_m": 0.00042627624656332055,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51208512435521,
+      "max_hold_drift_m": 0.0003918724632483895,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51208512435521,
+          "max_slip_m": 0.0001734859327213318,
+          "hold_drift_m": 0.0003918724632483895,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51951745377971,
+      "max_hold_drift_m": 0.0003224584479223692,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51951745377971,
+          "max_slip_m": 0.0001790431344691666,
+          "hold_drift_m": 0.0003224584479223692,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521280637182685,
+      "max_hold_drift_m": 0.0003566712141875016,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521280637182685,
+          "max_slip_m": 0.00037935057421873547,
+          "hold_drift_m": 0.0003566712141875016,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.581721035772119,
+      "max_hold_drift_m": 0.0027857571824660026,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.581721035772119,
+          "max_slip_m": 7.730452880116103e-05,
+          "hold_drift_m": 0.0027857571824660026,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_006",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.507349899616158,
+      "max_hold_drift_m": 0.003048162461744128,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.507349899616158,
+          "max_slip_m": 9.074900298629302e-05,
+          "hold_drift_m": 0.003048162461744128,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_007",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.554017346897931,
+      "max_hold_drift_m": 0.003069515199744736,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.554017346897931,
+          "max_slip_m": 8.513622683734945e-05,
+          "hold_drift_m": 0.003069515199744736,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.650550104741715,
+      "max_hold_drift_m": 0.002631897971888419,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.650550104741715,
+          "max_slip_m": 8.367838562593051e-05,
+          "hold_drift_m": 0.002631897971888419,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.555461039406803,
+      "max_hold_drift_m": 0.002813747226821453,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.555461039406803,
+          "max_slip_m": 7.765359528584422e-05,
+          "hold_drift_m": 0.002813747226821453,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.664903323273694,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.664903323273694,
+          "max_slip_m": 0.0008994162281606402,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 1.95,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 9.008131424829516,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 9.008131424829516,
+          "max_slip_m": 0.0010215779753572757,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.491426746393187,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.491426746393187,
+          "max_slip_m": 0.0010874981161409856,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 5.967165647400325,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 5.967165647400325,
+          "max_slip_m": 0.0008144926219266832,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.2884382928107145,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.2884382928107145,
+          "max_slip_m": 0.000965033535759012,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.4,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.962097782696311,
+      "max_hold_drift_m": 0.0027395491860633192,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511634312326602,
+          "max_slip_m": 0.00013419390944957626,
+          "hold_drift_m": 0.0003411007076474665,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.520191729042779,
+          "max_slip_m": 7.449547533564108e-05,
+          "hold_drift_m": 0.0027395491860633192,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.962097782696311,
+          "max_slip_m": 0.0014393542317265437,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_006",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.518573693555835,
+      "max_hold_drift_m": 0.0030652426328383643,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.510065797357615,
+          "max_slip_m": 0.00036630980842578095,
+          "hold_drift_m": 0.00042627624656332055,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.518573693555835,
+          "max_slip_m": 9.064115648659915e-05,
+          "hold_drift_m": 0.0030652426328383643,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_007",
+      "success": false,
+      "reason": "hold_drift",
+      "completion_s": null,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.514257820726347,
+      "max_hold_drift_m": 0.003043949429929187,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51208512435521,
+          "max_slip_m": 0.0001734859327213318,
+          "hold_drift_m": 0.0003918724632483895,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": false,
+          "completion_s": null,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.514257820726347,
+          "max_slip_m": 8.397062786092479e-05,
+          "hold_drift_m": 0.003043949429929187,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": "hold_drift"
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.4,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.544034869181486,
+      "max_hold_drift_m": 0.002569762799070653,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51951745377971,
+          "max_slip_m": 0.0001790431344691666,
+          "hold_drift_m": 0.0003224584479223692,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.527587696299447,
+          "max_slip_m": 6.908864994512859e-05,
+          "hold_drift_m": 0.002569762799070653,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.544034869181486,
+          "max_slip_m": 0.0011409218227423229,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.4,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.303274066460796,
+      "max_hold_drift_m": 0.0027920431620167396,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521280637182685,
+          "max_slip_m": 0.00037935057421873547,
+          "hold_drift_m": 0.0003566712141875016,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.511974907028308,
+          "max_slip_m": 7.31163408103926e-05,
+          "hold_drift_m": 0.0027920431620167396,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.303274066460796,
+          "max_slip_m": 0.0012673924955734041,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.511634312326602,
+      "max_hold_drift_m": 0.0003411007076474665,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511634312326602,
+          "max_slip_m": 0.00013419390944957626,
+          "hold_drift_m": 0.0003411007076474665,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.510065797357615,
+      "max_hold_drift_m": 0.00042627624656332055,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.510065797357615,
+          "max_slip_m": 0.00036630980842578095,
+          "hold_drift_m": 0.00042627624656332055,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51208512435521,
+      "max_hold_drift_m": 0.0003918724632483895,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51208512435521,
+          "max_slip_m": 0.0001734859327213318,
+          "hold_drift_m": 0.0003918724632483895,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.51951745377971,
+      "max_hold_drift_m": 0.0003224584479223692,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51951745377971,
+          "max_slip_m": 0.0001790431344691666,
+          "hold_drift_m": 0.0003224584479223692,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521280637182685,
+      "max_hold_drift_m": 0.0003566712141875016,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521280637182685,
+          "max_slip_m": 0.00037935057421873547,
+          "hold_drift_m": 0.0003566712141875016,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.547587359067679,
+      "max_hold_drift_m": 0.0016063005833697555,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.547587359067679,
+          "max_slip_m": 0.00014813574222118,
+          "hold_drift_m": 0.0016063005833697555,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.555298880603573,
+      "max_hold_drift_m": 0.002285659860023225,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.555298880603573,
+          "max_slip_m": 0.0001417058482224508,
+          "hold_drift_m": 0.002285659860023225,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.548297594425938,
+      "max_hold_drift_m": 0.0019781531564976233,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.548297594425938,
+          "max_slip_m": 0.0001409236257317042,
+          "hold_drift_m": 0.0019781531564976233,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.555397411998063,
+      "max_hold_drift_m": 0.001491592812712175,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.555397411998063,
+          "max_slip_m": 0.0001426439442255711,
+          "hold_drift_m": 0.001491592812712175,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.549790727994076,
+      "max_hold_drift_m": 0.0016289965920107225,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.549790727994076,
+          "max_slip_m": 0.00015677842725694794,
+          "hold_drift_m": 0.0016289965920107225,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.581385119425951,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.581385119425951,
+          "max_slip_m": 0.0008737142482862713,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.15,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.267639151557262,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.267639151557262,
+          "max_slip_m": 0.0011472386651479901,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.767180877381553,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.767180877381553,
+          "max_slip_m": 0.0008800860214921085,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.516327407339564,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.516327407339564,
+          "max_slip_m": 0.0007434657597146471,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.628967607780915,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.628967607780915,
+          "max_slip_m": 0.0009273640243893308,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.056227659253805,
+      "max_hold_drift_m": 0.0015585516162085174,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511634312326602,
+          "max_slip_m": 0.00013419390944957626,
+          "hold_drift_m": 0.0003411007076474665,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.558735906609484,
+          "max_slip_m": 0.0001553778738399895,
+          "hold_drift_m": 0.0015585516162085174,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.056227659253805,
+          "max_slip_m": 0.001212295624193062,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 11.947373166695122,
+      "max_hold_drift_m": 0.00230825200017977,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.510065797357615,
+          "max_slip_m": 0.00036630980842578095,
+          "hold_drift_m": 0.00042627624656332055,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.562603774728164,
+          "max_slip_m": 0.00013750506557695238,
+          "hold_drift_m": 0.00230825200017977,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 11.947373166695122,
+          "max_slip_m": 0.0015272034037602058,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.743192761551093,
+      "max_hold_drift_m": 0.00195506316641404,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51208512435521,
+          "max_slip_m": 0.0001734859327213318,
+          "hold_drift_m": 0.0003918724632483895,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.556566882053443,
+          "max_slip_m": 0.00014461494705878436,
+          "hold_drift_m": 0.00195506316641404,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.743192761551093,
+          "max_slip_m": 0.0012196215868429435,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.054516703396468,
+      "max_hold_drift_m": 0.0014230441548932537,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.51951745377971,
+          "max_slip_m": 0.0001790431344691666,
+          "hold_drift_m": 0.0003224584479223692,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.540048921925755,
+          "max_slip_m": 0.00016114006786013653,
+          "hold_drift_m": 0.0014230441548932537,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.054516703396468,
+          "max_slip_m": 0.0010925672394905294,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.127342484261783,
+      "max_hold_drift_m": 0.001607826680233256,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521280637182685,
+          "max_slip_m": 0.00037935057421873547,
+          "hold_drift_m": 0.0003566712141875016,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.548231988311584,
+          "max_slip_m": 0.0001579005133923262,
+          "hold_drift_m": 0.001607826680233256,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.127342484261783,
+          "max_slip_m": 0.0013592195600987324,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.511517736833541,
+      "max_hold_drift_m": 0.00034218412132981993,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511517736833541,
+          "max_slip_m": 0.0001340699708164239,
+          "hold_drift_m": 0.00034218412132981993,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.513017917199996,
+      "max_hold_drift_m": 0.0004272626695317713,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.513017917199996,
+          "max_slip_m": 0.00036634374494034773,
+          "hold_drift_m": 0.0004272626695317713,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.515132517985445,
+      "max_hold_drift_m": 0.0003928767583132116,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.515132517985445,
+          "max_slip_m": 0.00017348403177780457,
+          "hold_drift_m": 0.0003928767583132116,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.519284974414342,
+      "max_hold_drift_m": 0.0003236147872889589,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.519284974414342,
+          "max_slip_m": 0.0001789273957575378,
+          "hold_drift_m": 0.0003236147872889589,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.521395632215967,
+      "max_hold_drift_m": 0.00035790956454250156,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521395632215967,
+          "max_slip_m": 0.0003793217063645388,
+          "hold_drift_m": 0.00035790956454250156,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.551236904646769,
+      "max_hold_drift_m": 0.0016025465603084774,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.551236904646769,
+          "max_slip_m": 0.00014903712811437903,
+          "hold_drift_m": 0.0016025465603084774,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.552109477897558,
+      "max_hold_drift_m": 0.002287379569210567,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.552109477897558,
+          "max_slip_m": 0.00014290344534642927,
+          "hold_drift_m": 0.002287379569210567,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.547895221967536,
+      "max_hold_drift_m": 0.0019777656544357983,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.547895221967536,
+          "max_slip_m": 0.00014194708149834162,
+          "hold_drift_m": 0.0019777656544357983,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.5638424925979875,
+      "max_hold_drift_m": 0.0014860618522553695,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.5638424925979875,
+          "max_slip_m": 0.00014351130897071346,
+          "hold_drift_m": 0.0014860618522553695,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.556547704006695,
+      "max_hold_drift_m": 0.001624423381455542,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.556547704006695,
+          "max_slip_m": 0.00015762763277784035,
+          "hold_drift_m": 0.001624423381455542,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.583691934374537,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.583691934374537,
+          "max_slip_m": 0.0008740092903268781,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.15,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.265693916156124,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.265693916156124,
+          "max_slip_m": 0.0011474472353756359,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.7695526638920995,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.7695526638920995,
+          "max_slip_m": 0.0008803627998951426,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.5179420527673475,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.5179420527673475,
+          "max_slip_m": 0.0007439146475852002,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.631436820576404,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.631436820576404,
+          "max_slip_m": 0.0009276892920872931,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_005",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.168431056813517,
+      "max_hold_drift_m": 0.0015538688452329127,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.511517736833541,
+          "max_slip_m": 0.0001340699708164239,
+          "hold_drift_m": 0.00034218412132981993,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.561343169004525,
+          "max_slip_m": 0.00015404707174519758,
+          "hold_drift_m": 0.0015538688452329127,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.168431056813517,
+          "max_slip_m": 0.001212633562784918,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_006",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 11.956297974043649,
+      "max_hold_drift_m": 0.002311908702471878,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.513017917199996,
+          "max_slip_m": 0.00036634374494034773,
+          "hold_drift_m": 0.0004272626695317713,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.553158090024663,
+          "max_slip_m": 0.00013565706032942976,
+          "hold_drift_m": 0.002311908702471878,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 11.956297974043649,
+          "max_slip_m": 0.001527501761201755,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_007",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.765151075545898,
+      "max_hold_drift_m": 0.0019546749836488703,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.515132517985445,
+          "max_slip_m": 0.00017348403177780457,
+          "hold_drift_m": 0.0003928767583132116,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.551468597504323,
+          "max_slip_m": 0.000142974852915379,
+          "hold_drift_m": 0.0019546749836488703,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.765151075545898,
+          "max_slip_m": 0.0012198961390280294,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_008",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.055710486909666,
+      "max_hold_drift_m": 0.0014165837693487881,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.519284974414342,
+          "max_slip_m": 0.0001789273957575378,
+          "hold_drift_m": 0.0003236147872889589,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.547724451165266,
+          "max_slip_m": 0.00015996533759143273,
+          "hold_drift_m": 0.0014165837693487881,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.055710486909666,
+          "max_slip_m": 0.001093029989829098,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_009",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.129230558634934,
+      "max_hold_drift_m": 0.001603690015028681,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.521395632215967,
+          "max_slip_m": 0.0003793217063645388,
+          "hold_drift_m": 0.00035790956454250156,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.5481949632808325,
+          "max_slip_m": 0.0001565141878084541,
+          "hold_drift_m": 0.001603690015028681,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.129230558634934,
+          "max_slip_m": 0.0013596025944861627,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.660718224034131,
+      "max_hold_drift_m": 0.000348040664468956,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.660718224034131,
+          "max_slip_m": 0.00037318581157511603,
+          "hold_drift_m": 0.000348040664468956,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "GRASP",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.601127925017327,
+      "max_hold_drift_m": 0.0003588231217788278,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.601127925017327,
+          "max_slip_m": 0.00021795077398662803,
+          "hold_drift_m": 0.0003588231217788278,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.647277997519793,
+      "max_hold_drift_m": 0.0028209659386244142,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.647277997519793,
+          "max_slip_m": 7.144045523025019e-05,
+          "hold_drift_m": 0.0028209659386244142,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "HOLD",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.592199867195584,
+      "max_hold_drift_m": 0.0028752569635445598,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.592199867195584,
+          "max_slip_m": 7.201613167885616e-05,
+          "hold_drift_m": 0.0028752569635445598,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.6476207314214655,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.6476207314214655,
+          "max_slip_m": 0.0009689833635939351,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "RELEASE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.05,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.473654902532665,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.473654902532665,
+          "max_slip_m": 0.0009864042364384666,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.814346146424128,
+      "max_hold_drift_m": 0.002812342742898522,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.660718224034131,
+          "max_slip_m": 0.00037318581157511603,
+          "hold_drift_m": 0.000348040664468956,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.648787344357229,
+          "max_slip_m": 7.113643716912926e-05,
+          "hold_drift_m": 0.002812342742898522,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.814346146424128,
+          "max_slip_m": 0.0013017915670544234,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "fixed",
+      "goal": "SEQUENCE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.5,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.3156074143862835,
+      "max_hold_drift_m": 0.0028749052787250856,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.601127925017327,
+          "max_slip_m": 0.00021795077398662803,
+          "hold_drift_m": 0.0003588231217788278,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.59231703715206,
+          "max_slip_m": 7.200188071744554e-05,
+          "hold_drift_m": 0.0028749052787250856,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.05,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.3156074143862835,
+          "max_slip_m": 0.0012848829103472039,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.505704184741473,
+      "max_hold_drift_m": 0.00034739029128916395,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505704184741473,
+          "max_slip_m": 0.00034243375387376664,
+          "hold_drift_m": 0.00034739029128916395,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "GRASP",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.507155178747566,
+      "max_hold_drift_m": 0.0003481443326778642,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507155178747566,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003481443326778642,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.646278263710814,
+      "max_hold_drift_m": 0.0028821298775171355,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.646278263710814,
+          "max_slip_m": 8.664746258015734e-05,
+          "hold_drift_m": 0.0028821298775171355,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "HOLD",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.591349836225981,
+      "max_hold_drift_m": 0.0029291037773121246,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.591349836225981,
+          "max_slip_m": 7.984058857548598e-05,
+          "hold_drift_m": 0.0029291037773121246,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.639871149484351,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.639871149484351,
+          "max_slip_m": 0.0009133658913014828,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "RELEASE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.245704296340413,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 6.245704296340413,
+          "max_slip_m": 0.0009392597552424709,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.4,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.636486275914617,
+      "max_hold_drift_m": 0.0027999916096796344,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505704184741473,
+          "max_slip_m": 0.00034243375387376664,
+          "hold_drift_m": 0.00034739029128916395,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.525347689842719,
+          "max_slip_m": 7.458773271119716e-05,
+          "hold_drift_m": 0.0027999916096796344,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 1.95,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.636486275914617,
+          "max_slip_m": 0.00124084804048541,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "force",
+      "goal": "SEQUENCE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.245992132768162,
+      "max_hold_drift_m": 0.002883936376440261,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507155178747566,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003481443326778642,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 4.518766446036894,
+          "max_slip_m": 7.811201439172994e-05,
+          "hold_drift_m": 0.002883936376440261,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.245992132768162,
+          "max_slip_m": 0.0013518662749404523,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.505704184741473,
+      "max_hold_drift_m": 0.00034739029128916395,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505704184741473,
+          "max_slip_m": 0.00034243375387376664,
+          "hold_drift_m": 0.00034739029128916395,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "GRASP",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.507155178747566,
+      "max_hold_drift_m": 0.0003481443326778642,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507155178747566,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003481443326778642,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.552704139129685,
+      "max_hold_drift_m": 0.0018769302036904059,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.552704139129685,
+          "max_slip_m": 0.00013888809304227846,
+          "hold_drift_m": 0.0018769302036904059,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "HOLD",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.549279596684612,
+      "max_hold_drift_m": 0.0017747627655867503,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.549279596684612,
+          "max_slip_m": 0.00014440142078437455,
+          "hold_drift_m": 0.0017747627655867503,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.15,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.733990960274895,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.733990960274895,
+          "max_slip_m": 0.0007541101162920046,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "RELEASE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.707399000308109,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.707399000308109,
+          "max_slip_m": 0.0007653608025777829,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.55,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.69970471404917,
+      "max_hold_drift_m": 0.00177632248601698,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505704184741473,
+          "max_slip_m": 0.00034243375387376664,
+          "hold_drift_m": 0.00034739029128916395,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.55986445668463,
+          "max_slip_m": 0.00015304723515316174,
+          "hold_drift_m": 0.00177632248601698,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.1,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.69970471404917,
+          "max_slip_m": 0.0012346904695385394,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "teacher",
+      "goal": "SEQUENCE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.292700619948773,
+      "max_hold_drift_m": 0.0017281710987940865,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507155178747566,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003481443326778642,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.560144798332653,
+          "max_slip_m": 0.00015260900342095376,
+          "hold_drift_m": 0.0017281710987940865,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.292700619948773,
+          "max_slip_m": 0.0010773945692919282,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.505242399408561,
+      "max_hold_drift_m": 0.00034841485983283044,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505242399408561,
+          "max_slip_m": 0.00034344573820831745,
+          "hold_drift_m": 0.00034841485983283044,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "GRASP",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.45,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 4.507037111553425,
+      "max_hold_drift_m": 0.0003492197359019669,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507037111553425,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003492197359019669,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.553903543717045,
+      "max_hold_drift_m": 0.0018749826123687662,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.553903543717045,
+          "max_slip_m": 0.00013982927197228338,
+          "hold_drift_m": 0.0018749826123687662,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "HOLD",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.0,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 6.548295649375822,
+      "max_hold_drift_m": 0.0017728045854955075,
+      "commands": [
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.548295649375822,
+          "max_slip_m": 0.00014536343062490962,
+          "hold_drift_m": 0.0017728045854955075,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.15,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.735747312638035,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.735747312638035,
+          "max_slip_m": 0.0007545145613946303,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "RELEASE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 2.2,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 7.708781713139629,
+      "max_hold_drift_m": 0.0,
+      "commands": [
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.2,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 7.708781713139629,
+          "max_slip_m": 0.0007657272132185852,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_010",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.55,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.699254487245984,
+      "max_hold_drift_m": 0.0017740863756131504,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.505242399408561,
+          "max_slip_m": 0.00034344573820831745,
+          "hold_drift_m": 0.00034841485983283044,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.559358160623016,
+          "max_slip_m": 0.00015181874299443552,
+          "hold_drift_m": 0.0017740863756131504,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.1,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.699254487245984,
+          "max_slip_m": 0.0012353002380417028,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    },
+    {
+      "method": "hybrid",
+      "goal": "SEQUENCE",
+      "case": "dev_011",
+      "success": true,
+      "reason": null,
+      "completion_s": 6.6,
+      "drop": false,
+      "unsafe": false,
+      "peak_normal_N": 8.293572147578306,
+      "max_hold_drift_m": 0.0017259798747491797,
+      "commands": [
+        {
+          "goal": "GRASP",
+          "is_success": true,
+          "completion_s": 2.45,
+          "contact_s": 0.45,
+          "support_s": null,
+          "peak_normal_N": 4.507037111553425,
+          "max_slip_m": 0.00012349419614690783,
+          "hold_drift_m": 0.0003492197359019669,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "HOLD",
+          "is_success": true,
+          "completion_s": 2.0,
+          "contact_s": null,
+          "support_s": null,
+          "peak_normal_N": 6.561194983003764,
+          "max_slip_m": 0.00015127281546574583,
+          "hold_drift_m": 0.0017259798747491797,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        },
+        {
+          "goal": "RELEASE",
+          "is_success": true,
+          "completion_s": 2.15,
+          "contact_s": null,
+          "support_s": 1.3,
+          "peak_normal_N": 8.293572147578306,
+          "max_slip_m": 0.0010777123704340382,
+          "hold_drift_m": 0.0,
+          "drop": false,
+          "unsafe": false,
+          "failure_reason": null
+        }
+      ]
+    }
+  ]
+}
