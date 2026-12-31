@@ -1,0 +1,12 @@
+{
+  "source_commit": "4eaab4355462f00500366dc964b61902f285d4ed",
+  "config_sha256": "07b939c6efc1c2f3075d7680d62ab4f78d94103bb02a3dbac8fb352adb0abb91",
+  "steps": 50000,
+  "segments": 10,
+  "target": 50000,
+  "status": "complete",
+  "latest": "segment-010",
+  "optimizer_updates": 12372,
+  "model_sha256": "89fb8be647ca6b41c93210e7a0e69276c71b318b1b76fec68223efd1001ffb4d",
+  "eval_sha256": "e4b147db0c0a9bd20e46f91f41b0a707d95dfbbd01839cd75bbee5bb696a5e2f"
+}

@@ -1,0 +1,23 @@
+{
+  "goals": {
+    "GRASP": {
+      "attempts": 18,
+      "successes": 18,
+      "failure_reasons": {}
+    },
+    "HOLD": {
+      "attempts": 48,
+      "successes": 18,
+      "failure_reasons": {
+        "hold_drift": 30
+      }
+    },
+    "RELEASE": {
+      "attempts": 18,
+      "successes": 18,
+      "failure_reasons": {}
+    }
+  },
+  "transitions": 2322,
+  "sha256": "fd4a40e3afdc8b7db992e537726aea801a7843d0511dfc80b3fe710bfcf6d130"
+}

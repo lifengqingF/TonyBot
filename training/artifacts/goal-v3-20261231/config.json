@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "seed_base": 60,
+  "demo_seed": 5077,
+  "demo_target_per_goal": 18,
+  "demo_attempts_per_goal": 60,
+  "bc_epochs": 24,
+  "bc_batch": 128,
+  "bc_weight": 3.0,
+  "sac": {
+    "learning_rate": 0.0003,
+    "buffer_size": 12000,
+    "learning_starts": 512,
+    "batch_size": 128,
+    "gamma": 0.99,
+    "tau": 0.005,
+    "train_freq": 4,
+    "gradient_steps": 1,
+    "ent_coef": "auto"
+  },
+  "sequence_probability": 0.12,
+  "heldout_seed": 10001
+}
