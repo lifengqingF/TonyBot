@@ -20,8 +20,8 @@ from .piano_p2 import cadence
 from .common import json_write,sha256,provenance
 
 NOTES=(60,62,64,65,67)
-DEV_SEED=20270132
-TEST_SEED=20270130
+DEV_SEED=20270133
+TEST_SEED=20270134
 MODES=("random_single","random_mixed","five_repeat","variable_speed","thumb_under")
 SPEEDS_NORMAL=(.065,.11,.16)
 SPEEDS_THUMB=(.065,.11,.15)
@@ -93,14 +93,15 @@ class FixedTask:
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]))
             if self.record_normal and d!=0:self.normal_examples.append((obs[ai],(self.pos[d]-oldpos)*1000))
             target=targets[d].copy();target[2]=self.pos[d];p.set_digit(d,p.inverse(d,target))
-    def play(self,cues,speeds):
+    def play(self,cues,speeds,preview=None):
         # Cues use absolute physics times, arbitrary phase relative to global
         # 5ms control. Palm target remains constant throughout the sequence.
+        preview={} if preview is None else preview
         self.cues.extend(cues);p=self.p;end=max(c.off for c in cues)+.30;self.phase="sequence"
         while p.data.time<end-1e-8:
             t=p.data.time
             if round(t/p.dt)%round(CONTROL_DT/p.dt)==0:
-                active={d:any(c.midi==n and c.on<=t<c.off for c in cues) for d,n in self.assign.items()}
+                active={d:any(c.midi==n and c.on-preview.get(d,0.)<=t<c.off for c in cues) for d,n in self.assign.items()}
                 self.control(active,speeds)
             self.step()
     def move_pose(self,cmd,seconds=.22):
@@ -136,7 +137,7 @@ def crossover(net,thumbnet,params=PianoKeyParams(),notes=NOTES,yaw=0.,trace=Fals
     crossing=[];start_time=None;end_time=None
     def press(n):
         t=p.data.time+.027
-        task.play([Cue(n,t,t+.34)],speeds)
+        task.play([Cue(n,t,t+.34)],speeds,preview={0:.010} if n==home else {})
     def go(point,phase,seconds=.24):
         task.phase=phase;src=p.data.site_xpos[p.tip[0]].copy()
         for i in range(round((seconds+.07)/p.dt)):
