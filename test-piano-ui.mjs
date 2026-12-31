@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import loadMujoco from './dist/vendor/mujoco.js';
+import {createPianoSim} from './dist/piano-engine.mjs';
+const M=await loadMujoco();
+async function open(xml,geo){return createPianoSim(M,await fs.readFile('./dist/'+xml,'utf8'),JSON.parse(await fs.readFile('./dist/'+geo,'utf8')))}
+let s=await open('piano-model.xml','piano-geometry.json');
+assert.equal(s.nv,88);assert.equal(s.keys.length,88);
+const state=n=>s.states.find(k=>k.midi===n);
+for(let i=0;i<800;i++)s.advance({60:.045*9.81});
+assert(state(60).depth_mm<.2);
+for(let i=0;i<800;i++)s.advance({60:.055*9.81,64:.085*9.81});
+assert(state(60).depth_mm>7.5);assert(state(64).depth_mm>7.5);assert.equal(s.states.filter(k=>k.pressed).length,2);
+for(let i=0;i<800;i++)s.advance({});
+assert(state(60).depth_mm<.2);assert(state(64).depth_mm<.2);
+assert.equal(s.events.filter(v=>v.type==='note_on').length,2);assert.equal(s.events.filter(v=>v.type==='note_off').length,2);
+s.close();
+s=await open('piano-probes.xml','piano-probes-geometry.json');
+assert.equal(s.nv,18);assert.equal(s.keys.length,13);assert.equal(s.probes.size,5);
+for(let i=0;i<800;i++)s.advance({60:.72,64:.66});
+assert(state(60).depth_mm>7.5);assert(state(64).depth_mm>7.5);assert(state(60).contact_force_N>.6);assert(state(64).contact_force_N>.55);
+assert.equal(s.states.filter(k=>k.pressed).length,2);
+for(let i=0;i<800;i++)s.advance({64:.66});
+assert(state(60).depth_mm<.2);assert(state(64).depth_mm>7.5);
+for(let i=0;i<800;i++)s.advance({});
+assert.equal(s.states.filter(k=>k.pressed).length,0);assert.equal(s.events.filter(v=>v.type==='note_on').length,2);assert.equal(s.events.filter(v=>v.type==='note_off').length,2);
+s.close();
+console.log('PASS 88-key direct reference forces and 13-key/5 physical-probe browser simulation: independent presses, measured contacts, return events.');
