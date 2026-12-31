@@ -99,8 +99,14 @@ class Bridge:
         # and elevated. No claim that it can support a held E in this stage.
         rng=np.random.default_rng(3);good=[]
         for k in range(70000):
-            pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.074,.088),rng.uniform(-.35,.35)])
-            m=p.target(64).copy();m[2]+=rng.uniform(.02,.065);m[1]=rng.uniform(.012,.076);m[0]=rng.uniform(-.006,.018)
+            if k==0:
+                # Development waypoint only, still re-check actual start path
+                # and load headroom for every independent episode.
+                pose=np.array([.057230460033801174,-.017488419998319446,.08411628031302194,.2995177107490383])
+                m=np.array([.0167,.04065,.0791])
+            else:
+                pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.074,.088),rng.uniform(-.35,.35)])
+                m=p.target(64).copy();m[2]+=rng.uniform(.02,.065);m[1]=rng.uniform(.012,.076);m[0]=rng.uniform(-.006,.018)
             try:
                 q={d:p.park_pose(d) for d in FINGERS};q[0]=p.inverse(0,target0,pose);p.inverse(0,bottom,pose);q[2]=p.inverse(2,m,pose)
                 # Require reach headroom at actual deepest contact across
@@ -117,7 +123,7 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):
                     good.append((pose,q,arch,m));break
-            if len(good)>=3:break
+            if good:break
         if not good:raise ValueError('no statically clear thumb-under route')
         return min(good,key=lambda a:a[2])
     def move(self,goal,goalq,arch,seconds,phase):
@@ -148,9 +154,9 @@ class Bridge:
     def run(self,gap=.95,follow=.95,sequence=False):
         p=self.p
         try:
-            first=.30 if not sequence else 1.30
+            first=.30 if not sequence else .30+2*gap
             if sequence:
-                self.press(0,60,.30);self.press(1,62,.80)
+                self.press(0,60,.30);self.press(1,62,.30+gap)
             self.press(2,64,first)
             pose,q,arch,m=self.cross_goal()
             self.move(pose,q,arch,.48,'cross')
@@ -160,7 +166,7 @@ class Bridge:
             self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004 for d,n in self.assign.items()}
             self.press(1,67,f_on+follow)
             if sequence:
-                for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*.5)
+                for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*gap)
         except ValueError as e:self.failed=str(e)
         score=match_events(self.cues,p.events)
         expected=[60,62,64,65,67,69,71,72] if sequence else [64,65,67];actual=[e['midi'] for e in p.events if e['type']=='key_on']
