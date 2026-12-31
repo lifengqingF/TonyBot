@@ -46,17 +46,20 @@ class TendonPiano(MovingPiano):
         self.moving=[self.model.site('move_'+s).id for s in ('A','B')]
         self.roll_indices_ready=True
         super().reset_hand()
-    def moment(self):
-        center=self.data.xanchor[self.roll_joint];axis=self.data.xaxis[self.roll_joint];m=[]
+    def moment(self,data=None):
+        data=self.data if data is None else data
+        center=data.xanchor[self.roll_joint];axis=data.xaxis[self.roll_joint];m=[]
         for a,b in zip(self.fixed,self.moving):
-            v=self.data.site_xpos[a]-self.data.site_xpos[b];v/=np.linalg.norm(v)
-            m.append(float(np.cross(self.data.site_xpos[b]-center,v)@axis))
+            v=data.site_xpos[a]-data.site_xpos[b];v/=np.linalg.norm(v)
+            m.append(float(np.cross(data.site_xpos[b]-center,v)@axis))
         return np.array(m)
+    def roll_observation(self):
+        return float(self.data.qpos[self.roll_q]),float(self.data.qvel[self.roll_v]),self.moment(),self.tension
     def step(self,*args,**kwargs):
         if not self.roll_indices_ready:return super().step(*args,**kwargs)
-        q=float(self.data.qpos[self.roll_q]);v=float(self.data.qvel[self.roll_v]);self.int_error=float(np.clip(self.int_error+(self.roll_target-q)*self.dt,-.2,.2))
+        q,v,moment,tension=self.roll_observation();self.int_error=float(np.clip(self.int_error+(self.roll_target-q)*self.dt,-.2,.2))
         if round(self.data.time/self.dt)%5==0:
-            obs=np.array([q/.65,v/8,self.roll_target/.65,0.,self.int_error/.2,*(self.moment()/.035),*(self.tension/MAX_T)],np.float32)
+            obs=np.array([q/.65,v/8,self.roll_target/.65,0.,self.int_error/.2,*(moment/.035),*(tension/MAX_T)],np.float32)
             with torch.no_grad():self.roll_command=self.roll_net(torch.tensor(obs)).numpy()
         if not hasattr(self,'roll_command'):self.roll_command=np.full(2,PRELOAD/MAX_T)
         target=np.clip(self.roll_command,0,1)*MAX_T

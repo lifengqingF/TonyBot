@@ -401,7 +401,7 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None):
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
@@ -426,6 +426,11 @@ class Bridge:
             if sequence:
                 for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*gap,lead_on=lead_on+recovery_lead_extra,lead_off=lead_off)
         except ValueError as e:self.failed=str(e)
+    def run(self,*args,**kwargs):
+        self.execute(*args,**kwargs)
+        return self.evaluate(sequence=kwargs.get('sequence',args[2] if len(args)>2 else False))
+    def evaluate(self,sequence=False):
+        p=self.p
         score=match_events(self.cues,p.events)
         expected=[60,62,64,65,67,69,71,72] if sequence else [64,65,67];actual=[e['midi'] for e in p.events if e['type']=='key_on']
         lookup={(b['midi'],typ,round(b['command_'+name],7)):b[name] for b in self.beats for typ,name in [('key_on','on'),('key_off','off')]}

@@ -45,3 +45,6 @@ R3 高层包含未隔离的真值读取，roll 的策略也读取实际 q/v 和�
 - 输出端没有键事件直接写入 API。声音/MIDI 仅消费键事件。
 - 指头姿态、腕动作优先分解训练；不可为速度撤销物理约束。
 - 参数由版本化配置给出，需实机标定后替换；随机域参数只供物理 plant 使用，控制不得直接读取其被采样的真实值。
+
+## 5. R4 初始接口实施
+`PhysicalPlant.sensor_frame()` 是显式传感器端口；`EstimatedPiano` 拥有独立名义 MJCF/MjData，供 FK/IK/静态路径规划使用；`StrictBridge` 只能通过 advance/command 回调接收延迟帧并发送有界目标。外部 runner 持有实际 plant、contacts、event list 和 true trace，episode 结束时通过 `Bridge.evaluate()` 评分。旧 R3 入口仍可运行，`--strict-io --stress --local-feedback` 选择新路径。独立名义控制器参数与 plant 随机扰动分开。

@@ -150,9 +150,12 @@ class SpoolTendonPiano(TendonPiano):
     def constrain_motor_command(self,motor):
         return motor
 
+    def control_parameters(self):
+        return self.spool,self.wrist_route
+
     def step(self,*args,**kwargs):
         if not self.drive_enabled:return super().step(*args,**kwargs)
-        s=self.spool;d=self.data
+        s=self.spool;d=self.data;cs,control_route=self.control_parameters()
         obs=self.drive_observation();q=obs["q"];v=obs["v"];target=d.ctrl[self.proxy]
         # Joint-side PD requests a differential tension; it applies no torque.
         requested=self.kp*(target-q)-self.kd*v
@@ -172,24 +175,24 @@ class SpoolTendonPiano(TendonPiano):
         if self.pitch_enabled and self.pitch_reaction_gain:
             # The finger cable reaction adds real pitch torque. Compensate
             # from estimated cable tension, not from a direct joint force.
-            requested[-1]+=self.pitch_reaction_gain*float(self.wrist_route@obs['tension'])
+            requested[-1]+=self.pitch_reaction_gain*float(control_route@obs['tension'])
         requested=np.clip(requested,-self.tau_cap,self.tau_cap)
-        pair=np.column_stack((s.preload_N+np.maximum(0.,-requested/np.abs(self.cable_moment[::2])),
-                              s.preload_N+np.maximum(0.,requested/np.abs(self.cable_moment[::2])))).ravel()
-        pair=np.clip(pair,0.,s.max_tension_N)
+        pair=np.column_stack((cs.preload_N+np.maximum(0.,-requested/np.abs(self.cable_moment[::2])),
+                              cs.preload_N+np.maximum(0.,requested/np.abs(self.cable_moment[::2])))).ravel()
+        pair=np.clip(pair,0.,cs.max_tension_N)
         length=d.ten_length[self.tids];speed=d.ten_velocity[self.tids]
         unclipped=s.cable_stiffness*length+s.cable_damping*speed
         tension=np.clip(unclipped,0.,s.max_tension_N)
         # Cable force acts on BOTH physical hinges through the fixed tendon.
         d.ctrl[self.pulls]=-tension
-        payout=self.payout_gain*self.wrist_route*obs['pitch'] if self.payout_compensation else 0.
-        desire_spool=(pair/s.cable_stiffness-self.cable_moment*np.repeat(q,2)-payout)/s.spool_radius
+        payout=self.payout_gain*control_route*obs['pitch'] if self.payout_compensation else 0.
+        desire_spool=(pair/cs.cable_stiffness-self.cable_moment*np.repeat(q,2)-payout)/cs.spool_radius
         w=obs['spv'];position=obs['spq']
-        motor=s.spool_radius*pair+s.spool_kp*(desire_spool-position)-s.spool_kd*w
+        motor=cs.spool_radius*pair+cs.spool_kp*(desire_spool-position)-cs.spool_kd*w
         if self.spool_velocity_ff:
             wrist_rate=v[-1] if self.pitch_enabled and self.payout_compensation else 0.
-            payout_velocity=-(self.cable_moment*np.repeat(v,2)+self.payout_gain*self.wrist_route*wrist_rate)/s.spool_radius
-            motor+=s.spool_kd*self.spool_velocity_ff*np.clip(payout_velocity,-s.motor_no_load_rads,s.motor_no_load_rads)
+            payout_velocity=-(self.cable_moment*np.repeat(v,2)+self.payout_gain*control_route*wrist_rate)/cs.spool_radius
+            motor+=cs.spool_kd*self.spool_velocity_ff*np.clip(payout_velocity,-cs.motor_no_load_rads,cs.motor_no_load_rads)
         # Motor torque-speed envelope, full opposite-direction braking torque.
         physical_w=d.qvel[self.spv]
         avail=s.motor_stall_Nm*np.clip(1.-np.abs(physical_w)/s.motor_no_load_rads,0.,1.)
