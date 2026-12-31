@@ -109,3 +109,17 @@ python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --train --episodes 30 -
 python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --suite nominal --seed 20270103 --release-force 5.5 --compare ../runs/goal-v4-20261231/policy.pt
 python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --suite stress --seed 20003 --release-force 5.5 --compare ../runs/goal-v4-20261231/policy.pt
 ```
+
+## 10. V5 五指径向原型＋单轴转腕
+独立的 `wrist_feasibility.py` 与 `five_wrist_goal.py` 将 Model T 参考4指拓展至5个独立腱索（每指两个被动弯曲关节）及绕掌轴的旋转腕。五指为对称径向代理几何，不是仿生五指/对掌拇指的硬件设计。升降台独立预设，当前训练目标为持物整体世界坐标旋转，不是手内重定向。详见 `artifacts/wrist-feasibility-v5-dev/`。
+- 五指+腕状态18物理自由度（含物体与升降台），7仿真执行器（升降台独立、6个学习控制量）；观察为791维浮点，含6视图×2帧×58几何（696）、4帧×15模拟力（60）、24本体和4目标+7阶段。
+- V5动作：每50ms五个腱索增量（原25mm/s假设）加一个腕目标角增量（模拟设定60°/s、±110°软范围）。一轴旋转命令±15/30/60/90°。不宣称真实硬件极限且不需要额外摄像头像素。
+- 目标序列 GRASP→HOLD(2s)→ROTATE→RELEASE，抓取时确认至少4指接触，抬升外部轨迹，旋转时独立学习腕部目标速率且保持各指闭环，旋转目标以世界物体角误差≤5°、腕误差≤3°、掌局部漂移<3mm、相对角滑移<8°与稳定窗口为判定；地面确认支撑才松指，保持原仿真12N总接触力上限。测试未涵盖真实摩擦/传感器/几何。
+- 学习方法：模拟教师六动作独立闭环 + 观察噪声和恢复扰动，网络预测5指目标力、5指目标驱动与腕目标速度，解析低层伺服按既定范围执行；不是预设腕角轨迹的演示。目标输入明确，学习的只是仿真控制；外部升降台固定。
+```bash
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --train --episodes 80 --epochs 60
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --suite dev
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --suite nominal
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --suite stress
+```
+训练 seed58101；独立开发 seed58102（12）；预注册新名义 seed20270104（20例全部完整序列，固定轮换正负角，包含90°），压力 seed20004（10）。名义成功门槛≥16/20序列且0掉落或unsafe，后续阶段未执行计入分母失败；成功时间含受控旋转和规定2秒保持。
