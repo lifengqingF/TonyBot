@@ -54,3 +54,5 @@ R4 tension compensation experiment (new holdout20275500, source4e83f3a): 34/40 s
 
 ### R4 first fully passing strict-I/O baseline
 20275700 independent40, source4689e4d, 1250ms: **40/40 strict**; 320 real on/320 off, 145–179ms holds, max event16ms, zero collision/overforce, all rearmed; peak1.591N. Estimator median absolute stiffness error2.39 N/m against evaluator truth (only post-run), p95 8.96 N/m, with actual domain1926–2897 N/m and nominal route/assumed calibrated references. This replaces the previous incomplete strict R4 candidates; it does not establish real hardware feasibility. Next shorten intervals without relaxing the same gates. Full report and summary: ../artifacts/realism-r4/r4_estimator_fresh40.json.gz and r4_estimator_fresh40_summary.json.
+
+Speed validation, strict R4: 1150ms gap seed20275900 source5d5a2b8, 40/40 independent, 320 physical ons and offs, zero contact failures. 8% shorter interval than1250ms. Controller unchanged except scheduled crossover/recovery durations. This is the current fastest strict R4 baseline; earlier nominal/mixed controllers are not interchangeable.
