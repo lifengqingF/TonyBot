@@ -134,7 +134,12 @@ def teacher_trial(speed=.08,params=PianoKeyParams(),on=.17,hold=.45,base_y=BASE_
             else:
                 # Same physical limits at runtime; no teacher velocity schedule
                 # in learned inference. Soft contact guard and bounded travel.
-                delta=float(np.clip(policy(features),-1.,1.))*.001
+                # The requested speed is an explicit actuator travel envelope,
+                # not a teacher action: the network still chooses any slower
+                # command and can move either direction. Prevent learned
+                # overspeed from crossing the target velocity band.
+                downward_limit=speed*CONTROL_DT*1000 if active else .8
+                delta=float(np.clip(policy(features),-downward_limit,.8))*.001
                 if not np.isfinite(delta):raise ValueError("non-finite policy action")
                 if active and p._contact[p.note]>3.:delta=max(delta,.0003)
                 pos=float(np.clip(pos+delta,ztarget,zrest))

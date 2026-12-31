@@ -17,7 +17,7 @@ LEVELS=(.065,.11,.16)
 # Key threshold-crossing speed, mm/s. Frozen before held-out evaluation.
 BANDS=((50.,85.),(88.,135.),(135.,195.))
 TRAIN_SEED=20270107
-DEV_SEED=20270108
+DEV_SEED=20270110
 TEST_SEED=20270109
 N_INPUT=14
 def model():
