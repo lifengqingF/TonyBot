@@ -157,7 +157,7 @@ class Bridge:
             if good:break
         if not good:raise ValueError('no statically clear thumb-under route')
         return min(good,key=lambda a:a[2])
-    def move(self,goal,goalq,arch,seconds,phase):
+    def move(self,goal,goalq,arch,seconds,phase,handoff_deadline=None):
         p=self.p;sp,sq=self.current();self.assign={};self.phase=phase
         if not self.path(goal,goalq,arch):raise ValueError('transition path rejected by static collision check')
         t0=p.data.time
@@ -168,13 +168,22 @@ class Bridge:
             self.step()
         p.set_palm(goal)
         for d in FINGERS:p.set_digit(d,goalq[d])
-        stable=0
+        stable=0;early_handoff=False
         for _ in range(240):
             self.step();err=p.palm_pose()-goal
             good=np.linalg.norm(err[:3])<.0005 and abs(err[3])<.009 and all(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))<.018 for d in FINGERS)
             stable=stable+1 if good else 0
             if stable>=10:break
-        self.moves.append(dict(phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,from_pose=sp.tolist(),to_pose=goal.tolist()))
+            if handoff_deadline is not None and p.data.time>=handoff_deadline-.001:
+                # Start the actual closed-loop key controller at its original
+                # deadline only if the carriage and every finger are already
+                # close, not during the large clearance movement. The physical
+                # key timing, contacts, rearm and actual thumb crossing gates
+                # remain unchanged.
+                residual=max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)
+                if np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085:
+                    early_handoff=True;break
+        self.moves.append(dict(phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
         for yaw in ((.18,.14,.22,-.18) if fast else (-.18,)):
@@ -186,7 +195,7 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False):
         p=self.p
         try:
             first=.30 if not sequence else .30+2*gap
@@ -195,10 +204,10 @@ class Bridge:
                 if park_index:self.park_index()
             self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep)
             pose,q,arch,m=self.cross_goal()
-            self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross')
+            self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross',first+gap-.105 if handoff else None)
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
             f_on=first+gap;self.press(0,65,f_on)
-            goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,recovery_time if recovery_time is not None else .24 if fast else .36,'recovery')
+            goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,recovery_time if recovery_time is not None else .24 if fast else .36,'recovery',f_on+follow-.105 if handoff else None)
             self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004 for d,n in self.assign.items()}
             self.press(1,67,f_on+follow)
             if sequence:
@@ -224,23 +233,23 @@ def init_worker(p1,short,thumb,wrist):
     w=policy_model();w.load_state_dict(torch.load(wrist,weights_only=True,map_location='cpu'));w.eval()
     NETS=(*nets,w)
 def worker(args):
-    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index=args
-    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index)
+    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff=args
+    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff)
     if i:r.pop('trace')
     return r
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');a=ap.parse_args()
     rng=np.random.default_rng(a.seed);jobs=[];rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index))
+        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff))
     paths=(a.p1,a.short,a.thumb,a.wrist)
     with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
             if (i+1)%5==0 or i+1==len(jobs):
-                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,rows=rows))
+                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,rows=rows))
 if __name__=='__main__':main()
