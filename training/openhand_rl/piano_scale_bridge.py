@@ -201,7 +201,7 @@ class Bridge:
             first=.30 if not sequence else .30+2*gap
             if sequence:
                 self.press(0,60,.30);self.press(1,62,.30+gap)
-                if park_index:self.park_index()
+                if park_index:self.park_index(min(.10,gap-.30))
             self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep)
             pose,q,arch,m=self.cross_goal()
             self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross',first+gap-.105 if handoff else None)
