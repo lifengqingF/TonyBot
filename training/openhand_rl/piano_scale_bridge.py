@@ -98,11 +98,21 @@ class Bridge:
         # Search a real intermediate posture: F thumb, middle tip left of F
         # and elevated. No claim that it can support a held E in this stage.
         rng=np.random.default_rng(3);good=[]
-        for k in range(25000):
-            pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.07,.105),rng.uniform(-.35,.35)])
+        for k in range(70000):
+            pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.074,.088),rng.uniform(-.35,.35)])
             m=p.target(64).copy();m[2]+=rng.uniform(.02,.065);m[1]=rng.uniform(.012,.076);m[0]=rng.uniform(-.006,.018)
             try:
                 q={d:p.park_pose(d) for d in FINGERS};q[0]=p.inverse(0,target0,pose);p.inverse(0,bottom,pose);q[2]=p.inverse(2,m,pose)
+                # Require reach headroom at actual deepest contact across
+                # anticipated palm/roll deflection, not nominal pose alone.
+                original=p.roll_target
+                try:
+                    for a in (-.012,.012):
+                        p.roll_target=original+a
+                        for dx,dy,dz in ((0.,0.,.002),(.0007,0.,.0015),(-.0007,0.,.0015),(0.,.0007,.0015),(0.,-.0007,.0015)):
+                            qbottom=p.inverse(0,bottom,pose+np.array([dx,dy,dz,0.]))
+                            if qbottom[3]<.08:raise ValueError('thumb flex margin')
+                finally:p.roll_target=original
             except ValueError:continue
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):
