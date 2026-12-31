@@ -82,10 +82,10 @@ def augment_mobile(xml,keys,digits=FINGERS):
     return ET.tostring(root,encoding="unicode")
 
 class MovingPiano(Piano):
-    def __init__(self,params=PianoKeyParams(),digits=FINGERS):
+    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None):
         self.digits=tuple(digits)
         super().__init__(first=KEY_MIN,last=KEY_MAX,params=params,dt=PHYSICS_DT,
-            augment_xml=lambda xml,keys:augment_mobile(xml,keys,self.digits))
+            augment_xml=lambda xml,keys:augment_mobile(xml,keys,self.digits),per_key_params=per_key_params)
         self.palm_body=int(self.model.body("moving_palm").id)
         js=[int(self.model.joint(f"palm_{n}").id) for n in PALM_NAMES]
         self.pq=self.model.jnt_qposadr[js];self.pv=self.model.jnt_dofadr[js]
@@ -168,13 +168,13 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
     common physical palm pose and nonzero actual yaw during each contact.
     """
-    p=MovingPiano(params,digits);rows=[];cues=[];reports=[]
+    p=MovingPiano(params,digits,per_key_params);rows=[];cues=[];reports=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
     phase="setup";assign={}
@@ -182,7 +182,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
         nonlocal peak,total_peak,wrong,nonpad,inter,breach,inter_peak
         ev=p.step();f=max(p._contact.values());peak=max(peak,f);total_peak=max(total_peak,sum(p._contact.values()))
         breach+=int(f>CONTACT_CAP_N);w,b,c,k=p.contacts(assign);wrong+=w;nonpad+=b;inter+=c;inter_peak=max(inter_peak,k)
-        if trace and (round(p.data.time/p.dt)%10==0 or ev):
+        if trace and (round(p.data.time/p.dt)%trace_every==0 or ev):
             rows.append({"t":p.data.time,"phase":phase,"palm":p.palm_pose().tolist(),
                 "fingers":[{"id":d,"q":p.data.qpos[p.fq[d]].tolist(),"ctrl":p.data.ctrl[p.fa[d]].tolist(),
                   "links":[p.data.xpos[int(p.model.body(f"finger_{d}_{j}").id)].tolist() for j in JOINTS]+
@@ -244,7 +244,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
             for _ in range(phase_shift):step()
             phase="press";assign={d:n for d,n,_,_ in group};on=p.data.time
             off=on+.40;cues.extend(Cue(n,on,off) for d,n,yaw,speed in group)
-            on_poses={d:None for d,n,_,_ in group};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
+            on_poses={d:None for d,n,_,_ in group};on_q={};on_spans={};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
             for i in range(round((end-on)/p.dt)):
                 active=p.data.time<off
                 phase="press" if active else "release"
@@ -267,6 +267,9 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
                     max_digit_force[d]=max(max_digit_force[d],p._contact[n])
                     if any(e["type"]=="key_on" and e["midi"]==n for e in p.events[old:]):
                         on_poses[d]=p.palm_pose().tolist()
+                        on_q[d]=p.data.qpos[p.fq[d]].tolist()
+                        xs=[float((rot(-p.palm_pose()[3])@(p.data.site_xpos[p.tip[k]][:2]-p.palm_pose()[:2]))[0]) for k in digits]
+                        on_spans[d]=1000*(max(xs)-min(xs))
             for d,n,_,_ in group:
                 on_pose=on_poses[d];on_yaw=float(on_pose[3]*180/math.pi) if on_pose else None
                 on_error=np.array(on_pose)-goal if on_pose else None
@@ -274,6 +277,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
                     "pose_error_mm":poserr,"yaw_error_deg":yawerr,"ready_tip_error_mm":ready_error[d],
                     "cue_s":on,"motion_prepare_s":on-group_started,
                     "actual_on_pose":on_pose,"actual_on_yaw_deg":on_yaw,
+                    "actual_on_digit_q":on_q.get(d),"actual_on_tip_span_mm":on_spans.get(d),
                     "loaded_pose_error_mm":float(np.linalg.norm(on_error[:3])*1000) if on_pose else None,
                     "loaded_yaw_error_deg":float(abs(on_error[3])*180/math.pi) if on_pose else None,
                     "peak_contact_N":max_digit_force[d],"rearmed_after":bool(not p._pressed[n] and p.depth_m(n)<.001)})
@@ -297,7 +301,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"max_group_sync_ms":float(max_skew),"trace":rows}
+        "motion":motion,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 

@@ -166,7 +166,7 @@ def _dip_angle(key: KeyGeometry, dip_m: float) -> float:
 
 def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKeyParams = PianoKeyParams(),
                  *, probe_notes: Iterable[int] = (), origin_m=(0., 0., 0.),
-                 prefix="piano") -> dict[int, dict[str, float]]:
+                 prefix="piano", per_key_params: Mapping[int,PianoKeyParams] | None = None) -> dict[int, dict[str, float]]:
     """Append articulated piano keys to an MJCF worldbody for later hand integration.
 
     The keys have collision type=1, affinity=2. Set the robotic finger or probe
@@ -177,6 +177,12 @@ def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKe
     if not keys:
         raise ValueError("no keys")
     notes = {k.midi for k in keys}
+    overrides={} if per_key_params is None else dict(per_key_params)
+    if not set(overrides)<=notes:raise ValueError("unknown per-key parameter override")
+    for profile in overrides.values():
+        profile.validate()
+        if (profile.dip_mm,profile.press_mm,profile.release_mm)!=(params.dip_mm,params.press_mm,params.release_mm):
+            raise ValueError("per-key override must keep common event thresholds/dip")
     probe_notes = tuple(probe_notes)
     if not set(probe_notes) <= notes:
         raise ValueError("probe notes must exist in the keyboard")
@@ -184,17 +190,18 @@ def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKe
     stats = {}
     for key in keys:
         n = key.midi
+        profile=overrides.get(n,params)
         name = f"{prefix}_key_{n}"
         b = ET.SubElement(worldbody, "body", name=name, pos=_vec((ox+key.x_m, oy+key.pivot_y_m, oz+key.pivot_z_m)))
-        qmax = _dip_angle(key, params.dip_mm*1e-3)
+        qmax = _dip_angle(key, profile.dip_mm*1e-3)
         # Rotational friction is the front-reference equivalent of static
         # friction = (downweight-upweight)/2. The force difference is not a spring trick.
-        friction_torque = params.friction_g / 1000 * G * key.lever_m
+        friction_torque = profile.friction_g / 1000 * G * key.lever_m
         ET.SubElement(b, "joint", name=f"{name}_hinge", type="hinge", axis="1 0 0",
                       range=_vec((0., qmax)), limited="true", solreflimit=".003 1",
                       solimplimit=".99 .999 .0001", margin="0", solreffriction=".002 1", solimpfriction=".999 .9999 .0001", frictionloss=f"{friction_torque:.10g}",
-                      damping=f"{params.damping_Nm_s_per_rad:.10g}", stiffness=f"{params.spring_Nm_per_rad:.10g}")
-        mfront = params.white_key_mass_kg if key.white else params.black_key_mass_kg
+                      damping=f"{profile.damping_Nm_s_per_rad:.10g}", stiffness=f"{profile.spring_Nm_per_rad:.10g}")
+        mfront = profile.white_key_mass_kg if key.white else profile.black_key_mass_kg
         total_area = sum(4*part[2]*part[3] for part in key.parts)
         front_moment = 0.
         for i, (x, y, hw, hl) in enumerate(key.parts):
@@ -207,7 +214,7 @@ def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKe
                           friction=".55 .01 .001", contype="1", conaffinity="2")
         # Balance force is gravitational, achieved by a real rear mass. With
         # positive key depression, front masses assist and rear masses return.
-        rear_mass = ((params.balance_g / 1000)*key.lever_m-front_moment)/WEIGHT_ARM_M
+        rear_mass = ((profile.balance_g / 1000)*key.lever_m-front_moment)/WEIGHT_ARM_M
         ET.SubElement(b, "geom", name=f"{name}_counterweight", type="box",
                       pos=_vec((0., WEIGHT_ARM_M, WEIGHT_Z_M)),
                       size=_vec((min(key.width_m/2, .008), .014, .009)),
@@ -215,8 +222,8 @@ def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKe
         ET.SubElement(b, "site", name=f"{name}_reference", type="sphere", size=".001",
                       rgba="1 .7 .2 .45", pos=_vec((0., -key.lever_m, key.point_z_m)))
         stats[n] = {"rear_counterweight_kg": rear_mass, "front_key_mass_kg": mfront,
-                    "balance_force_N": params.balance_g/1000*G,
-                    "friction_force_N": params.friction_g/1000*G,
+                    "balance_force_N": profile.balance_g/1000*G,
+                    "friction_force_N": profile.friction_g/1000*G,
                     "friction_torque_Nm": friction_torque,
                     "dip_angle_rad": qmax}
         if n in probe_notes:
@@ -240,7 +247,7 @@ def append_piano(worldbody: ET.Element, keys: list[KeyGeometry], params: PianoKe
     return stats
 
 
-def build_piano_xml(first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001):
+def build_piano_xml(first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001,per_key_params=None):
     if not .0002 <= dt <= .005:
         raise ValueError("dt must be .2..5 milliseconds")
     keys=piano_geometry(first,last)
@@ -250,7 +257,7 @@ def build_piano_xml(first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),prob
                   cone="elliptic",solver="Newton",iterations="40")
     world=ET.SubElement(root,"worldbody")
     ET.SubElement(world,"light",pos="0 -.2 1",dir="0 .1 -1")
-    stats=append_piano(world,keys,params,probe_notes=tuple(probe_notes))
+    stats=append_piano(world,keys,params,probe_notes=tuple(probe_notes),per_key_params=per_key_params)
     return ET.tostring(root,encoding="unicode"),keys,stats
 
 
@@ -261,10 +268,10 @@ class Piano:
     load, not inferred contact). 'contact_force_N' comes from MuJoCo contact
     solutions, for physical finger probes or later robot finger geoms.
     """
-    def __init__(self,first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001,augment_xml=None):
+    def __init__(self,first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001,augment_xml=None,per_key_params=None):
         self.params=params
         self.probe_notes=tuple(probe_notes)
-        self.xml,self.keys,self.weight_stats=build_piano_xml(first,last,params,self.probe_notes,dt)
+        self.xml,self.keys,self.weight_stats=build_piano_xml(first,last,params,self.probe_notes,dt,per_key_params=per_key_params)
         if augment_xml is not None:
             self.xml=augment_xml(self.xml,self.keys)
         self.model=mujoco.MjModel.from_xml_string(self.xml)
