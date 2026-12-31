@@ -271,6 +271,7 @@ class Bridge:
         p.set_digit(d,g[d])
     def current(self):return self.p.palm_pose(),{d:self.p.data.qpos[self.p.fq[d]].copy() for d in FINGERS}
     def transition_q(self,d,start,end,u,phase):
+        if phase=="recovery":u=min(1.,u/max(.001,getattr(self,"recovery_finger_fraction",1.)))
         a=smooth(u);q=start+(end-start)*a
         if phase=='cross' and d==0 and self.cross_phase:
             # Positive phase leads opposition, negative delays it. Screen
@@ -278,6 +279,10 @@ class Bridge:
             b=smooth(u+self.cross_phase*math.sin(math.pi*u))
             q[0]=start[0]+(end[0]-start[0])*b
         return q
+    def pitch_reference(self,u,initial,phase):
+        fraction=getattr(self,"pitch_return_fraction",1.) if phase=="cross" else 1.
+        a=smooth(min(1.,u/max(.001,fraction)))
+        return initial*(1.-a)+self.transition_pitch*4*a*(1.-a)
     def path(self,goal,goalq,arch,from_pose=None,from_q=None,phase=None):
         p=self.p;sp,sq=self.current() if from_pose is None else (from_pose,from_q);probe=mujoco.MjData(p.model)
         robust=phase=='cross' and getattr(self,'cross_robust',False)
@@ -287,7 +292,7 @@ class Bridge:
             a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a)
             probe.qpos[p.pq]=pose-ORIGIN;probe.qpos[p.roll_q]=p.roll_target
             if self.transition_pitch and hasattr(p,'pitch_q') and phase in ('cross','recovery'):
-                probe.qpos[p.pitch_q]=float(p.data.qpos[p.pitch_q])*(1.-a)+self.transition_pitch*4*a*(1-a)
+                probe.qpos[p.pitch_q]=self.pitch_reference(u,float(p.data.qpos[p.pitch_q]),phase)
             for d in FINGERS:probe.qpos[p.fq[d]]=self.transition_q(d,sq[d],goalq[d],u,phase)
             mujoco.mj_forward(p.model,probe)
             if not safe(p,probe):return False
@@ -470,7 +475,7 @@ class Bridge:
         for i in range(round(seconds/p.dt)):
             if i%5==0:
                 u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(self.recovery_palm_command(pose,goal) if phase=="recovery" and u>.55 else pose)
-                if pitch0 is not None:p.set_pitch(pitch0*(1.-a)+self.transition_pitch*4*a*(1-a))
+                if pitch0 is not None:p.set_pitch(self.pitch_reference(u,pitch0,phase))
                 for d in FINGERS:
                     q=self.transition_q(d,sq[d],goalq[d],u,phase)
                     if phase=="recovery" and u>.55:q=self.recovery_brake_command(d,q)
@@ -560,8 +565,9 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.):
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.,pitch_return_fraction=1.,recovery_finger_fraction=1.):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.cross_robust=bool(cross_robust);self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
+        self.pitch_return_fraction=float(pitch_return_fraction);self.recovery_finger_fraction=float(recovery_finger_fraction)
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
             first=.30 if not sequence else .30+2*gap
