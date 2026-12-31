@@ -1,0 +1,2417 @@
+{
+  "schema": "openhand.piano.acceptance.v1",
+  "summary": {
+    "cases": 24,
+    "successes": 22,
+    "expected_events": 66,
+    "matched_events": 66,
+    "missing_events": 0,
+    "extra_events": 0,
+    "wrong_key_events": 0,
+    "wrong_contact_samples": 0,
+    "force_breach_samples": 2,
+    "peak_contact_N": 4.20756463328669,
+    "all_rearmed": true,
+    "on_median_ms": 132.9999999998499,
+    "on_p95_ms": 158.39999999995365,
+    "off_median_ms": 137.99999999990465,
+    "off_p95_ms": 165.7999999999159
+  },
+  "physics_dt_s": 0.001,
+  "control_dt_s": 0.05,
+  "event_window_s": 0.25,
+  "contact_cap_N": 4.0,
+  "probe_load_ramp_N_per_control_step": 0.35,
+  "settings": [
+    {
+      "cue_phase_s": 0.007,
+      "load_N": 0.72
+    },
+    {
+      "cue_phase_s": 0.023,
+      "load_N": 0.75
+    },
+    {
+      "cue_phase_s": 0.041,
+      "load_N": 0.78
+    }
+  ],
+  "development_only": {
+    "cases": 20,
+    "misses": 0,
+    "on_ms": [
+      115,
+      154
+    ],
+    "off_ms": [
+      128,
+      166
+    ],
+    "peak_N": 3.70074
+  },
+  "provenance": {
+    "git_commit": "5767b7a6974acba9b7112e38f1a7564b0d09f7c6",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "egl"
+  },
+  "cases": [
+    {
+      "name": "single_60",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.198,
+          "off": 0.778
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.267486479830972,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.114188485857232,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.198,
+            "actual_s": 0.3050000000000002,
+            "latency_ms": 107.0000000000002
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.778,
+            "actual_s": 0.9130000000000007,
+            "latency_ms": 135.00000000000068
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 121.00000000000044,
+        "p95_abs_latency_ms": 133.60000000000065
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.3050000000000002,
+          "depth_mm": 7.554989216617384,
+          "velocity_mm_s": 187.0154683099711,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6429848779568703
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.9130000000000007,
+          "depth_mm": 2.93068411111626,
+          "velocity_mm_s": -219.43230127645603,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07794947557486274
+        }
+      ]
+    },
+    {
+      "name": "single_62",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 62,
+          "on": 0.198,
+          "off": 0.778
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.3936921698330638,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 10.178188259927559,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.198,
+            "actual_s": 0.3080000000000002,
+            "latency_ms": 110.00000000000021
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.778,
+            "actual_s": 0.9150000000000007,
+            "latency_ms": 137.00000000000068
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 123.50000000000045,
+        "p95_abs_latency_ms": 135.65000000000066
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3080000000000002,
+          "depth_mm": 7.676111875501706,
+          "velocity_mm_s": 185.37627300915622,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6463720095542193
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.9150000000000007,
+          "depth_mm": 2.914690234008038,
+          "velocity_mm_s": -213.59034196034227,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07408184778694674
+        }
+      ]
+    },
+    {
+      "name": "single_64",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.198,
+          "off": 0.778
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.267486479830972,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.114188485857232,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.198,
+            "actual_s": 0.3050000000000002,
+            "latency_ms": 107.0000000000002
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.778,
+            "actual_s": 0.9130000000000007,
+            "latency_ms": 135.00000000000068
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 121.00000000000044,
+        "p95_abs_latency_ms": 133.60000000000065
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.3050000000000002,
+          "depth_mm": 7.554989216617384,
+          "velocity_mm_s": 187.0154683099711,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6429848779568703
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.9130000000000007,
+          "depth_mm": 2.93068411111626,
+          "velocity_mm_s": -219.43230127645603,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07794947557486274
+        }
+      ]
+    },
+    {
+      "name": "single_65",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 65,
+          "on": 0.198,
+          "off": 0.778
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.267486479830972,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 10.114188485857232,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 65,
+            "type": "key_on",
+            "cue_s": 0.198,
+            "actual_s": 0.3050000000000002,
+            "latency_ms": 107.0000000000002
+          },
+          {
+            "midi": 65,
+            "type": "key_off",
+            "cue_s": 0.778,
+            "actual_s": 0.9130000000000007,
+            "latency_ms": 135.00000000000068
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 121.00000000000044,
+        "p95_abs_latency_ms": 133.60000000000065
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 65,
+          "time_s": 0.3050000000000002,
+          "depth_mm": 7.554989216617384,
+          "velocity_mm_s": 187.0154683099711,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.6429848779568703
+        },
+        {
+          "type": "key_off",
+          "midi": 65,
+          "time_s": 0.9130000000000007,
+          "depth_mm": 2.93068411111626,
+          "velocity_mm_s": -219.43230127645603,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.07794947557486274
+        }
+      ]
+    },
+    {
+      "name": "single_67",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 67,
+          "on": 0.198,
+          "off": 0.778
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.3936921698330638,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 10.178188259927559,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 67,
+            "type": "key_on",
+            "cue_s": 0.198,
+            "actual_s": 0.3080000000000002,
+            "latency_ms": 110.00000000000021
+          },
+          {
+            "midi": 67,
+            "type": "key_off",
+            "cue_s": 0.778,
+            "actual_s": 0.9150000000000007,
+            "latency_ms": 137.00000000000068
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 123.50000000000045,
+        "p95_abs_latency_ms": 135.65000000000066
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 67,
+          "time_s": 0.3080000000000002,
+          "depth_mm": 7.676111875501706,
+          "velocity_mm_s": 185.37627300915622,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.6463720095542193
+        },
+        {
+          "type": "key_off",
+          "midi": 67,
+          "time_s": 0.9150000000000007,
+          "depth_mm": 2.914690234008038,
+          "velocity_mm_s": -213.59034196034227,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.07408184778694674
+        }
+      ]
+    },
+    {
+      "name": "double_same",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.189,
+          "off": 0.719
+        },
+        {
+          "midi": 64,
+          "on": 1.1099999999999999,
+          "off": 1.7
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.5231274848130267,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.134424333565542,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 4,
+        "observed": 4,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.189,
+            "actual_s": 0.3050000000000002,
+            "latency_ms": 116.00000000000021
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.719,
+            "actual_s": 0.8630000000000007,
+            "latency_ms": 144.00000000000068
+          },
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 1.1099999999999999,
+            "actual_s": 1.2679999999999712,
+            "latency_ms": 157.99999999997127
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 1.7,
+            "actual_s": 1.8129999999999111,
+            "latency_ms": 112.99999999991117
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 130.00000000000045,
+        "p95_abs_latency_ms": 155.89999999997568
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.3050000000000002,
+          "depth_mm": 7.554989216617384,
+          "velocity_mm_s": 187.0154683099711,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6429848779568703
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.8630000000000007,
+          "depth_mm": 2.9306841286141494,
+          "velocity_mm_s": -219.43230134708776,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07794947555913583
+        },
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 1.2679999999999712,
+          "depth_mm": 7.5373972729715915,
+          "velocity_mm_s": 210.74441688407248,
+          "velocity_0_127": 54,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6419676467171047
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 1.8129999999999111,
+          "depth_mm": 2.9306841346775516,
+          "velocity_mm_s": -219.43230137156226,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07794947555368596
+        }
+      ]
+    },
+    {
+      "name": "alternate_adjacent",
+      "load_N": 0.72,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.203,
+          "off": 0.673
+        },
+        {
+          "midi": 62,
+          "on": 0.823,
+          "off": 1.343
+        },
+        {
+          "midi": 60,
+          "on": 1.5099999999999998,
+          "off": 2.04
+        },
+        {
+          "midi": 62,
+          "on": 2.2030000000000003,
+          "off": 2.7230000000000003
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.788764303960281,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.223828287428228,
+        "61": 0.0,
+        "62": 10.1781886144154,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 8,
+        "observed": 8,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.203,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 152.00000000000026
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.673,
+            "actual_s": 0.8130000000000006,
+            "latency_ms": 140.00000000000057
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.823,
+            "actual_s": 0.9580000000000007,
+            "latency_ms": 135.0000000000008
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 1.343,
+            "actual_s": 1.4649999999999495,
+            "latency_ms": 121.99999999994948
+          },
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 1.5099999999999998,
+            "actual_s": 1.668999999999927,
+            "latency_ms": 158.9999999999272
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 2.04,
+            "actual_s": 2.162999999999873,
+            "latency_ms": 122.99999999987277
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 2.2030000000000003,
+            "actual_s": 2.37099999999985,
+            "latency_ms": 167.9999999998496
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 2.7230000000000003,
+            "actual_s": 2.8649999999997955,
+            "latency_ms": 141.9999999997952
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 140.99999999989788,
+        "p95_abs_latency_ms": 164.84999999987676
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.5549898437846,
+          "velocity_mm_s": 187.0154436999291,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.642984877367261
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.8130000000000006,
+          "depth_mm": 2.9306842081497932,
+          "velocity_mm_s": -219.43230166807948,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07794947548764751
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.9580000000000007,
+          "depth_mm": 7.676113069338293,
+          "velocity_mm_s": 185.37621456012155,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6463720089911352
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 1.4649999999999495,
+          "depth_mm": 2.9146902785273427,
+          "velocity_mm_s": -213.59034217408055,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07408184775913154
+        },
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 1.668999999999927,
+          "depth_mm": 7.600108548392611,
+          "velocity_mm_s": 215.37607280254713,
+          "velocity_0_127": 55,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6414235621328813
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 2.162999999999873,
+          "depth_mm": 2.9306841712197347,
+          "velocity_mm_s": -219.43230151904893,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07794947552084132
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 2.37099999999985,
+          "depth_mm": 7.557999543148899,
+          "velocity_mm_s": 208.33804526423756,
+          "velocity_0_127": 53,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6454292469020356
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 2.8649999999997955,
+          "depth_mm": 2.914690286287563,
+          "velocity_mm_s": -213.59034221133447,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07408184775428336
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "load_N": 0.72,
+      "cues": [],
+      "success": true,
+      "peak_contact_N": 0.0,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 0,
+        "observed": 0,
+        "matches": [],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": null,
+        "p95_abs_latency_ms": null
+      },
+      "events": []
+    },
+    {
+      "name": "single_60",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.214,
+          "off": 0.794
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.5245972005530537,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.17102533639538,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.214,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 141.00000000000026
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.794,
+            "actual_s": 0.9180000000000007,
+            "latency_ms": 124.00000000000067
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 132.50000000000045,
+        "p95_abs_latency_ms": 140.15000000000026
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.56191291731577,
+          "velocity_mm_s": 189.3314340061683,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6634120871892992
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.9180000000000007,
+          "depth_mm": 2.7859257545814224,
+          "velocity_mm_s": -214.41190970036945,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07772602246434426
+        }
+      ]
+    },
+    {
+      "name": "single_62",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 62,
+          "on": 0.214,
+          "off": 0.794
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.7007376370396616,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 10.262232771233254,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.214,
+            "actual_s": 0.35700000000000026,
+            "latency_ms": 143.00000000000026
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.794,
+            "actual_s": 0.9190000000000007,
+            "latency_ms": 125.00000000000067
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 134.00000000000045,
+        "p95_abs_latency_ms": 142.10000000000028
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.35700000000000026,
+          "depth_mm": 7.502893415297607,
+          "velocity_mm_s": 185.55883652988857,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6682705370818087
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.9190000000000007,
+          "depth_mm": 2.994168524680631,
+          "velocity_mm_s": -205.74036685250425,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07342929230065837
+        }
+      ]
+    },
+    {
+      "name": "single_64",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.214,
+          "off": 0.794
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.5245972005530537,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.17102533639538,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.214,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 141.00000000000026
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.794,
+            "actual_s": 0.9180000000000007,
+            "latency_ms": 124.00000000000067
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 132.50000000000045,
+        "p95_abs_latency_ms": 140.15000000000026
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.56191291731577,
+          "velocity_mm_s": 189.3314340061683,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6634120871892992
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.9180000000000007,
+          "depth_mm": 2.7859257545814224,
+          "velocity_mm_s": -214.41190970036945,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07772602246434426
+        }
+      ]
+    },
+    {
+      "name": "single_65",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 65,
+          "on": 0.214,
+          "off": 0.794
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.5245972005530537,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 10.17102533639538,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 65,
+            "type": "key_on",
+            "cue_s": 0.214,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 141.00000000000026
+          },
+          {
+            "midi": 65,
+            "type": "key_off",
+            "cue_s": 0.794,
+            "actual_s": 0.9180000000000007,
+            "latency_ms": 124.00000000000067
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 132.50000000000045,
+        "p95_abs_latency_ms": 140.15000000000026
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 65,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.56191291731577,
+          "velocity_mm_s": 189.3314340061683,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.6634120871892992
+        },
+        {
+          "type": "key_off",
+          "midi": 65,
+          "time_s": 0.9180000000000007,
+          "depth_mm": 2.7859257545814224,
+          "velocity_mm_s": -214.41190970036945,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.07772602246434426
+        }
+      ]
+    },
+    {
+      "name": "single_67",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 67,
+          "on": 0.214,
+          "off": 0.794
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.7007376370396616,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 10.262232771233254,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 67,
+            "type": "key_on",
+            "cue_s": 0.214,
+            "actual_s": 0.35700000000000026,
+            "latency_ms": 143.00000000000026
+          },
+          {
+            "midi": 67,
+            "type": "key_off",
+            "cue_s": 0.794,
+            "actual_s": 0.9190000000000007,
+            "latency_ms": 125.00000000000067
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 134.00000000000045,
+        "p95_abs_latency_ms": 142.10000000000028
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 67,
+          "time_s": 0.35700000000000026,
+          "depth_mm": 7.502893415297607,
+          "velocity_mm_s": 185.55883652988857,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.6682705370818087
+        },
+        {
+          "type": "key_off",
+          "midi": 67,
+          "time_s": 0.9190000000000007,
+          "depth_mm": 2.994168524680631,
+          "velocity_mm_s": -205.74036685250425,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.07342929230065837
+        }
+      ]
+    },
+    {
+      "name": "double_same",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.205,
+          "off": 0.735
+        },
+        {
+          "midi": 64,
+          "on": 1.126,
+          "off": 1.716
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.803565029089826,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.173988918697871,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 4,
+        "observed": 4,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.205,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 150.00000000000028
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.735,
+            "actual_s": 0.8680000000000007,
+            "latency_ms": 133.00000000000068
+          },
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 1.126,
+            "actual_s": 1.268999999999971,
+            "latency_ms": 142.99999999997115
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 1.716,
+            "actual_s": 1.867999999999905,
+            "latency_ms": 151.9999999999051
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 146.49999999998573,
+        "p95_abs_latency_ms": 151.69999999991938
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.56191291731577,
+          "velocity_mm_s": 189.3314340061683,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6634120871892992
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.8680000000000007,
+          "depth_mm": 2.7859257836291413,
+          "velocity_mm_s": -214.41190981609745,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07772602244323185
+        },
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 1.268999999999971,
+          "depth_mm": 7.671882037378994,
+          "velocity_mm_s": 223.61840073219784,
+          "velocity_0_127": 57,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6619238443323708
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 1.867999999999905,
+          "depth_mm": 2.785925740755284,
+          "velocity_mm_s": -214.41190964527982,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.0777260224743928
+        }
+      ]
+    },
+    {
+      "name": "alternate_adjacent",
+      "load_N": 0.75,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.219,
+          "off": 0.6890000000000001
+        },
+        {
+          "midi": 62,
+          "on": 0.839,
+          "off": 1.359
+        },
+        {
+          "midi": 60,
+          "on": 1.5259999999999998,
+          "off": 2.056
+        },
+        {
+          "midi": 62,
+          "on": 2.2190000000000003,
+          "off": 2.7390000000000003
+        }
+      ],
+      "success": false,
+      "peak_contact_N": 4.057120538641838,
+      "force_breach_samples": 1,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.288654653828589,
+        "61": 0.0,
+        "62": 10.262233023937426,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 8,
+        "observed": 8,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.219,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 136.00000000000026
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.6890000000000001,
+            "actual_s": 0.8180000000000006,
+            "latency_ms": 129.00000000000057
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.839,
+            "actual_s": 0.9570000000000007,
+            "latency_ms": 118.00000000000077
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 1.359,
+            "actual_s": 1.5189999999999435,
+            "latency_ms": 159.99999999994353
+          },
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 1.5259999999999998,
+            "actual_s": 1.667999999999927,
+            "latency_ms": 141.9999999999273
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 2.056,
+            "actual_s": 2.2179999999998667,
+            "latency_ms": 161.9999999998667
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 2.2190000000000003,
+            "actual_s": 2.37099999999985,
+            "latency_ms": 151.9999999998496
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 2.7390000000000003,
+            "actual_s": 2.868999999999795,
+            "latency_ms": 129.99999999979474
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 138.9999999999638,
+        "p95_abs_latency_ms": 161.2999999998936
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.56191291731577,
+          "velocity_mm_s": 189.3314340061683,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6634120871892992
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.8180000000000006,
+          "depth_mm": 2.785925832802515,
+          "velocity_mm_s": -214.41191001197174,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07772602240749032
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.9570000000000007,
+          "depth_mm": 7.502894156529096,
+          "velocity_mm_s": 185.55880188395747,
+          "velocity_0_127": 47,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.668270536627065
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 1.5189999999999435,
+          "depth_mm": 2.9941685246806347,
+          "velocity_mm_s": -205.74036685250425,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07342929230065905
+        },
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 1.667999999999927,
+          "depth_mm": 7.596252369616496,
+          "velocity_mm_s": 219.2305773388943,
+          "velocity_0_127": 56,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6625205676532395
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 2.2179999999998667,
+          "depth_mm": 2.785925761297604,
+          "velocity_mm_s": -214.41190972712843,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07772602245946235
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 2.37099999999985,
+          "depth_mm": 7.659310616709574,
+          "velocity_mm_s": 217.57669347366715,
+          "velocity_0_127": 55,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6662794073583225
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 2.868999999999795,
+          "depth_mm": 2.994168557588409,
+          "velocity_mm_s": -205.7403670080243,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07342929227141297
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "load_N": 0.75,
+      "cues": [],
+      "success": true,
+      "peak_contact_N": 0.0,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 0,
+        "observed": 0,
+        "matches": [],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": null,
+        "p95_abs_latency_ms": null
+      },
+      "events": []
+    },
+    {
+      "name": "single_60",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.232,
+          "off": 0.812
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.782416373024643,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.233437337305139,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.232,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 123.00000000000024
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.812,
+            "actual_s": 0.9720000000000008,
+            "latency_ms": 160.0000000000007
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 141.50000000000048,
+        "p95_abs_latency_ms": 158.1500000000007
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.568836130776868,
+          "velocity_mm_s": 191.64749622380057,
+          "velocity_0_127": 49,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.683839957782419
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.9720000000000008,
+          "depth_mm": 2.9782504973220423,
+          "velocity_mm_s": -206.58543007360205,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07693148853190224
+        }
+      ]
+    },
+    {
+      "name": "single_62",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 62,
+          "on": 0.232,
+          "off": 0.812
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.513601243680776,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 10.144534718560656,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.232,
+            "actual_s": 0.35700000000000026,
+            "latency_ms": 125.00000000000026
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.812,
+            "actual_s": 0.9740000000000008,
+            "latency_ms": 162.0000000000007
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 143.50000000000048,
+        "p95_abs_latency_ms": 160.1500000000007
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.35700000000000026,
+          "depth_mm": 7.5150540259513186,
+          "velocity_mm_s": 188.61348523359496,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6894019379410762
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.9740000000000008,
+          "depth_mm": 2.978876250893213,
+          "velocity_mm_s": -201.63005455716507,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07303643244975559
+        }
+      ]
+    },
+    {
+      "name": "single_64",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.232,
+          "off": 0.812
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.782416373024643,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.233437337305139,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.232,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 123.00000000000024
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.812,
+            "actual_s": 0.9720000000000008,
+            "latency_ms": 160.0000000000007
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 141.50000000000048,
+        "p95_abs_latency_ms": 158.1500000000007
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.568836130776868,
+          "velocity_mm_s": 191.64749622380057,
+          "velocity_0_127": 49,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.683839957782419
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.9720000000000008,
+          "depth_mm": 2.9782504973220423,
+          "velocity_mm_s": -206.58543007360205,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07693148853190224
+        }
+      ]
+    },
+    {
+      "name": "single_65",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 65,
+          "on": 0.232,
+          "off": 0.812
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.782416373024643,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 10.233437337305139,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 65,
+            "type": "key_on",
+            "cue_s": 0.232,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 123.00000000000024
+          },
+          {
+            "midi": 65,
+            "type": "key_off",
+            "cue_s": 0.812,
+            "actual_s": 0.9720000000000008,
+            "latency_ms": 160.0000000000007
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 141.50000000000048,
+        "p95_abs_latency_ms": 158.1500000000007
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 65,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.568836130776868,
+          "velocity_mm_s": 191.64749622380057,
+          "velocity_0_127": 49,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.683839957782419
+        },
+        {
+          "type": "key_off",
+          "midi": 65,
+          "time_s": 0.9720000000000008,
+          "depth_mm": 2.9782504973220423,
+          "velocity_mm_s": -206.58543007360205,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            65
+          ],
+          "contact_force_N": 0.07693148853190224
+        }
+      ]
+    },
+    {
+      "name": "single_67",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 67,
+          "on": 0.232,
+          "off": 0.812
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.513601243680776,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 10.144534718560656,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 67,
+            "type": "key_on",
+            "cue_s": 0.232,
+            "actual_s": 0.35700000000000026,
+            "latency_ms": 125.00000000000026
+          },
+          {
+            "midi": 67,
+            "type": "key_off",
+            "cue_s": 0.812,
+            "actual_s": 0.9740000000000008,
+            "latency_ms": 162.0000000000007
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 143.50000000000048,
+        "p95_abs_latency_ms": 160.1500000000007
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 67,
+          "time_s": 0.35700000000000026,
+          "depth_mm": 7.5150540259513186,
+          "velocity_mm_s": 188.61348523359496,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.6894019379410762
+        },
+        {
+          "type": "key_off",
+          "midi": 67,
+          "time_s": 0.9740000000000008,
+          "depth_mm": 2.978876250893213,
+          "velocity_mm_s": -201.63005455716507,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            67
+          ],
+          "contact_force_N": 0.07303643244975559
+        }
+      ]
+    },
+    {
+      "name": "double_same",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 64,
+          "on": 0.223,
+          "off": 0.753
+        },
+        {
+          "midi": 64,
+          "on": 1.144,
+          "off": 1.734
+        }
+      ],
+      "success": true,
+      "peak_contact_N": 3.9246954997240606,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 10.233437337305139,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 4,
+        "observed": 4,
+        "matches": [
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 0.223,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 132.00000000000026
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 0.753,
+            "actual_s": 0.9220000000000007,
+            "latency_ms": 169.0000000000007
+          },
+          {
+            "midi": 64,
+            "type": "key_on",
+            "cue_s": 1.144,
+            "actual_s": 1.2679999999999712,
+            "latency_ms": 123.99999999997124
+          },
+          {
+            "midi": 64,
+            "type": "key_off",
+            "cue_s": 1.734,
+            "actual_s": 1.8719999999999046,
+            "latency_ms": 137.99999999990465
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 134.99999999995245,
+        "p95_abs_latency_ms": 164.3499999999863
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.568836130776868,
+          "velocity_mm_s": 191.64749622380057,
+          "velocity_0_127": 49,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.683839957782419
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 0.9220000000000007,
+          "depth_mm": 2.978250514255305,
+          "velocity_mm_s": -206.58543013597952,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07693148851329171
+        },
+        {
+          "type": "key_on",
+          "midi": 64,
+          "time_s": 1.2679999999999712,
+          "depth_mm": 7.569068480481653,
+          "velocity_mm_s": 229.6587409591248,
+          "velocity_0_127": 58,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.6832954156298783
+        },
+        {
+          "type": "key_off",
+          "midi": 64,
+          "time_s": 1.8719999999999046,
+          "depth_mm": 2.9782504998949255,
+          "velocity_mm_s": -206.5854300830802,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            64
+          ],
+          "contact_force_N": 0.07693148852907429
+        }
+      ]
+    },
+    {
+      "name": "alternate_adjacent",
+      "load_N": 0.78,
+      "cues": [
+        {
+          "midi": 60,
+          "on": 0.23700000000000002,
+          "off": 0.7070000000000001
+        },
+        {
+          "midi": 62,
+          "on": 0.857,
+          "off": 1.377
+        },
+        {
+          "midi": 60,
+          "on": 1.5439999999999998,
+          "off": 2.074
+        },
+        {
+          "midi": 62,
+          "on": 2.237,
+          "off": 2.757
+        }
+      ],
+      "success": false,
+      "peak_contact_N": 4.20756463328669,
+      "force_breach_samples": 1,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 10.233437337305139,
+        "61": 0.0,
+        "62": 10.307311452300391,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 8,
+        "observed": 8,
+        "matches": [
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 0.23700000000000002,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 118.00000000000024
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 0.7070000000000001,
+            "actual_s": 0.8720000000000007,
+            "latency_ms": 165.0000000000006
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.857,
+            "actual_s": 1.007,
+            "latency_ms": 149.99999999999991
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 1.377,
+            "actual_s": 1.523999999999943,
+            "latency_ms": 146.99999999994296
+          },
+          {
+            "midi": 60,
+            "type": "key_on",
+            "cue_s": 1.5439999999999998,
+            "actual_s": 1.667999999999927,
+            "latency_ms": 123.99999999992728
+          },
+          {
+            "midi": 60,
+            "type": "key_off",
+            "cue_s": 2.074,
+            "actual_s": 2.2219999999998663,
+            "latency_ms": 147.99999999986647
+          },
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 2.237,
+            "actual_s": 2.36999999999985,
+            "latency_ms": 132.9999999998499
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 2.757,
+            "actual_s": 2.923999999999789,
+            "latency_ms": 166.99999999978888
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 147.49999999990473,
+        "p95_abs_latency_ms": 166.299999999863
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.568836130776868,
+          "velocity_mm_s": 191.64749622380057,
+          "velocity_0_127": 49,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.683839957782419
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 0.8720000000000007,
+          "depth_mm": 2.978250542971717,
+          "velocity_mm_s": -206.58543024175012,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07693148848173051
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 1.007,
+          "depth_mm": 7.515054767737319,
+          "velocity_mm_s": 188.6134505582292,
+          "velocity_0_127": 48,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.6894019374025181
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 1.523999999999943,
+          "depth_mm": 2.9788762920182026,
+          "velocity_mm_s": -201.63005473922985,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07303643240457144
+        },
+        {
+          "type": "key_on",
+          "midi": 60,
+          "time_s": 1.667999999999927,
+          "depth_mm": 7.561817815509525,
+          "velocity_mm_s": 228.32047686040193,
+          "velocity_0_127": 58,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.6834206195607476
+        },
+        {
+          "type": "key_off",
+          "midi": 60,
+          "time_s": 2.2219999999998663,
+          "depth_mm": 2.978250518409104,
+          "velocity_mm_s": -206.5854301512802,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            60
+          ],
+          "contact_force_N": 0.07693148850872676
+        },
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 2.36999999999985,
+          "depth_mm": 7.549608125484707,
+          "velocity_mm_s": 223.74485895511654,
+          "velocity_0_127": 57,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.688221537342397
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 2.923999999999789,
+          "depth_mm": 2.9788762726084377,
+          "velocity_mm_s": -201.63005465330482,
+          "velocity_0_127": 0,
+          "probes_touching": [
+            62
+          ],
+          "contact_force_N": 0.07303643242589765
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "load_N": 0.78,
+      "cues": [],
+      "success": true,
+      "peak_contact_N": 0.0,
+      "force_breach_samples": 0,
+      "wrong_contact_samples": 0,
+      "rearmed": true,
+      "max_depth_mm": {
+        "60": 0.0,
+        "61": 0.0,
+        "62": 0.0,
+        "63": 0.0,
+        "64": 0.0,
+        "65": 0.0,
+        "66": 0.0,
+        "67": 0.0,
+        "68": 0.0,
+        "69": 0.0,
+        "70": 0.0,
+        "71": 0.0,
+        "72": 0.0
+      },
+      "score": {
+        "expected": 0,
+        "observed": 0,
+        "matches": [],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": null,
+        "p95_abs_latency_ms": null
+      },
+      "events": []
+    }
+  ],
+  "scope": "Silent independent fixed vertical probes. No learned policies, no articulated-hand reach/transfer, no real key force safety validation."
+}
