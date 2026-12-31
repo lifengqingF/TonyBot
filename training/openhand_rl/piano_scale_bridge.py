@@ -290,6 +290,13 @@ class Bridge:
         stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
+                # Anticipate the approach collision while still tracking the
+                # statically screened cross goal. A bounded opposition
+                # velocity term brakes the active thumb before handoff.
+                v=float(p.data.qvel[p.fv[0][0]])
+                q=goalq[0].copy();q[0]+=float(np.clip(-v*.012*self.coord[5],0.,.060))
+                p.set_digit(0,q)
             if self.palm_ff and i%5==0 and phase in ('cross','recovery'):
                 # Temporary bounded position lead compensates for the
                 # carriage lag. Screen the nominal-to-lead command segment
@@ -324,7 +331,8 @@ class Bridge:
                 if np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085:
                     early_handoff=True;break
         p.set_palm(goal)
-        if phase=="cross":self.transition_goal=goal.copy()
+        if phase=="cross":
+            p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
         self.moves.append(dict(ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
