@@ -173,7 +173,7 @@ class MovingPiano(Piano):
         self.data.ctrl[self.fa[d]]=q
     def target(self,n,mixed=False):
         k=self.geometry[n]
-        y=.044 if mixed and k.white else k.reference_y_m+.005
+        y=(.045 if k.white else .069) if mixed and self.opposed_thumb else (.044 if mixed and k.white else k.reference_y_m+.005)
         return np.array([k.x_m,y,k.top_z_m+PAD_RADIUS])
     def contact_depth(self,n,y):
         k=self.geometry[n];q=_dip_angle(k,.0092)
@@ -230,11 +230,15 @@ def feasible_group_pose(p,group,mixed):
     d0,n0,yaw,_=sorted(group,key=lambda t:t[0])[len(group)//2]
     options=(.060,.055,.052,.048) if len(group)==1 else (.045,.040,.037,.033,.050,.055) if any(p.is_thumb(d) for d,_,_,_ in group) else (.055,.050,.045,.040,.060)
     target={d:p.target(n,mixed) for d,n,_,_ in group}
-    for reach in options:
+    for reach,offset in [(r,np.array([0.,0.,0.,0.])) for r in options]+(
+        [(r,np.array([dx,dy,dz,0.])) for r in options for dx,dy,dz in
+         ((0.,-.004,0.),(0.,.004,0.),(-.003,0.,0.),(.003,0.,0.),(0.,0.,-.004),(0.,0.,.004),
+          (0.,-.004,-.003),(0.,.004,-.003),(0.,-.006,.002))] if mixed else []):
         if mixed:
             roots=[target[d][:2]-[0,reach]-rot(yaw)@p.root_offset(d)[:2] for d,n,_,_ in group]
             goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04-p.root_offset(d)[2] for d,n,_,_ in group]),yaw]
         else:goal=p.plan(d0,n0,yaw,reach=reach)
+        goal+=offset
         if any(not lo<=v<=hi for v,(lo,hi) in zip(goal-ORIGIN,PALM_RANGES)):continue
         qmap={d:p.park_pose(d) for d in p.digits}
         for q in qmap.values():q[0]=-yaw
@@ -367,16 +371,18 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             # Target cue is after spatial preparation, not a reaction-time claim.
             phase="align";phase_shift=(sum(d+n for d,n,_,_ in group)+group_index)%5
             for _ in range(phase_shift):step()
-            phase="press";assign={d:n for d,n,_,_ in group};on=p.data.time
-            off=on+.40;cues.extend(Cue(n,on,off) for d,n,yaw,speed in group)
+            phase="press";assign={d:n for d,n,_,_ in group};start=p.data.time
+            # Fixed known-cue preview for black vs white lever travel.
+            preview=.010 if adaptive_geometry and mixed else 0.
+            on=start+preview;off=on+.40;cues.extend(Cue(n,on,off) for d,n,yaw,speed in group)
             on_poses={d:None for d,n,_,_ in group};on_q={};on_spans={};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
-            for i in range(round((end-on)/p.dt)):
-                active=p.data.time<off
-                phase="press" if active else "release"
+            for i in range(round((end-start)/p.dt)):
+                active_by={d:(on-(preview if not p.geometry[n].white else 0.)<=p.data.time<off) for d,n,_,_ in group}
+                phase="press" if p.data.time<off else "release"
                 if round(p.data.time/p.dt)%round(CONTROL_DT/p.dt)==0:
                     obs=[]
                     for d,n,_,speed in group:
-                        obs.append([float(active),speed/.2,(pos[d]-ztarget[d])/.014,(zrest[d]-pos[d])/.014,
+                        obs.append([float(active_by[d]),speed/.2,(pos[d]-ztarget[d])/.014,(zrest[d]-pos[d])/.014,
                           (p.data.site_xpos[p.tip[d]][2]-zrest[d])/.014,
                           *p.data.qpos[p.flex_q[d]],*(p.data.qvel[p.flex_v[d]]/10),
                           p.depth_m(n)/.01,p.velocity_m_s(n)/.25,p._contact[n]/4])
@@ -388,9 +394,9 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                                 if p.is_thumb(d):actions[ai]=float(thumb_net(obs_t[ai]).item())
                     for ai,((d,n,_,speed),action) in enumerate(zip(group,actions)):
                         prev_pos=pos[d]
-                        lim=speed*CONTROL_DT*1000 if active else .8
+                        lim=speed*CONTROL_DT*1000 if active_by[d] else .8
                         delta=float(np.clip(action,-lim,.8))*.001
-                        if active and p._contact[n]>3.:delta=max(delta,.0003)
+                        if active_by[d] and p._contact[n]>3.:delta=max(delta,.0003)
                         pos[d]=float(np.clip(pos[d]+delta,ztarget[d],zrest[d]))
                         if record_thumb and p.is_thumb(d):thumb_examples.append((obs[ai],(pos[d]-prev_pos)*1000))
                         point=target[d].copy();point[2]=pos[d];p.set_digit(d,p.inverse(d,point))
@@ -407,7 +413,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 on_error=np.array(on_pose)-goal if on_pose else None
                 reports.append({"digit":d,"midi":n,"black":not p.geometry[n].white,"planned_pose":goal.tolist(),
                     "pose_error_mm":poserr,"yaw_error_deg":yawerr,"ready_tip_error_mm":ready_error[d],"planned_horizontal_reach_m":planned_reach,
-                    "cue_s":on,"motion_prepare_s":on-group_started,
+                    "cue_s":on,"motion_prepare_s":on-group_started,"preview_s":preview if not p.geometry[n].white else 0.,
                     "actual_on_pose":on_pose,"actual_on_yaw_deg":on_yaw,
                     "actual_on_digit_q":on_q.get(d),"actual_on_tip_span_mm":on_spans.get(d),
                     "loaded_pose_error_mm":float(np.linalg.norm(on_error[:3])*1000) if on_pose else None,

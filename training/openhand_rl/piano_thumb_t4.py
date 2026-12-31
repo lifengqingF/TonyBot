@@ -15,7 +15,7 @@ from torch import nn
 from .piano_p4 import fixtures as p4_fixtures,run_groups,summarize,MODES,model
 from .common import json_write,sha256,provenance
 
-TRAIN_SEED=20270136
+TRAIN_SEED=20270139
 DEV_SEED=20270137
 TEST_SEED=20270138
 class Teacher(nn.Module):
