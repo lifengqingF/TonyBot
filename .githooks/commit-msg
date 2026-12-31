@@ -1,0 +1,8 @@
+#!/bin/sh
+# Project-local commit-message guard. Run 'git config core.hooksPath .githooks' after cloning.
+subject="$(head -n 1 "$1")"
+if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|model|train|test|docs|refactor|perf|build|ci|chore)(\([a-z0-9_-]+\))?!?: .{8,}$'; then
+  printf '%s\n' 'Use a descriptive commit: type(scope): concise action and result (at least 8 characters).' >&2
+  printf '%s\n' 'Examples: feat(view): add six orthographic cameras; model(tendon): document stiffness assumptions' >&2
+  exit 1
+fi

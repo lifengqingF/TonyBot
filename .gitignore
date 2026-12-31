@@ -1,0 +1,12 @@
+# Local runtime data and credentials (never commit secrets).
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.DS_Store
+runs/
+checkpoints/
+*.log

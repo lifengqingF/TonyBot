@@ -25,3 +25,6 @@ Results for the checked release are included in tests.jsonl.
 - Edit dist/physics.mjs to adjust geometry and create the MJCF string; dist/main.mjs controls simulation sampling and display.
 ## References
 [Yale Model T](https://www.eng.yale.edu/grablab/openhand/model_t.html) · [2013 design paper](https://www.eng.yale.edu/grablab/pubs/Ma_ICRA2013.pdf) · [MuJoCo official JavaScript bindings](https://github.com/google-deepmind/mujoco/tree/main/wasm)
+
+## Git history
+See [CHANGELOG.md](CHANGELOG.md) for release commits and [AGENTS.md](AGENTS.md) for rules covering the simulator, physical model, future training code, experimental results and commits. After cloning, enable the tracked message guard: `git config core.hooksPath .githooks`. Verify the current commit with `git log -5 --oneline`.
