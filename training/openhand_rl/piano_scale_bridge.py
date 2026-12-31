@@ -131,8 +131,8 @@ class Bridge:
         kick=(1.-smooth(u))*float(np.clip(-v*.012*self.coord[4],0.,.075))
         q[0]=float(np.clip(q[0]+kick,-.95,.95));p.set_digit(0,q)
         if self.coord_trace:self.coord_trace[-1]['thumb_brake_rad']=kick
-    def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None):
-        p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
+    def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None,lead_on=.105,lead_off=.055):
+        p=self.p;cmd_on=on-lead_on;cmd_off=on+hold-lead_off
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
         if p.data.time>cmd_on+.001:raise ValueError('missed immutable press preparation deadline')
         self.phase='press';stable=0;released_at=None
@@ -180,7 +180,7 @@ class Bridge:
                     point=p.target(n)+[0.,0.,.004+.001*self.release_extra]
                     p.set_digit(d,p.inverse(d,point))
             self.step()
-            if t>=cmd_off+.055:
+            if t>=on+hold:
                 good=all(not p._pressed[k] and p.depth_m(k)<.001 and p._contact[k]<.01 for k in self.assign.values())
                 stable=stable+1 if good else 0
                 if quick_release and good and p.data.site_xpos[p.tip[d]][2]>p.target(n)[2]+.0008:break
