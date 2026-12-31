@@ -1,0 +1,9 @@
+# S6: faster physical lift following key-off, 333 ms fixed scale
+
+The frozen neural controllers and model remain unchanged. The physical key-off event, not merely a timer, permits a capped 3 mm per control tick world-space lift target increment for the released digit. This preserves the original key-off event, commanded hold and fixed beat; the original real release (depth <1 mm, negligible contact and fingertip above key) and transition residual checks still apply. Matched S5 333ms tests previously best 1/4; now 4/4 at 25mm lateral preparation and .10rad yaw.
+
+Independent seed 20271200, source 9b5e18c, 40/40 complete C4–C5 (1 2 3 1 2 3 4 5). 320 physical note-on and 320 off, all rearmed. Zero wrong/nonpad/interdigit/overforce. Worst event 8ms, adjacent onset gap error 5ms, actual hold 149–162ms (nominal 160ms); minimum crossing clearance 20.564mm, max force 1.275N, neutral wrist roll max 1.192deg; medians 58ms cross and 59ms recovery. First-to-last 2.331s. Detached, not legato or hardware validated.
+
+Reproduce from training directory with correct four policy paths and `--seed 20271200 --count 40 --gap .333 --follow .333 --sequence --fast --early-mm 25 --early-yaw .10 --cross-time .015 --cross-arch .012 --recovery-time .025 --recovery-prep .60 --index-lift -.545 --release-boost 3 --park-index --handoff --quick-release --workers 4`. 
+
+Earlier actual-off triggered extra lateral/vertical palm preparation was inconsistent (best 2/4), and changes to the preparation ramp produced contacts; all retained. Faster 320ms variants 0/32 pass despite zero collision: crossover preparation misses the fixed F controller deadline; on initial 4 variants, by approximately 7–11ms. Additional actual-off palm preparation did not fix. Next needs physically coordinated trajectory and next-note approach, not just shorter serial timings. Preserve actual hold/force/contact/clearance and key-on clock. 320/250 remain unverified.
