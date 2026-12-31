@@ -64,3 +64,5 @@ Speed validation, strict R4: 1150ms gap seed20275900 source5d5a2b8, 40/40 indepe
 850ms independent seed20277200 source9641305, 40/40 strict, 320 true ons + offs, no physical faults. Faster measured handoff combined with F release clearance and raised inactive thumb recovery hover prevented physical recontact. Same gates; 32% shorter interval vs1250ms. See raw R4 report and reproduction instructions.
 
 800ms validated seed20278100, sourcee9622d2: 40/40 strict (320 actual on/off each, zero contacts and all rearmed). Faster recovery via separate pitch reference, selective pinky hover and measured recovery velocity damping; timed targets unchanged, development-only timing fitting. Fastest strict baseline now800ms.
+
+750ms strict independent seed20279300 source0a1da26, 40/40; 320 physical on and 320 off, zero wrong/nonpad/interdigit/overforce and all rearmed. Short-horizon nominal handoff and combined measured finger/Z-axis damping, no tolerance relaxation. This matches the older 750ms mixed comparator in speed, with separate measured-only controller interface.

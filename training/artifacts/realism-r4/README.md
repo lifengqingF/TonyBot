@@ -86,3 +86,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms lower recovery pitch .035 independent seed20279100: 39/40 strict, all320 note events, all deadlines and interdigit/force passed. One index G pad briefly touched during recovery (two samples 0.145/0.064N); not a released strict milestone. Complement measured fingertip brake with recovery carriage vertical approach damping to suppress small wrist-Z overshoot, preserving finger targets and physical constraints.
 
 750ms measured wrist-Z brake .02s (max2.5mm), dev seed20279200 8/8 strict, all64 actual notes, no physical faults, max10ms. Independent40 seed20279300 reserved.
+
+750ms independent seed20279300 source0a1da26: **40/40 strict**, all320 physical on/offs, zero wrong/nonpad/interdigit/overforce, all rearmed and 7 regression tests passed. Combined estimated velocity damping for fingers and carriage plus safe short-horizon predicted handoffs resolved earlier recovery contact/deadline failures. The interval is now40% shorter than first strict1250ms. Original physical acceptance unchanged; hardware assumptions still unvalidated.
