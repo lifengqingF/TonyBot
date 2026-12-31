@@ -40,3 +40,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 850ms development seed20276800 cross .26/recovery .23, robust waypoint and measured approach guard unchanged: 8/8 strict all64 real on/off, no contact faults, max14ms. Independent candidate test seed20276900.
 
 850ms independent seed20276900: 37/40 strict. One F preparation missed deadline by ~13ms (settling after E release), two brief actual F pad contacts during recovery (4+10 samples); no interdigit faults or overforce. Keep 950ms as fastest fully validated. Separate early verified E release handoff from F recovery: F requires measured tip clearance before lateral motion, and retain actual strict contact/rearm gates.
+
+850ms quick measured E handoff, F3mm release clearance and extra1.5mm release target, dev seed20277000 6/8 strict. All notes present and no missed deadline; remaining two real F thumb touches during later recovery (1 and6 samples). Clearance at motion start is insufficient; guide final recovery hover up independently of active task, not relax contact score.
