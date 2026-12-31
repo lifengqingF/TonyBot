@@ -28,8 +28,8 @@ def smooth(u):
     u=float(np.clip(u,0,1));return u*u*(3.-2.*u)
 
 class Bridge:
-    def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
-        self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
+    def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18,plant_factory=None):
+        self.p=TendonPiano(params,roll_net=roll) if plant_factory is None else plant_factory(params,roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
         self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.;self.coord=None;self.coord_trace=[];self.coord_last=None;self.transition_goal=None
         p=self.p
@@ -45,6 +45,7 @@ class Bridge:
         for _ in range(180):p.step()
         p.data.time=0.;p.events.clear()
         self.start_pose=pose;self.start_reach=reach
+        if hasattr(p,"start_realism"):p.start_realism()
     def step(self):
         p=self.p;ev=p.step();f=max(p._contact.values());self.peak=max(self.peak,f);self.breach+=int(f>CONTACT_CAP_N)
         w,b,c,_=p.contacts(self.assign);self.wrong+=w;self.nonpad+=b;self.inter+=c
@@ -65,18 +66,24 @@ class Bridge:
                 events=ev,contacts=[dict(key=n,force=p._contact[n],depth=p.depth_m(n)) for n in p.notes if p._contact[n]>.001]))
     def control(self,active):
         p=self.p;ds=list(self.assign);obs=[];targets={};rest={};low={}
+        measured_force={}
         for d in ds:
             n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004
             low[d]=targets[d][2]-p.contact_depth(n,targets[d][1])*(1.065 if d!=0 else 1.)
-            obs.append([float(d==active),.12/.2,(self.pos[d]-low[d])/.014,(rest[d]-self.pos[d])/.014,(p.data.site_xpos[p.tip[d]][2]-rest[d])/.014,
-                *p.data.qpos[p.flex_q[d]],*(p.data.qvel[p.flex_v[d]]/10),p.depth_m(n)/.01,p.velocity_m_s(n)/.25,p._contact[n]/4])
+            if hasattr(p,'measure'):
+                q,v,tip,depth,velocity,force=p.measure(d,n)
+            else:
+                q,v,tip,depth,velocity,force=p.data.qpos[p.flex_q[d]],p.data.qvel[p.flex_v[d]],p.data.site_xpos[p.tip[d]][2],p.depth_m(n),p.velocity_m_s(n),p._contact[n]
+            measured_force[d]=force
+            obs.append([float(d==active),.12/.2,(self.pos[d]-low[d])/.014,(rest[d]-self.pos[d])/.014,(tip-rest[d])/.014,
+                *q,*(v/10),depth/.01,velocity/.25,force/4])
         with torch.no_grad():
             x=torch.tensor(obs,dtype=torch.float32);actions=self.short(x).flatten().numpy()
             for i,d in enumerate(ds):
                 if d==0:actions[i]=float(self.thumb(x[i]).item())
         for d,a in zip(ds,actions):
             lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
-            if d==active and p._contact[self.assign[d]]>3:delta=max(delta,.0003)
+            if d==active and measured_force[d]>3:delta=max(delta,.0003)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
     def coordinate_approach(self,t,cmd_on,n):
         """Phase-gated learned residual over the validated actuator stack.
