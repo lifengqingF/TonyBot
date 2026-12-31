@@ -37,7 +37,17 @@ def hand_model_xml(inertia=.0007,damping=.035):
 class FullHand(Wrist):
     def __init__(self,job):
         self.model=mujoco.MjModel.from_xml_string(hand_model_xml(job['inertia'],job['damping']))
-        self.data=mujoco.MjData(self.model);self.data.qpos[:]=NEUTRAL;self.data.ctrl[2:]=NEUTRAL[1:]
+        self.data=mujoco.MjData(self.model);self.data.qpos[:]=NEUTRAL
+        # Joint declaration order is not actuator declaration order (thumb
+        # flex and roll differ). Route by the actual transmission ID.
+        self.finger_actuators=[]
+        for jid in range(1,self.model.njnt):
+            j=self.model.joint(jid)
+            aid=self.model.actuator(j.name.replace('_hinge','_servo')).id
+            assert int(self.model.actuator_trnid[aid,0])==jid
+            assert int(self.model.jnt_qposadr[jid])==jid
+            self.finger_actuators.append(aid)
+        self.data.ctrl[self.finger_actuators]=NEUTRAL[1:]
         self.fixed=[self.model.site('fix_'+s).id for s in ('A','B')]
         self.moving=[self.model.site('move_'+s).id for s in ('A','B')]
         self.body=self.model.body('wrist').id;self.tension=np.full(2,PRELOAD)
@@ -122,7 +132,7 @@ def execute(job,net,axis=None,record=False,trace=False):
                 if record:examples.append((obs,u.copy()))
                 # Mid-level assigns independent 21 finger goals. Existing
                 # physical low-level joint servos track them at 5 ms cadence.
-                h.data.ctrl[2:]=target[1:]
+                h.data.ctrl[h.finger_actuators]=target[1:]
             disturbance=job['disturbance'] if move+.05<=t<move+.17 and axis is None else 0.
             tension,tau,m=h.step(u,disturbance)
             max_t=max(max_t,float(max(tension)));min_t=min(min_t,float(min(tension)));max_tau=max(max_tau,abs(tau))
