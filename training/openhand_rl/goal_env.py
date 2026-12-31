@@ -28,11 +28,13 @@ def contact_ready(n):
     return bool((n[:2]>.15).any() and (n[2:]>.15).any() and n.sum()>=1.0)
 
 class GoalEnv(OpenHandEnv):
-    def __init__(self, *, curriculum="easy", default_goal=None, sequence=False):
+    def __init__(self, *, curriculum="easy", default_goal=None, sequence=False, sequence_probability=0.):
         super().__init__(mode="semantic_force", randomize=False)
         if curriculum not in ("easy","mixed","full"):raise ValueError(curriculum)
         if default_goal is not None and default_goal not in GOALS:raise ValueError(default_goal)
-        self.curriculum=curriculum;self.default_goal=default_goal;self.sequence=sequence
+        self.curriculum=curriculum;self.default_goal=default_goal;self.always_sequence=sequence;self.sequence=sequence
+        if not 0<=sequence_probability<=1:raise ValueError(sequence_probability)
+        self.sequence_probability=sequence_probability
         self.observation_space=spaces.Dict({**self.observation_space.spaces,
             "goal":spaces.Box(0.,1.,(3,),np.float32),
             "phase":spaces.Box(0.,1.,(5,),np.float32)})
@@ -86,7 +88,7 @@ class GoalEnv(OpenHandEnv):
         self.stage_start=float(self.plant.data.ctrl[0])
         self.peak_normal=0.;self._sub_floor=0.;self._sub_min_clear=np.inf
         self.hold_floor=False;self.hold_max=0.;self.min_hold_clear=np.inf
-        self.dropped=False;self.unsafe=False;self.contact_at=None;self.support_at=None
+        self.dropped=False;self.unsafe=False;self.contact_at=None;self.support_at=None;self.airborne=goal!="GRASP"
         self.completed=[] if goal=="GRASP" else self.completed
         obj,palm,clear=self.plant.pose()
         self.start_rel=None if obj is None else obj-palm
@@ -100,6 +102,7 @@ class GoalEnv(OpenHandEnv):
     def reset(self,*,seed=None,options=None):
         gym.Env.reset(self,seed=seed)
         opts=options or {};self.completed=[]
+        self.sequence=self.always_sequence or (self.sequence_probability>0 and self.np_random.random()<self.sequence_probability)
         goal=opts.get("goal",self.default_goal or ("GRASP" if self.sequence else self.np_random.choice(GOALS)))
         if goal not in GOALS:raise ValueError(goal)
         self.goal=goal;self.goal_steps=0;self.phase="close"
@@ -166,6 +169,9 @@ class GoalEnv(OpenHandEnv):
                     reward+=2.
             elif self.phase=="lift":
                 reward+=3.*(clear-self.prev_clear)/LIFT_GOAL+.10*min(clear/max(z,.01),1.)
+                if self.airborne and (clear<=.008 or self._sub_floor>.02):
+                    self.dropped=True;failure="drop"
+                self.airborne|=clear>.008 and self._sub_floor<=.02
                 if at-self.phase_start>=STAGE_SECONDS+STAGE_SETTLE_SECONDS:
                     if clear>.008 and self._sub_floor<=.02 and contact_ready(n):
                         self.phase="hold";self.phase_start=at;self.hold_rel=rel
@@ -173,7 +179,7 @@ class GoalEnv(OpenHandEnv):
             elif self.phase=="hold":
                 drift=np.inf if rel is None else np.linalg.norm(rel-self.hold_rel)
                 self.hold_max=max(self.hold_max,float(drift))
-                if clear<=.008 or self._sub_floor>.02:self.dropped=True;failure="drop"
+                if self._sub_min_clear<=.008 or self._sub_floor>.02:self.dropped=True;failure="drop"
                 elif self.hold_max>=.003:failure="hold_drift"
                 elif self.base_rel is not None and np.linalg.norm(rel-self.base_rel)>=.015:failure="relative_slip"
                 elif at-self.phase_start>=.25:success=True
@@ -209,7 +215,7 @@ class GoalEnv(OpenHandEnv):
             success=False;reward-=8.
         elif success:reward+=8.
         if success or failure:
-            rec=self.info(success,failure);self.completed.append({k:rec[k] for k in ("goal","is_success","completion_s","peak_normal_N","max_slip_m","drop","unsafe","failure_reason")})
+            rec=self.info(success,failure);self.completed.append({k:rec[k] for k in ("goal","is_success","completion_s","contact_s","support_s","peak_normal_N","max_slip_m","hold_drift_m","drop","unsafe","failure_reason")})
             if success and self.sequence and self.goal!="RELEASE":
                 next_goal=GOALS[GOALS.index(self.goal)+1];self._begin(next_goal)
                 rec["completed_goals"]=[dict(x) for x in self.completed]
