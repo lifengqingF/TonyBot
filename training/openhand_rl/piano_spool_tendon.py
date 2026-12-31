@@ -84,8 +84,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch)
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.,spool_velocity_ff=0.):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.spool_velocity_ff=float(spool_velocity_ff);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch)
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
         qidx=[int(q) for d in self.driven for q in self.fq[d]]
         vidx=[int(v) for d in self.driven for v in self.fv[d]]
@@ -186,6 +186,10 @@ class SpoolTendonPiano(TendonPiano):
         desire_spool=(pair/s.cable_stiffness-self.cable_moment*np.repeat(q,2)-payout)/s.spool_radius
         w=obs['spv'];position=obs['spq']
         motor=s.spool_radius*pair+s.spool_kp*(desire_spool-position)-s.spool_kd*w
+        if self.spool_velocity_ff:
+            wrist_rate=v[-1] if self.pitch_enabled and self.payout_compensation else 0.
+            payout_velocity=-(self.cable_moment*np.repeat(v,2)+self.payout_gain*self.wrist_route*wrist_rate)/s.spool_radius
+            motor+=s.spool_kd*self.spool_velocity_ff*np.clip(payout_velocity,-s.motor_no_load_rads,s.motor_no_load_rads)
         # Motor torque-speed envelope, full opposite-direction braking torque.
         physical_w=d.qvel[self.spv]
         avail=s.motor_stall_Nm*np.clip(1.-np.abs(physical_w)/s.motor_no_load_rads,0.,1.)
@@ -208,7 +212,7 @@ class SpoolTendonPiano(TendonPiano):
         return events
 
     def drive_report(self):
-        return dict(params=asdict(self.spool),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
+        return dict(params=asdict(self.spool),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,spool_velocity_ff=self.spool_velocity_ff,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
             min_tension_N=self.min_tension,max_tension_N=self.max_tension,max_proxy_force=self.max_proxy_force,
             tendon_torque_max_error_Nm=self.torque_mismatch,max_motor_torque_Nm=self.max_motor_torque,
             max_spool_speed_rads=self.max_spool_speed,max_spool_travel_rad=self.max_spool_travel,
