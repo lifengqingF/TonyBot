@@ -397,6 +397,28 @@ class Bridge:
             self.moves[-1]['segment']='lower'
         finally:self.transition_pitch=old
 
+    def recovery_brake_command(self,d,base):
+        """Bounded virtual vertical damping on an inactive recovering finger.
+
+        Estimate future pad approach using delivered encoder velocities and
+        nominal CAD Jacobian. Request only existing joint-position inputs;
+        never read actual simulator contact or directly alter physical state.
+        """
+        p=self.p;gain=float(getattr(p,'recovery_brake',0.))
+        if not gain:return base
+        n=(65,67,69,71,72)[d];tip=p.data.site_xpos[p.tip[d]]
+        jac=np.zeros((3,p.model.nv));mujoco.mj_jacSite(p.model,p.data,jac,None,p.tip[d])
+        speed=float(jac[2]@p.data.qvel)
+        clearance=float(tip[2]-p.target(n)[2])
+        predicted=clearance+speed*.018
+        if speed>=-.015 or predicted>.0035:return base
+        dz=float(np.clip(-speed*gain,0.,.003))
+        j=jac[2,p.fv[d]];delta=np.clip(dz*j/(float(j@j)+1.e-6),-.075,.075)
+        limits=p.model.actuator_ctrlrange[p.fa[d]]
+        command=np.clip(np.asarray(base)+delta,limits[:,0],limits[:,1])
+        p.recovery_brake_count+=1;p.recovery_brake_max_m=max(p.recovery_brake_max_m,dz)
+        return command
+
     def move(self,goal,goalq,arch,seconds,phase,handoff_deadline=None):
         p=self.p;sp,sq=self.current();self.assign={};self.phase=phase
         if not self.path(goal,goalq,arch,phase=phase):raise ValueError('transition path rejected by static collision check')
@@ -406,7 +428,10 @@ class Bridge:
             if i%5==0:
                 u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(pose)
                 if pitch0 is not None:p.set_pitch(pitch0*(1.-a)+self.transition_pitch*4*a*(1-a))
-                for d in FINGERS:p.set_digit(d,self.transition_q(d,sq[d],goalq[d],u,phase))
+                for d in FINGERS:
+                    q=self.transition_q(d,sq[d],goalq[d],u,phase)
+                    if phase=="recovery" and u>.55:q=self.recovery_brake_command(d,q)
+                    p.set_digit(d,q)
                 if phase=="cross":self.guarded_index(self.transition_q(1,sq[1],goalq[1],u,phase))
             self.step()
             if pitch0 is not None:pitch_peak=max(pitch_peak,abs(float(p.data.qpos[p.pitch_q])))
@@ -416,6 +441,8 @@ class Bridge:
         stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
+                for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
             if phase=="cross" and i%5==0:self.guarded_index(goalq[1])
             if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
                 # Anticipate the approach collision while still tracking the
