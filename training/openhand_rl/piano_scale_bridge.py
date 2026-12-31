@@ -426,6 +426,20 @@ class Bridge:
         if phase=="recovery":p.predictive_recovery_accepts+=1
         return True
 
+    def recovery_palm_command(self,pose,goal):
+        """Bounded vertical carriage lead opposing measured descent.
+        Only uses delayed carriage encoder/velocity and nominal reference.
+        """
+        p=self.p;gain=float(getattr(p,'recovery_palm_brake',0.))
+        if not gain:return pose
+        vz=float(p.data.qvel[p.pv[2]])
+        if vz>=0. or p.palm_pose()[2]-goal[2]>.012:return pose
+        dz=float(np.clip(-vz*gain,0.,.0025))
+        command=np.asarray(pose).copy();command[2]+=dz
+        p.recovery_palm_brake_count+=int(dz>1e-8)
+        p.recovery_palm_brake_max_m=max(p.recovery_palm_brake_max_m,dz)
+        return command
+
     def recovery_brake_command(self,d,base):
         """Bounded virtual vertical damping on an inactive recovering finger.
 
@@ -455,7 +469,7 @@ class Bridge:
         pitch_peak=abs(pitch0 or 0.)
         for i in range(round(seconds/p.dt)):
             if i%5==0:
-                u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(pose)
+                u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(self.recovery_palm_command(pose,goal) if phase=="recovery" and u>.55 else pose)
                 if pitch0 is not None:p.set_pitch(pitch0*(1.-a)+self.transition_pitch*4*a*(1-a))
                 for d in FINGERS:
                     q=self.transition_q(d,sq[d],goalq[d],u,phase)
@@ -470,6 +484,7 @@ class Bridge:
         stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if phase=="recovery" and i%5==0 and getattr(p,"recovery_palm_brake",0.):p.set_palm(self.recovery_palm_command(goal,goal))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
                 for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
             if phase=="cross" and i%5==0:self.guarded_index(goalq[1])
