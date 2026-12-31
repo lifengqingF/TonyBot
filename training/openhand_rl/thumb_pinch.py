@@ -1,4 +1,4 @@
-"""T2 thumb-index actual physics opposition pinch on a small supported cube.
+"""T2 thumb-index actual physics opposition pinch on a small supported low-profile block.
 
 Reuses the 25-axis opposed-thumb hand from T0. Object has a true free joint,
 gravity, finite mass and collision geometry. No equality/weld, direct object
@@ -39,14 +39,14 @@ def scene_xml(spec:ObjectSpec):
         cone="elliptic",solver="Newton",iterations="60")
     world=ET.SubElement(root,"worldbody")
     # Object starts supported at the calibrated reachable pinch center.
-    center=np.array([-.0202+spec.dx,.02047+spec.dy,.11563])
-    top=center[2]-spec.half
+    center=np.array([-.0202+spec.dx,.02047+spec.dy,.1141])
+    top=center[2]-spec.half*.60
     ET.SubElement(world,"geom",name="support_table",type="box",pos=f"-.018 .020 {top-.008:.9g}",
         size=".060 .050 .008",rgba=".35 .39 .42 1",contype="128",conaffinity="3",
         friction=".75 .01 .001",solref=".004 1")
     obj=ET.SubElement(world,"body",name="pinch_object",pos=" ".join(map(str,center)))
     ET.SubElement(obj,"freejoint",name="object_free")
-    ET.SubElement(obj,"geom",name="object_cube",type="box",size=" ".join([str(spec.half)]*3),
+    ET.SubElement(obj,"geom",name="object_cube",type="box",size=f"{spec.half} {spec.half} {spec.half*.60}",
         mass=str(spec.mass),rgba=".93 .64 .18 1",contype="1",conaffinity="130",
         friction=f"{spec.friction} .015 .002",solref=".004 1")
     return augment_mobile(ET.tostring(root,encoding="unicode"),[],FINGERS,True),top
