@@ -21,6 +21,7 @@ from .piano import PianoKeyParams
 class SpoolParams:
     joint_radius:float=.007
     spool_radius:float=.005
+    wrist_pitch_radius:float=.016
     cable_stiffness:float=2400.
     cable_damping:float=1.8
     preload_N:float=2.5
@@ -46,48 +47,67 @@ class SpoolParams:
 def digit_names(d):
     return THUMB_JOINTS if d==0 else ('splay',*JOINTS)
 
-def augment_spools(xml,keys,digits,opposed,driven,params):
+def drive_specs(driven,pitch,params):
+    specs=[(f'{d}_{j}',f'finger_{d}_{j}_hinge',params.joint_radius) for d in driven for j in digit_names(d)]
+    if pitch:specs.append(('wrist_pitch','wrist_pitch',params.wrist_pitch_radius))
+    return specs
+
+def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     r=ET.fromstring(augment_tendon(xml,keys,digits,opposed));world=r.find('worldbody');t=r.find('tendon');act=r.find('actuator')
-    for d in driven:
-        for j in digit_names(d):
-            for side,sign in [('a',1.),('b',-1.)]:
-                name=f'cable_{d}_{j}_{side}';sp=f'spool_{d}_{j}_{side}'
-                body=ET.SubElement(world,'body',name=sp,pos='0 0 .3')
-                ET.SubElement(body,'inertial',pos='0 0 0',mass='.008',diaginertia=' '.join([str(params.inertia)]*3))
-                ET.SubElement(body,'joint',name=sp,type='hinge',axis='0 0 1',range=f'{-params.spool_limit} {params.spool_limit}',damping='.00008',frictionloss='.00035')
-                route=ET.SubElement(t,'fixed',name=name)
-                ET.SubElement(route,'joint',joint=f'finger_{d}_{j}_hinge',coef=str(sign*params.joint_radius))
-                ET.SubElement(route,'joint',joint=sp,coef=str(params.spool_radius))
-                ET.SubElement(act,'motor',name='pull_'+name,tendon=name,ctrlrange=f'{-params.max_tension_N} 0',forcerange=f'{-params.max_tension_N} 0')
-                vmax=params.motor_stall_Nm
-                ET.SubElement(act,'motor',name='drive_'+sp,joint=sp,ctrlrange=f'{-vmax} {vmax}',forcerange=f'{-vmax} {vmax}')
+    if pitch:
+        palm=next(b for b in r.iter('body') if b.get('name')=='moving_palm')
+        palm.insert(1,ET.Element('joint',name='wrist_pitch',type='hinge',axis='1 0 0',range='-.50 .50',damping='.015',armature='.00015'))
+        ET.SubElement(act,'position',name='wrist_pitch_target',joint='wrist_pitch',kp='3.0',kv='.12',ctrlrange='-.50 .50',forcerange='-.25 .25')
+    for tag,hinge,radius in drive_specs(driven,pitch,params):
+        for side,sign in [('a',1.),('b',-1.)]:
+            name=f'cable_{tag}_{side}';sp=f'spool_{tag}_{side}'
+            body=ET.SubElement(world,'body',name=sp,pos='0 0 .3')
+            ET.SubElement(body,'inertial',pos='0 0 0',mass='.008',diaginertia=' '.join([str(params.inertia)]*3))
+            ET.SubElement(body,'joint',name=sp,type='hinge',axis='0 0 1',range=f'{-params.spool_limit} {params.spool_limit}',damping='.00008',frictionloss='.00035')
+            route=ET.SubElement(t,'fixed',name=name)
+            ET.SubElement(route,'joint',joint=hinge,coef=str(sign*radius))
+            ET.SubElement(route,'joint',joint=sp,coef=str(params.spool_radius))
+            ET.SubElement(act,'motor',name='pull_'+name,tendon=name,ctrlrange=f'{-params.max_tension_N} 0',forcerange=f'{-params.max_tension_N} 0')
+            vmax=params.motor_stall_Nm
+            ET.SubElement(act,'motor',name='drive_'+sp,joint=sp,ctrlrange=f'{-vmax} {vmax}',forcerange=f'{-vmax} {vmax}')
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm
-        super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool))
-        self.driven_q=np.concatenate([self.fq[d] for d in self.driven])
-        self.driven_v=np.concatenate([self.fv[d] for d in self.driven])
-        self.proxy=np.concatenate([self.fa[d] for d in self.driven])
-        self.tids=[];self.pulls=[];self.motors=[];self.spq=[];self.spv=[]
-        for d in self.driven:
-            for j in digit_names(d):
-                for side in ('a','b'):
-                    name=f'cable_{d}_{j}_{side}';sp=f'spool_{d}_{j}_{side}'
-                    self.tids.append(self.model.tendon(name).id)
-                    self.pulls.append(self.model.actuator('pull_'+name).id)
-                    self.motors.append(self.model.actuator('drive_'+sp).id)
-                    self.spq.append(int(self.model.joint(sp).qposadr[0]))
-                    self.spv.append(int(self.model.joint(sp).dofadr[0]))
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.pitch_enabled=bool(pitch)
+        super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
+        qidx=[int(q) for d in self.driven for q in self.fq[d]]
+        vidx=[int(v) for d in self.driven for v in self.fv[d]]
+        proxy=[int(a) for d in self.driven for a in self.fa[d]]
+        if pitch:
+            j=self.model.joint('wrist_pitch').id;self.pitch_q=int(self.model.jnt_qposadr[j]);self.pitch_v=int(self.model.jnt_dofadr[j])
+            self.pitch_proxy=int(self.model.actuator('wrist_pitch_target').id)
+            qidx.append(self.pitch_q);vidx.append(self.pitch_v);proxy.append(self.pitch_proxy)
+            self.model.body_gravcomp[self.palm_body]=spool.gravity_comp
+        if not qidx:raise ValueError('select a tendon-driven finger or pitch')
+        self.driven_q=np.array(qidx,int);self.driven_v=np.array(vidx,int);self.proxy=np.array(proxy,int)
+        self.tids=[];self.pulls=[];self.motors=[];self.spq=[];self.spv=[];moments=[]
+        for tag,_,radius in drive_specs(self.driven,pitch,spool):
+            for side,sign in [('a',1.),('b',-1.)]:
+                name=f'cable_{tag}_{side}';sp=f'spool_{tag}_{side}'
+                self.tids.append(self.model.tendon(name).id)
+                self.pulls.append(self.model.actuator('pull_'+name).id)
+                self.motors.append(self.model.actuator('drive_'+sp).id)
+                self.spq.append(int(self.model.joint(sp).qposadr[0]))
+                self.spv.append(int(self.model.joint(sp).dofadr[0]))
+                moments.append(sign*radius)
         for k in ('tids','pulls','motors','spq','spv'):setattr(self,k,np.array(getattr(self,k),int))
-        self.cable_moment=np.tile(np.array([spool.joint_radius,-spool.joint_radius]),len(self.driven_q))
+        self.cable_moment=np.array(moments,float)
         self.kp=self.model.actuator_gainprm[self.proxy,0].copy()*spool.joint_kp_scale
         self.kd=-self.model.actuator_biasprm[self.proxy,2].copy()*spool.joint_kd_scale
         self.tau_cap=self.model.actuator_forcerange[self.proxy,1].copy()
         self.model.dof_frictionloss[self.driven_v]+=spool.joint_friction_Nm
         for d in self.driven:
             for body in self.links[d]:self.model.body_gravcomp[body]=spool.gravity_comp
+
+    def set_pitch(self,rad):
+        if not self.pitch_enabled or abs(rad)>.50:raise ValueError("wrist pitch unavailable/out of range")
+        self.data.ctrl[self.pitch_proxy]=rad
 
     def depth_compensation(self,d):
         return .001*self.depth_margin_mm if d in self.driven else 0.
@@ -111,8 +131,8 @@ class SpoolTendonPiano(TendonPiano):
         q=d.qpos[self.driven_q];v=d.qvel[self.driven_v];target=d.ctrl[self.proxy]
         # Joint-side PD requests a differential tension; it applies no torque.
         requested=np.clip(self.kp*(target-q)-self.kd*v,-self.tau_cap,self.tau_cap)
-        pair=np.column_stack((s.preload_N+np.maximum(0.,-requested/s.joint_radius),
-                              s.preload_N+np.maximum(0.,requested/s.joint_radius))).ravel()
+        pair=np.column_stack((s.preload_N+np.maximum(0.,-requested/np.abs(self.cable_moment[::2])),
+                              s.preload_N+np.maximum(0.,requested/np.abs(self.cable_moment[::2])))).ravel()
         pair=np.clip(pair,0.,s.max_tension_N)
         length=d.ten_length[self.tids];speed=d.ten_velocity[self.tids]
         unclipped=s.cable_stiffness*length+s.cable_damping*speed
@@ -142,7 +162,7 @@ class SpoolTendonPiano(TendonPiano):
         return events
 
     def drive_report(self):
-        return dict(params=asdict(self.spool),driven=self.driven,physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
+        return dict(params=asdict(self.spool),driven=self.driven,pitch_enabled=self.pitch_enabled,physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
             min_tension_N=self.min_tension,max_tension_N=self.max_tension,max_proxy_force=self.max_proxy_force,
             tendon_torque_max_error_Nm=self.torque_mismatch,max_motor_torque_Nm=self.max_motor_torque,
             max_spool_speed_rads=self.max_spool_speed,max_spool_travel_rad=self.max_spool_travel,

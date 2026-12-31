@@ -40,14 +40,14 @@ class TendonPiano(MovingPiano):
         super().__init__(params,digits,per_key_params,opposed_thumb,augment_fn=augment_fn or (lambda xml,keys:augment_tendon(xml,keys,digits,opposed_thumb)))
         self.roll_maxerror=0.;self.roll_min=100.;self.roll_max=0.;self.roll_tau=0.;self.roll_limit=0;self.roll_diff=0.
     def reset_hand(self):
-        j=self.model.joint('axial_roll').id;self.roll_q=int(self.model.jnt_qposadr[j]);self.roll_v=int(self.model.jnt_dofadr[j])
+        j=self.model.joint('axial_roll').id;self.roll_joint=j;self.roll_q=int(self.model.jnt_qposadr[j]);self.roll_v=int(self.model.jnt_dofadr[j])
         self.roll_act=[self.model.actuator('pull_'+s).id for s in ('A','B')]
         self.fixed=[self.model.site('fix_'+s).id for s in ('A','B')]
         self.moving=[self.model.site('move_'+s).id for s in ('A','B')]
         self.roll_indices_ready=True
         super().reset_hand()
     def moment(self):
-        center=self.data.xpos[self.palm_body];axis=self.data.xmat[self.palm_body].reshape(3,3)[:,1];m=[]
+        center=self.data.xanchor[self.roll_joint];axis=self.data.xaxis[self.roll_joint];m=[]
         for a,b in zip(self.fixed,self.moving):
             v=self.data.site_xpos[a]-self.data.site_xpos[b];v/=np.linalg.norm(v)
             m.append(float(np.cross(self.data.site_xpos[b]-center,v)@axis))
