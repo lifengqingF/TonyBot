@@ -397,6 +397,29 @@ class Bridge:
             self.moves[-1]['segment']='lower'
         finally:self.transition_pitch=old
 
+    def predicted_cross_handoff(self):
+        """Short-horizon nominal clearance certificate for F preparation.
+        The delivered measurements are delayed/noisy; this cannot prove
+        real safety. Retain actual physical contact/deadline acceptance.
+        """
+        p=self.p
+        if not getattr(p,'predictive_handoff',False):return False
+        p.predictive_attempts+=1
+        if abs(float(p.data.qvel[p.pitch_v]))>1.5:return False
+        probe=mujoco.MjData(p.model)
+        pairs=[(a,b) for a,da in p.owner.items() for b,db in p.owner.items() if da==1 and db in (0,2)]
+        keyz=p.target(65)[2]
+        for horizon in (0.,.006,.012,.018):
+            probe.qpos[:]=p.data.qpos
+            mujoco.mj_integratePos(p.model,probe.qpos,p.data.qvel,horizon)
+            if abs(probe.qpos[p.pitch_q])>.04:return False
+            mujoco.mj_forward(p.model,probe)
+            if not safe(p,probe):return False
+            if probe.site_xpos[p.tip[0],2]<keyz+.0015:return False
+            if min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in pairs)<.0005:return False
+        p.predictive_accepts+=1
+        return True
+
     def recovery_brake_command(self,d,base):
         """Bounded virtual vertical damping on an inactive recovering finger.
 
@@ -482,8 +505,12 @@ class Bridge:
                 # key timing, contacts, rearm and actual thumb crossing gates
                 # remain unchanged.
                 residual=max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)
-                if np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085 and (pitch0 is None or (abs(p.data.qpos[p.pitch_q])<.025 and abs(p.data.qvel[p.pitch_v])<.5)):
-                    early_handoff=True;break
+                pose_ready=np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085
+                if pose_ready:
+                    pitch_ready=pitch0 is None or (abs(p.data.qpos[p.pitch_q])<.025 and abs(p.data.qvel[p.pitch_v])<.5)
+                    predicted_ready=not pitch_ready and phase=='cross' and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff()
+                    if pitch_ready or predicted_ready:
+                        early_handoff=True;break
         p.set_palm(goal)
         if phase=="cross":
             p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
