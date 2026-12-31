@@ -202,6 +202,7 @@ class Bridge:
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
         if p.data.time>cmd_on+.001:raise ValueError('missed immutable press preparation deadline')
         self.phase='press';stable=0;released_at=None
+        clearance=max(.0008,.001*getattr(p,'f_release_clearance_mm',0.)) if n==65 else .0008
         if recovery_prep is not None:prep_start,prep_q=self.current()
         if early_mm:
             initial_pose=p.palm_pose().copy()
@@ -251,9 +252,12 @@ class Bridge:
             if t>=on+hold:
                 good=all(not p._pressed[k] and p.depth_m(k)<.001 and p._contact[k]<.01 for k in self.assign.values())
                 stable=stable+1 if good else 0
-                if quick_release and good and p.data.site_xpos[p.tip[d]][2]>p.target(n)[2]+.0008:break
-                if stable>=10:break
+                cleared=p.data.site_xpos[p.tip[d]][2]>p.target(n)[2]+clearance
+                if quick_release and good and cleared:break
+                if stable>=10 and (n!=65 or not getattr(p,'f_release_clearance_mm',0.) or cleared):break
         if p._pressed[n] or p.depth_m(n)>=.001:raise ValueError('failed to release')
+        if n==65 and getattr(p,'f_release_clearance_mm',0.) and p.data.site_xpos[p.tip[d]][2]<=p.target(n)[2]+clearance:
+            raise ValueError('insufficient measured F release clearance')
     def park_index(self,seconds=.10):
         """Lift/retract the released D index before E is pressed.
         Other fingers stay at their released physical pose; log real contacts.
