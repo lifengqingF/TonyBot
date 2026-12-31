@@ -1,0 +1,60 @@
+# OpenHand Model T — 训练实验室 v0.1
+
+训练的目的是学习**单电机如何根据视觉和力反馈调节收绳量**，不是控制八个独立关节。本项目与 V2.1 网页共享原始 MuJoCo MJCF，独立升降台按固定时序运行，策略仅控制收绳电机。当前模型是示意用 flexure–flexure 动力学模型，未在真实硬件标定；不作为真实夹持力/载荷认证。
+
+## 1. 安装（Linux/macOS）
+使用 Python 3.12；示例在 Linux x86-64 / CPU 环境实际测试。macOS 的 GLFW/MPS、GPU 加速和真实硬件尚未验证。
+从仓库根目录：
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+# Linux CPU：官方 PyTorch CPU wheel；macOS 用 pip install torch==2.9.1
+pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+pip install -r training/requirements.txt
+cd training
+export MUJOCO_GL=egl  # Linux headless; on macOS unset MUJOCO_GL / use GLFW
+python -m pytest -q
+```
+
+Linux 需要可用 EGL（GPU 或 Mesa software renderer），如系统未提供，安装适合系统的 Mesa/EGL 库。不使用图形观测的模式可以在无需 offscreen renderer 的环境运行。GPU 使用相应的官方 PyTorch wheel，参数 `--device cuda`；CPU 使用 `--device cpu`。
+
+## 2. 先评估固定收绳基线，再运行 SAC
+```bash
+# 4 固定 fixture + 6 个留出随机场景
+python -m openhand_rl.evaluate --method fixed --out ../runs/fixed-eval --seed 10001
+python -m openhand_rl.evaluate --method force --out ../runs/force-eval --seed 10001
+
+# Smoke test: 可运行真正的梯度更新，不代表已收敛
+python -m openhand_rl.train --mode vision_force --steps 128 --learning-starts 16 --batch-size 8 --buffer-size 256 --train-freq 4 --device cpu --no-tensorboard --out ../runs/sac-smoke
+
+# 正式训练的起始配置（50k 控制步只是起点，不是保证）
+python -m openhand_rl.train --config configs/sac.toml --device cpu --out ../runs/sac-camera-force-seed42
+
+# 对训练出的策略执行与固定基线完全相同的留出场景
+python -m openhand_rl.evaluate --method sac --run-dir ../runs/sac-camera-force-seed42 --seed 10001 --out ../runs/sac-eval
+```
+
+实验输出目录不可覆盖：`run_config.json`（配置、源码 commit、MJCF SHA256、包版本）、`episodes.monitor.csv`、`logs/progress.csv`、TensorBoard 日志、`model.zip`、`result.json`（步数、优化器更新次数、权重 SHA256）、定期 checkpoints。评估输出 `evaluation.json` 和 `trajectory.csv`。TensorBoard：`tensorboard --logdir ../runs`。
+
+继续训练使用新的输出目录，并传入之前的可信 `--resume RUN/model.zip`，原环境的观察结构须一致。可选 `--save-replay` 保存较大的 replay buffer；若存在相邻 `replay.pkl` 会恢复。SB3 模型/回放文件可能包含 pickle，切勿加载不可信模型。
+
+## 3. 环境定义
+- MuJoCo 4.2.0，2 ms 物理步，每 50 ms 一个动作（20 Hz），5.4 s / 108 步一轮。支持 1 ms 复核。
+- 动作 `Box(-1,+1,(1,))`：单电机收/放绳位移增量；步内平滑插值；收绳 0–20 mm，假定最大 25 mm/s，分支模拟张力上限 18 N。该参数不是实际硬件安全限值。
+- 观测模式：`vision_force`（默认），`vision`，`force`，`proprio`，`state`（特权真值，仅做上界对照）。所有模式都包含 5 维电机命令、升降台位置/速度、上一动作及时间。
+- 六台固定正交虚拟 RGB 相机（前后左右上下），每帧 64×64，无 UI 文本、接触点、厚度透视叠加等真值提示；默认前后两个采样帧，tensor `uint8[36,64,64]`，时间在前、每时间内按前/后/左/右/上/下顺序。底视模拟透明支撑台：地面仅在底视渲染时隐藏，真实地面碰撞仍存在；实物迁移时需透明台或删除底视相机。
+- 4 个指端/指节接触力汇总为 4 个法向力和 4 个切向力幅值，再加一个共同张力，最近 4 步历史共 36 维，归一化且注入可重现随机噪声/丢包。这是假想的力传感器模型，真实设备必须有对应传感器并校准。
+- 共享 CNN（每张 RGB 32 维），力觉/电机状态 MLP，融合 128 维；SAC 连续动作。特权模式额外提供 15 维真实位姿/速度/被动关节数据，不能把这项性能误认为可部署模型。
+- 训练随机化参数（假设范围）：摩擦 0.18–1.05、质量 50–260 g、圆柱半径 27–34 mm、X 偏心 ±7 mm、Y ±4 mm、关节刚度 ±15%、传感器噪声/丢包。质量、摩擦和真实位姿**不直接输入普通策略**。
+- 奖励：净离地进展、闭合期接触、提起期跟随，惩罚相对滑动、过大接触力与过多动作。终局通过标准与 V2 一致：保持期最低离地 >8 mm、无地面支撑、保持 2 s 最大相对平移 <3 mm、总相对平移 <15 mm。真实物体运动仅用于奖励/评估。
+- 留出评估：固定 V2 高低摩擦、偏心和较重圆柱，再加独立随机种子。记录成功率和每轮位移、最大法向力，而非只看训练 reward。样本少时不宣称统计优势。
+
+## 4. 消融实验
+同一训练步数、种子集合和留出评估 seed 比较 `--mode vision`、`--mode force`、`--mode vision_force`、`--mode state`。三视图对照：`--views front,left,top`。建议每种模型至少 3 个独立种子。六视图 + 2 帧参考配置 2048 条 replay transition 的图像本身约 0.60 GB（不含模型/其他缓存）；根据 RAM 调大 buffer，不要盲目设置到数十万。
+
+## 5. 仿真一致性与开发
+- `node training/scripts/export_model.mjs --check`（仓库根目录）校验原始 MJCF 与网页 `dist/physics.mjs` 的生成结果 byte-for-byte 一致。物理模型修改后先运行导出脚本，再更新 Python 回归测试。虚拟相机只在 Python 训练端增加。
+- `tests/` 覆盖 native-vs-WASM V2 参考数值、摄像机方向、所有观察模态、单电机动作、留出基线、重置可重复性、共享 CNN 前/反向。浏览器原实验测试仍用仓库根目录 `node test.mjs`。
+- 代码、模型、配置、测试、实验摘要用 Git 管理。训练权重、日志和回放在 `runs/` / `checkpoints/`，保留 SHA256 与源码 commit，避免无意义的大文件和私有数据被提交。见仓库 `AGENTS.md`。
+- 官方来源：[Yale Model T](https://www.eng.yale.edu/grablab/openhand/model_t.html)、[MuJoCo](https://mujoco.readthedocs.io/)、[SAC](https://arxiv.org/abs/1812.05905)、[SB3 MultiInputPolicy](https://stable-baselines3.readthedocs.io/en/master/guide/custom_policy.html)。

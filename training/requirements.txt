@@ -1,0 +1,8 @@
+# Install PyTorch for your CPU/GPU platform first (see README).
+mujoco==4.2.0
+gymnasium==1.2.3
+stable-baselines3==2.7.1
+numpy==2.6.0
+tensorboard==2.22.0
+pytest==8.4.2
+Pillow==13.0.0

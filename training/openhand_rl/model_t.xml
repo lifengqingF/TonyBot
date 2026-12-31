@@ -1,0 +1,61 @@
+<mujoco model="openhand-model-t-flexure-pilot">
+ <compiler angle="radian" autolimits="true"/>
+ <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" solver="Newton" iterations="80" tolerance="1e-10"/>
+ <default>
+   <geom condim="3" friction="0.8 .0002 .0001" solref=".008 1" solimp=".94 .99 .001"/>
+ </default>
+ <worldbody>
+  <geom name="floor" type="plane" size=".3 .3 .02" rgba=".28 .34 .39 1" friction=".90 .001 .0001" priority="2"/>
+  <body name="palm" pos="0 0 .120" gravcomp="1">
+   <joint name="stage_z" type="slide" axis="0 0 1" range="-.008 .11" damping="18"/>
+   <geom name="palmplate" type="cylinder" pos="0 0 .012" size=".051 .010" mass=".42" rgba=".29 .45 .50 1"/>
+   <geom name="upperplate" type="cylinder" pos="0 0 .066" size=".051 .006" mass=".07" rgba=".38 .53 .58 1" contype="0" conaffinity="0"/>
+   <body name="prox0" pos="-0.047 -0.019 0" euler="0 0.3 0">
+    <joint name="j0a" type="hinge" axis="0 -1 0" range="0 1.37" stiffness=".035" damping=".0022" armature=".000035"/>
+    <geom name="pad0a" type="capsule" fromto="0 0 -.008 0 0 -.043" size="0.0058" mass=".018" rgba=".65 .80 .83 1"/>
+    <site name="root0" pos="0 0 0" size=".001"/>
+    <body name="dist0" pos="0 0 -0.049" euler="0 0.16 0">
+     <joint name="j0b" type="hinge" axis="0 -1 0" range="0 1.25" stiffness=".092" damping=".0017" armature=".00002"/>
+     <geom name="pad0b" type="capsule" fromto="0 0 -.004 0 0 -.033" size="0.0058" mass=".014" rgba=".78 .88 .90 1"/>
+     <site name="tip0" pos="0 0 -0.038" size=".001"/>
+    </body>
+   </body><body name="prox1" pos="-0.047 0.019 0" euler="0 0.3 0">
+    <joint name="j1a" type="hinge" axis="0 -1 0" range="0 1.37" stiffness=".035" damping=".0022" armature=".000035"/>
+    <geom name="pad1a" type="capsule" fromto="0 0 -.008 0 0 -.043" size="0.0058" mass=".018" rgba=".65 .80 .83 1"/>
+    <site name="root1" pos="0 0 0" size=".001"/>
+    <body name="dist1" pos="0 0 -0.049" euler="0 0.16 0">
+     <joint name="j1b" type="hinge" axis="0 -1 0" range="0 1.25" stiffness=".092" damping=".0017" armature=".00002"/>
+     <geom name="pad1b" type="capsule" fromto="0 0 -.004 0 0 -.033" size="0.0058" mass=".014" rgba=".78 .88 .90 1"/>
+     <site name="tip1" pos="0 0 -0.038" size=".001"/>
+    </body>
+   </body><body name="prox2" pos="0.047 -0.019 0" euler="0 -0.3 0">
+    <joint name="j2a" type="hinge" axis="0 1 0" range="0 1.37" stiffness=".035" damping=".0022" armature=".000035"/>
+    <geom name="pad2a" type="capsule" fromto="0 0 -.008 0 0 -.043" size="0.0058" mass=".018" rgba=".65 .80 .83 1"/>
+    <site name="root2" pos="0 0 0" size=".001"/>
+    <body name="dist2" pos="0 0 -0.049" euler="0 -0.16 0">
+     <joint name="j2b" type="hinge" axis="0 1 0" range="0 1.25" stiffness=".092" damping=".0017" armature=".00002"/>
+     <geom name="pad2b" type="capsule" fromto="0 0 -.004 0 0 -.033" size="0.0058" mass=".014" rgba=".78 .88 .90 1"/>
+     <site name="tip2" pos="0 0 -0.038" size=".001"/>
+    </body>
+   </body><body name="prox3" pos="0.047 0.019 0" euler="0 -0.3 0">
+    <joint name="j3a" type="hinge" axis="0 1 0" range="0 1.37" stiffness=".035" damping=".0022" armature=".000035"/>
+    <geom name="pad3a" type="capsule" fromto="0 0 -.008 0 0 -.043" size="0.0058" mass=".018" rgba=".65 .80 .83 1"/>
+    <site name="root3" pos="0 0 0" size=".001"/>
+    <body name="dist3" pos="0 0 -0.049" euler="0 -0.16 0">
+     <joint name="j3b" type="hinge" axis="0 1 0" range="0 1.25" stiffness=".092" damping=".0017" armature=".00002"/>
+     <geom name="pad3b" type="capsule" fromto="0 0 -.004 0 0 -.033" size="0.0058" mass=".014" rgba=".78 .88 .90 1"/>
+     <site name="tip3" pos="0 0 -0.038" size=".001"/>
+    </body>
+   </body>
+  </body>
+  <body name="object" pos="0 0 .037">
+   <freejoint name="object_free"/>
+   <geom name="cylinder" type="cylinder" size="0.03 .037" mass="0.1" rgba=".24 .55 .90 1"/>
+  </body>
+ </worldbody>
+ <tendon><fixed name="ideal_two_stage_differential"><joint joint="j0a" coef=".002"/><joint joint="j0b" coef=".0015"/><joint joint="j1a" coef=".002"/><joint joint="j1b" coef=".0015"/><joint joint="j2a" coef=".002"/><joint joint="j2b" coef=".0015"/><joint joint="j3a" coef=".002"/><joint joint="j3b" coef=".0015"/></fixed></tendon>
+ <actuator>
+  <position name="external_lift_stage" joint="stage_z" kp="4500" kv="110" ctrlrange="0 .095" forcerange="-80 80"/>
+  <motor name="one_grasp_motor" tendon="ideal_two_stage_differential" gear="1" ctrlrange="0 72"/>
+ </actuator>
+ </mujoco>

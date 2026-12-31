@@ -28,3 +28,6 @@ Results for the checked release are included in tests.jsonl.
 
 ## Git history
 See [CHANGELOG.md](CHANGELOG.md) for release commits and [AGENTS.md](AGENTS.md) for rules covering the simulator, physical model, future training code, experimental results and commits. After cloning, enable the tracked message guard: `git config core.hooksPath .githooks`. Verify the current commit with `git log -5 --oneline`.
+
+## Robot learning
+See [training/README.md](training/README.md) for the Python Gymnasium + MuJoCo SAC training environment, six fixed camera observations and simulated force feedback, reproducible configs, baselines, tests and artifact provenance. The training model is exported from the same canonical MJCF generator; the online Physics Lab is unchanged.
