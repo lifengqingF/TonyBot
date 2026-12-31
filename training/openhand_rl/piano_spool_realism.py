@@ -24,14 +24,15 @@ class SupplyLimits:
     thermal_resistance_C_W:float=12.
     derate_C:float=60.
     cutoff_C:float=85.
+    local_encoder_delay_ms:int=1
     @classmethod
     def sample(cls,rng):
         return cls(bus_W=float(rng.uniform(14,22)),torque_constant_Nm_A=float(rng.uniform(.05,.07)),
             phase_resistance_ohm=float(rng.uniform(.65,.95)),motor_efficiency=float(rng.uniform(.65,.80)))
 
 class RealisticSpoolPiano(SpoolTendonPiano):
-    def __init__(self,*args,profile=Realism(),supply=SupplyLimits(),seed=0,**kwargs):
-        self.profile=profile;self.supply=supply;self.rng=np.random.default_rng(seed);self.transport_active=False
+    def __init__(self,*args,profile=Realism(),supply=SupplyLimits(),seed=0,local_feedback=False,**kwargs):
+        self.profile=profile;self.supply=supply;self.rng=np.random.default_rng(seed);self.transport_active=False;self.local_feedback=bool(local_feedback)
         super().__init__(*args,**kwargs)
         p=self.profile;m=self.model
         hand=[i for i in range(1,m.nbody) if m.body(i).name.startswith(('finger_','moving_palm','wrist_carriage'))]
@@ -82,8 +83,15 @@ class RealisticSpoolPiano(SpoolTendonPiano):
     def drive_observation(self):
         if not self.transport_active:return super().drive_observation()
         s,k=self._estimate();q=s['qpos'];v=s['qvel']
-        return dict(q=q[self.driven_q],v=v[self.driven_v],spq=q[self.spq],spv=v[self.spv],
-                    pitch=float(q[self.pitch_q]) if self.pitch_enabled else 0.,tension=s['tension'],kinematics=k,force=s['force'])
+        if self.local_feedback:
+            # Realistic drive board local encoders run faster than high-level
+            # perception/IK transport. Still sampled, delayed and quantized.
+            idx=max(0,len(self.sensor_fifo)-1-int(round(self.supply.local_encoder_delay_ms/(1000*self.dt))))
+            local=self.sensor_fifo[idx]
+        else:local=s
+        ql=local['qpos'];vl=local['qvel']
+        return dict(q=ql[self.driven_q],v=vl[self.driven_v],spq=ql[self.spq],spv=vl[self.spv],
+                    pitch=float(ql[self.pitch_q]) if self.pitch_enabled else 0.,tension=local['tension'],kinematics=k,force=s['force'])
     def measure(self,d,n):
         s,k=self._estimate() if self.transport_active else (self._snapshot(),self.data)
         return s['qpos'][self.flex_q[d]],s['qvel'][self.flex_v[d]],float(k.site_xpos[self.tip[d],2]),s['depth'][n],s['velocity'][n],s['force'][n]
@@ -144,7 +152,7 @@ class RealisticSpoolPiano(SpoolTendonPiano):
         d.ctrl[self.command_ids]=requested
         return events
     def drive_report(self):
-        result=super().drive_report();result['realism']=dict(profile=asdict(self.profile),supply=asdict(self.supply),
+        result=super().drive_report();result['realism']=dict(profile=asdict(self.profile),supply=asdict(self.supply),local_drive_encoder_feedback=self.local_feedback,
              bus_requested_peak_W=self.max_bus_request,bus_command_peak_W=self.max_bus_command,bus_estimated_actual_peak_W=self.max_bus_measured_est,
              bus_limited_ticks=self.bus_limited_ticks,electrical_estimated_energy_J=self.total_electrical_J,max_estimated_phase_current_A=self.max_phase_current,
              max_estimated_motor_temperature_C=self.max_temp,max_carriage_speed_ratio=self.max_carriage_speed_ratio,carriage_slew_samples=self.carriage_slew_samples,
