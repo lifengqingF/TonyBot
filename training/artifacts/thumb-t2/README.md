@@ -28,3 +28,10 @@ Physical thresholds fixed before test. No claim for arbitrary shapes,
 unseen grasp poses or real force safety. Training model, actual demos,
 held-out results and six-view physical replay in archive. Existing
 normal-digit P1 and independent T1 thumb key policy unchanged.
+
+Additional independent archived-replay support audit: 60 recorded samples
+of unsupported hold have maximum tabletop support 0N, minimum thumb/index
+pad force 0.57617/0.57267N, minimum actual lift27.548mm. Final 15 release
+samples have minimum support0.14573N and zero pad force. This checks
+actual physical support from the archived held-out trace, not a claim
+of general 3D wrench resistance.
