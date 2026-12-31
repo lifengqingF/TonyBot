@@ -144,14 +144,18 @@ class Bridge:
             stable=stable+1 if good else 0
             if stable>=10:break
         self.moves.append(dict(phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,from_pose=sp.tolist(),to_pose=goal.tolist()))
-    def recover_goal(self):
-        p=self.p;g=[(d,n,-.18,.12) for d,n in enumerate((65,67,69,71,72))]
-        pose,_=feasible_group_pose(p,g,False)
-        q={d:p.inverse(d,p.target(n)+[0,0,.004],pose) for d,n,_,_ in g}
-        for arch in (.018,.028,.04,.055):
-            if self.path(pose,q,arch):return pose,q,arch
+    def recover_goal(self,fast=False):
+        p=self.p
+        for yaw in ((.18,.14,.22,-.18) if fast else (-.18,)):
+            g=[(d,n,yaw,.12) for d,n in enumerate((65,67,69,71,72))]
+            try:
+                pose,_=feasible_group_pose(p,g,False)
+                q={d:p.inverse(d,p.target(n)+[0,0,.004],pose) for d,n,_,_ in g}
+            except ValueError:continue
+            for arch in (.018,.028,.04,.055):
+                if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False):
         p=self.p
         try:
             first=.30 if not sequence else .30+2*gap
@@ -159,10 +163,10 @@ class Bridge:
                 self.press(0,60,.30);self.press(1,62,.30+gap)
             self.press(2,64,first)
             pose,q,arch,m=self.cross_goal()
-            self.move(pose,q,arch,.48,'cross')
+            self.move(pose,q,arch,.32 if fast else .48,'cross')
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
             f_on=first+gap;self.press(0,65,f_on)
-            goal,qg,archg=self.recover_goal();self.move(goal,qg,archg,.36,'recovery')
+            goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,.24 if fast else .36,'recovery')
             self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004 for d,n in self.assign.items()}
             self.press(1,67,f_on+follow)
             if sequence:
@@ -183,14 +187,14 @@ class Bridge:
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');a=ap.parse_args()
     torch.set_num_threads(1);nets=[load(getattr(a,n)) for n in ('p1','short','thumb')]
     wrist=policy_model();wrist.load_state_dict(torch.load(a.wrist,weights_only=True,map_location='cpu'));wrist.eval()
     rng=np.random.default_rng(a.seed);rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        task=Bridge(*nets,wrist,params,a.seed+i,initial_yaw=float(rng.uniform(.16,.21)));r=task.run(a.gap,a.follow,a.sequence)
+        task=Bridge(*nets,wrist,params,a.seed+i,initial_yaw=float(rng.uniform(.16,.21)));r=task.run(a.gap,a.follow,a.sequence,a.fast)
         if i:r.pop('trace')
         rows.append(r);print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
-        json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,rows=rows))
+        json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,rows=rows))
 if __name__=='__main__':main()
