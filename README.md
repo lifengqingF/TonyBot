@@ -1,4 +1,4 @@
-# OpenHand Model T — Physics Lab V2
+# Dextra — OpenHand-inspired robotic hand simulation
 An independent educational pilot based on Yale OpenHand Model T's flexure–flexure design, not a calibrated digital twin. V1 is unchanged.
 ## Run locally (offline)
 Unzip the folder, open a terminal in it and run:
