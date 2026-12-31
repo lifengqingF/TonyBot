@@ -91,3 +91,14 @@ V2.2 的50k语义SAC基线已完成，留出10例0成功：详见
 `python -m openhand_rl.goal_train --state-dir ../runs/formal-goal --snapshot ../runs/OpenHand_Goal_Training_Checkpoint.zip --segment-steps 5000 --target 50000 --device cpu`
 每次调用推进一段；达到50k后再次调用执行最终评估。首先只保留成功的真实物理规则控制示范（每目标18次），训练 Gaussian SAC actor 的确定性动作输出（24轮行为克隆）；保存纯BC策略。之后在线SAC加辅助示范损失、阶段课程（前10k easy、中20k mixed、末20k full）、保留约12%完整命令序列。单次段恢复优化器/回放，不保证无断点逐位一致。独立新快照包含BC、SAC、回放、示范、配置及评估，不能覆盖V2基线。
 最终使用同一固定与随机10场景（seed10001）分别评估独立GRASP、HOLD、RELEASE与完整序列，包含固定、力觉规则、纯BC及SAC控制器。失效初始抓持条件计入失败，成功时间只计算成功样本，报告样本数、median/p95、失败原因、力、掉落、滑移和保持漂移。p95样本很少仅作描述。
+
+## 9. V4 结构化训练策略（学习目标＋闭环力伺服）
+V3 nominal 抓和放各20/20，但保持/序列均6/20，压力场景保持0/10，未达到训练成功门槛。独立开发场景 seed7721 的保持力扫参：4.5N仅4/10，5.5、6.5、8N各10/10，6.5N中位漂移2.013mm，现有12N仿真总接触力失败门槛、18N张力和25mm/s命令速率均不变。seed7713 在8个独立开发场景，抓取阶段4.5N、保持和下降6.5N，完整序列8/8，证明控制补偿有潜力；这是手工参考策略，不是学习成绩。
+V4 使用同一 V3 GoalEnv 与判定标准，目标条件网络学习期望法向力和期望收绳量；输入全部六视图语义、力历史、命令/阶段和 proprio。已确定的低层闭环伺服跟踪网络输出，保持阶段教师根据语义相对垂直位移增加小幅力补偿，支持态释放由阶段监管，动作增量仍有物理上限。学习网络不是独立控制升降台，也不是纯 SAC；称为 hybrid learned-target policy。用独立种子物理示范与扰动恢复态进行监督训练；绝不以训练损失宣称目标成功。
+```bash
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --train --episodes 30 --epochs 60
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --suite dev
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --suite nominal
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --suite stress
+```
+最终新 nominal seed20270102 和 stress seed20002 分别独立报告；固定、原力规则、新教师以及学习网络同场景评估。名义20例，各动作及完整序列至少16/20且0掉落/unsafe，才算名义成功。阶段升降时间和2秒保持均计入动作完成时间。
