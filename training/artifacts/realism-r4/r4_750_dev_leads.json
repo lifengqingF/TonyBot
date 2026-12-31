@@ -1,0 +1,48 @@
+{
+  "training_seed": 20277300,
+  "training_report_sha256": "d8340889c13442410da7d7c0377fb3ab54902a4385a76aa8929965b9a320d157",
+  "method": "F-only median command lead correction from successful measured development trials; target cues unchanged",
+  "old_F_leads_s": [
+    0.193,
+    0.078
+  ],
+  "median_F_errors_s": [
+    -0.008000000000168761,
+    0.003499999999812209
+  ],
+  "train_count": 6,
+  "note_leads_s": {
+    "60": [
+      0.175,
+      0.082
+    ],
+    "62": [
+      0.175,
+      0.087
+    ],
+    "64": [
+      0.172,
+      0.089
+    ],
+    "65": [
+      0.185,
+      0.081
+    ],
+    "67": [
+      0.2,
+      0.083
+    ],
+    "69": [
+      0.192,
+      0.082
+    ],
+    "71": [
+      0.192,
+      0.082
+    ],
+    "72": [
+      0.193,
+      0.082
+    ]
+  }
+}
