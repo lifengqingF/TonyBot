@@ -1,0 +1,23 @@
+{
+  "source_commit": "cdcb662d563fc306c78267b6a317d10d25b72db3",
+  "config_sha256": "1e3d89ddc4508c0bf631968eb38716465677163cdf4467207ffadf65a9ee55fa",
+  "target": 50000,
+  "mode_order": [
+    "semantic_force"
+  ],
+  "train_seed_base": 42,
+  "evaluation_seed": 10001,
+  "status": "complete",
+  "modes": {
+    "semantic_force": {
+      "steps": 50000,
+      "segments": 10,
+      "latest": "segments/semantic_force/segment-010",
+      "evaluation": "eval/semantic_force/evaluation.json",
+      "optimizer_updates": 12436,
+      "model_sha256": "6abde7edc362207ead4d3181ba4febe3dc278239c1467fa6b38b1cdc3e9eb381",
+      "last_segment_seconds": 60.277,
+      "last_seed": 51
+    }
+  }
+}
