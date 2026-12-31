@@ -280,7 +280,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False,overlap_transition=False):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -302,7 +302,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                     [p.data.site_xpos[p.tip[d]].tolist()]} for d in digits],
                 "contacts":[{"key":n,"force_N":p._contact[n],"depth_mm":p.depth_m(n)*1000} for n in p.notes if p._contact[n]>.001 or p.depth_m(n)>.001],
                 "events":ev})
-    def move_palm(dst,period):
+    def move_palm(dst,period,digit_dst=None):
         nonlocal phase
         src=p.palm_pose();phase_start=p.data.time
         if adaptive_motion:
@@ -310,17 +310,26 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             # Translation and yaw speeds bounded; distance-aware duration.
             if phase=="shift":period=float(np.clip(max(np.linalg.norm(delta[:2])/.85,abs(delta[3])/2.2)+.12,.15,.55))
             elif phase in ("lift","lower"):period=float(np.clip(abs(delta[2])/.36+.07,.12,.29))
+        digit_src={d:p.data.qpos[p.fq[d]].copy() for d in digit_dst} if digit_dst else {}
+        if digit_dst:period=max(period,.13)
         motion.append({"from":src.tolist(),"to":np.asarray(dst).tolist(),"planned_duration_s":period})
         for i in range(round(period/p.dt)):
-            if i%round(CONTROL_DT/p.dt)==0:p.set_palm(lerp(src,dst,(i+1)*p.dt/period))
+            if i%round(CONTROL_DT/p.dt)==0:
+                p.set_palm(lerp(src,dst,(i+1)*p.dt/period))
+                if digit_dst:
+                    for d,q in digit_dst.items():p.set_digit(d,lerp(digit_src[d],q,(i+1)*p.dt/period))
             step()
         p.set_palm(dst)
+        if digit_dst:
+            for d,q in digit_dst.items():p.set_digit(d,q)
         stable=0
         for _ in range(160):
             step()
             if adaptive_motion:
                 err=p.palm_pose()-dst;v=p.data.qvel[p.pv]
                 good=np.linalg.norm(err[:3])<.00035 and abs(err[3])<.006 and np.linalg.norm(v[:3])<.009 and abs(v[3])<.04
+                if digit_dst:
+                    good=good and all(np.max(abs(p.data.qpos[p.fq[d]]-q))<.010 and np.max(abs(p.data.qvel[p.fv[d]]))<.12 for d,q in digit_dst.items())
                 stable=stable+1 if good else 0
                 if stable>=10:break
         phase_times.append(dict(phase=phase,planned=period,actual=p.data.time-phase_start))
@@ -366,14 +375,19 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             parked={i:p.park_pose(i) for i in digits}
             for q in parked.values():q[0]=-loc[3]
             move_digits(parked,.10 if fast_transition else .14)
-            phase="shift";move_palm(np.r_[goal[:2],lift_z,goal[3]],.43)
+            if not overlap_transition:
+                phase="shift";move_palm(np.r_[goal[:2],lift_z,goal[3]],.43)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
             zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1])*(1.065 if short_net is not None and ((planned_reach<=.049 and not p.is_thumb(d)) or (mixed and p.is_thumb(d))) else 1.) for d,n,_,_ in group};pos=zrest.copy()
             pre={i:p.park_pose(i) for i in digits}
             for q in pre.values():q[0]=-yaw
             for d,r in rest.items():pre[d]=p.inverse(d,r,goal)
-            phase="prealign";move_digits(pre,.13 if fast_transition else .20)
+            if overlap_transition:
+                # Both trajectories begin at clearance, after all held keys rearm.
+                phase="shift";move_palm(np.r_[goal[:2],lift_z,goal[3]],.43,digit_dst=pre)
+            else:
+                phase="prealign";move_digits(pre,.13 if fast_transition else .20)
             phase="lower";move_palm(goal,.26)
             err=p.palm_pose()-goal;poserr=float(np.linalg.norm(err[:3])*1000)
             yawerr=abs(float(err[3])*180/math.pi);max_pos_error=max(max_pos_error,poserr);max_yaw_error=max(max_yaw_error,yawerr)
