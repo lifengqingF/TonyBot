@@ -30,6 +30,30 @@ PALM_NAMES=("x","y","z","yaw")
 PALM_RANGES=((-0.48,.48),(-.11,.18),(-.075,.035),(-.60,.60))
 SPLAY_LIMIT=.52
 KEY_MIN,KEY_MAX=48,79
+# Separate anthropomorphic-inspired thumb variant. Left thumb CMC is
+# proximal/offset; its metacarpal and TWO phalanges are different links.
+THUMB_ROOT=np.array([-.045,-.014,-.004])
+THUMB_LENGTHS=(.036,.025,.020)
+THUMB_FLEX_JOINTS=("cmc_flex","mcp","ip")
+THUMB_JOINTS=("cmc_opposition","cmc_flex","cmc_roll","mcp","ip")
+THUMB_FLEX_LIMITS=((-0.75,1.25),(0.,1.80),(0.,1.35))
+THUMB_OPPOSITION_LIMIT=.95
+THUMB_ROLL_LIMIT=.60
+THUMB_PARK=np.array([0.,-.48,0.,.10,.10])
+THUMB_IP_TARGET=.20
+
+def thumb_ik(distance,z,root_z):
+    a,b,c=THUMB_LENGTHS
+    length=math.sqrt(b*b+c*c+2*b*c*math.cos(THUMB_IP_TARGET))
+    offset=math.atan2(c*math.sin(THUMB_IP_TARGET),b+c*math.cos(THUMB_IP_TARGET))
+    dy,dz=distance,root_z-z
+    co=(dy*dy+dz*dz-a*a-length*length)/(2*a*length)
+    if not -1.<=co<=1.:raise ValueError("thumb unreachable")
+    flex=math.acos(co)
+    shoulder=math.atan2(dz,dy)-math.atan2(length*math.sin(flex),a+length*math.cos(flex))
+    q=np.array([shoulder,flex-offset,THUMB_IP_TARGET])
+    if any(not lo<=v<=hi for v,(lo,hi) in zip(q,THUMB_FLEX_LIMITS)):raise ValueError(f"thumb limits {q}")
+    return q
 LIFT_Z=.135
 DEV_SEED=20270117
 TEST_SEED=20270116
@@ -37,7 +61,7 @@ TEST_SEED=20270116
 def rot(yaw):
     c,s=math.cos(yaw),math.sin(yaw);return np.array([[c,-s],[s,c]])
 
-def augment_mobile(xml,keys,digits=FINGERS):
+def augment_mobile(xml,keys,digits=FINGERS,opposed_thumb=False):
     root=ET.fromstring(xml);world=root.find("worldbody")
     palm=ET.SubElement(world,"body",name="moving_palm",pos="0 -.04 .14",gravcomp="1")
     for name,axis,rg in zip(PALM_NAMES,("1 0 0","0 1 0","0 0 1","0 0 1"),PALM_RANGES):
@@ -55,58 +79,86 @@ def augment_mobile(xml,keys,digits=FINGERS):
     bits=[4<<i for i in digits]
     for digit,bit in zip(digits,bits):
         prefix=f"finger_{digit}";parent=palm
+        thumb=opposed_thumb and digit==0
+        lengths=THUMB_LENGTHS if thumb else FINGER_LENGTHS
+        flex_names=THUMB_FLEX_JOINTS if thumb else JOINTS
+        flex_limits=THUMB_FLEX_LIMITS if thumb else LIMITS
+        root_pos=THUMB_ROOT if thumb else np.array([OFFSETS[digit],0.,0.])
         typ=2|bit;aff=1|sum(b for b in bits if b!=bit)
-        for i,(j,length,limits) in enumerate(zip(JOINTS,FINGER_LENGTHS,LIMITS)):
-            pos=f"{OFFSETS[digit]:.10g} 0 0" if i==0 else f"0 {FINGER_LENGTHS[i-1]} 0"
+        for i,(j,length,limits) in enumerate(zip(flex_names,lengths,flex_limits)):
+            pos=" ".join(map(str,root_pos)) if i==0 else f"0 {lengths[i-1]} 0"
             b=ET.SubElement(parent,"body",name=f"{prefix}_{j}",pos=pos,gravcomp="1")
             if i==0:
-                ET.SubElement(b,"joint",name=f"{prefix}_splay_hinge",type="hinge",axis="0 0 1",
-                    range=f"{-SPLAY_LIMIT} {SPLAY_LIMIT}",damping=".001",armature=".00003")
+                side="cmc_opposition" if thumb else "splay"
+                side_limit=THUMB_OPPOSITION_LIMIT if thumb else SPLAY_LIMIT
+                ET.SubElement(b,"joint",name=f"{prefix}_{side}_hinge",type="hinge",axis="0 0 1",
+                    range=f"{-side_limit} {side_limit}",damping=".001",armature=".00003")
             ET.SubElement(b,"joint",name=f"{prefix}_{j}_hinge",type="hinge",axis="-1 0 0",
                 range=" ".join(map(str,limits)),damping=".0008",armature=".000025")
+            if i==0 and thumb:
+                # Axial CMC roll pronates the metacarpal and its asymmetric
+                # pad/phalanges, in addition to yaw and flex.
+                ET.SubElement(b,"joint",name=f"{prefix}_cmc_roll_hinge",type="hinge",axis="0 1 0",
+                    range=f"{-THUMB_ROLL_LIMIT} {THUMB_ROLL_LIMIT}",damping=".001",armature=".00003")
             start=.004 if i==0 else .002;end=length-(.006 if i==2 else .003)
             ET.SubElement(b,"geom",name=f"{prefix}_{j}_link",type="capsule",
-                fromto=f"0 {start} 0 0 {end} 0",size=str([.006,.005,.0035][i]),
-                mass=str([.012,.008,.005][i]),rgba=".66 .71 .78 1",contype=str(typ),
+                fromto=f"0 {start} 0 0 {end} 0",size=str(([.0065,.0055,.0045] if thumb else [.006,.005,.0035])[i]),
+                mass=str(([.016,.010,.007] if thumb else [.012,.008,.005])[i]),rgba=".78 .59 .45 1" if thumb else ".66 .71 .78 1",contype=str(typ),
                 conaffinity=str(aff),solref=".004 1",friction=".65 .01 .001")
             parent=b
-        ET.SubElement(parent,"geom",name=f"{prefix}_pad",type="sphere",
-            pos=f"0 {FINGER_LENGTHS[-1]} 0",size=str(PAD_RADIUS),mass=".003",
+        ET.SubElement(parent,"geom",name=f"{prefix}_pad",type="ellipsoid" if thumb else "sphere",
+            pos=f"0 {lengths[-1]} 0",size=".005 .0045 .004" if thumb else str(PAD_RADIUS),mass=".003",
             rgba=".75 .62 .43 1",contype=str(typ),conaffinity=str(aff),solref=".004 1",friction=".65 .01 .001")
-        ET.SubElement(parent,"site",name=f"{prefix}_tip",pos=f"0 {FINGER_LENGTHS[-1]} 0",size=".001")
-        ET.SubElement(act,"position",name=f"{prefix}_splay_servo",joint=f"{prefix}_splay_hinge",
-            kp="2.5",kv=".024",ctrlrange=f"{-SPLAY_LIMIT} {SPLAY_LIMIT}",forcerange="-.085 .085")
-        for j,g,v,t,l in zip(JOINTS,KP,KV,TORQUES,LIMITS):
+        ET.SubElement(parent,"site",name=f"{prefix}_tip",pos=f"0 {lengths[-1]} 0",size=".001")
+        side="cmc_opposition" if thumb else "splay"
+        sl=THUMB_OPPOSITION_LIMIT if thumb else SPLAY_LIMIT
+        ET.SubElement(act,"position",name=f"{prefix}_{side}_servo",joint=f"{prefix}_{side}_hinge",
+            kp="2.5",kv=".024",ctrlrange=f"{-sl} {sl}",forcerange="-.085 .085")
+        if thumb:
+            ET.SubElement(act,"position",name=f"{prefix}_cmc_roll_servo",joint=f"{prefix}_cmc_roll_hinge",
+                kp="1.5",kv=".018",ctrlrange=f"{-THUMB_ROLL_LIMIT} {THUMB_ROLL_LIMIT}",forcerange="-.065 .065")
+        for j,g,v,t,l in zip(flex_names,KP,KV,TORQUES,flex_limits):
             ET.SubElement(act,"position",name=f"{prefix}_{j}_servo",joint=f"{prefix}_{j}_hinge",
                 kp=str(g),kv=str(v),ctrlrange=" ".join(map(str,l)),forcerange=f"{-t} {t}")
     return ET.tostring(root,encoding="unicode")
 
 class MovingPiano(Piano):
-    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None):
-        self.digits=tuple(digits)
+    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None,opposed_thumb=False):
+        self.digits=tuple(digits);self.opposed_thumb=opposed_thumb
         super().__init__(first=KEY_MIN,last=KEY_MAX,params=params,dt=PHYSICS_DT,
-            augment_xml=lambda xml,keys:augment_mobile(xml,keys,self.digits),per_key_params=per_key_params)
+            augment_xml=lambda xml,keys:augment_mobile(xml,keys,self.digits,self.opposed_thumb),per_key_params=per_key_params)
         self.palm_body=int(self.model.body("moving_palm").id)
         js=[int(self.model.joint(f"palm_{n}").id) for n in PALM_NAMES]
         self.pq=self.model.jnt_qposadr[js];self.pv=self.model.jnt_dofadr[js]
         self.pa=[int(self.model.actuator(f"palm_{n}_servo").id) for n in PALM_NAMES]
-        self.fq={};self.fv={};self.fa={};self.tip={};self.pad={};self.owner={};self.roots={}
+        self.fq={};self.fv={};self.fa={};self.flex_q={};self.flex_v={};self.tip={};self.pad={};self.owner={};self.roots={};self.links={}
         for d in self.digits:
-            prefix=f"finger_{d}";names=("splay",*JOINTS)
+            prefix=f"finger_{d}";thumb=self.is_thumb(d)
+            names=THUMB_JOINTS if thumb else ("splay",*JOINTS)
+            flex=THUMB_FLEX_JOINTS if thumb else JOINTS
             js=[int(self.model.joint(f"{prefix}_{j}_hinge").id) for j in names]
             self.fq[d]=self.model.jnt_qposadr[js];self.fv[d]=self.model.jnt_dofadr[js]
+            ix=[names.index(j) for j in flex]
+            self.flex_q[d]=self.fq[d][ix];self.flex_v[d]=self.fv[d][ix]
             self.fa[d]=[int(self.model.actuator(f"{prefix}_{j}_servo").id) for j in names]
             self.tip[d]=int(self.model.site(f"{prefix}_tip").id)
             self.pad[d]=int(self.model.geom(f"{prefix}_pad").id)
-            self.roots[d]=int(self.model.body(f"{prefix}_mcp").id)
-            for name in [f"{prefix}_{j}_link" for j in JOINTS]+[f"{prefix}_pad"]:
+            self.links[d]=[int(self.model.body(f"{prefix}_{j}").id) for j in flex]
+            self.roots[d]=self.links[d][0]
+            for name in [f"{prefix}_{j}_link" for j in flex]+[f"{prefix}_pad"]:
                 self.owner[int(self.model.geom(name).id)]=d
         self.reset_hand()
+    def is_thumb(self,d):
+        return self.opposed_thumb and d==0
+    def park_pose(self,d):
+        return (THUMB_PARK if self.is_thumb(d) else PARK).copy()
+    def root_offset(self,d):
+        return THUMB_ROOT.copy() if self.is_thumb(d) else np.array([OFFSETS[d],0.,0.])
     def reset_hand(self):
         self.reset(settle_s=0.)
         self.data.qpos[self.pq]=0;self.data.ctrl[self.pa]=0
         for d in self.digits:
-            self.data.qpos[self.fq[d]]=PARK;self.data.ctrl[self.fa[d]]=PARK
+            self.data.qpos[self.fq[d]]=self.park_pose(d);self.data.ctrl[self.fa[d]]=self.park_pose(d)
         mujoco.mj_forward(self.model,self.data)
         for _ in range(150):self.step()
         self.data.time=0.;self.events.clear()
@@ -129,9 +181,11 @@ class MovingPiano(Piano):
     def plan(self,d,n,yaw,reach=.060):
         """Align selected digit's root with reachable sagittal target at nonzero yaw."""
         key=self.target(n)
+        if self.is_thumb(d) and reach==.060:reach=.052
+        offset=self.root_offset(d)
         root_xy=key[:2]-[0,reach]
-        palm_xy=root_xy-rot(yaw)@np.array([OFFSETS[d],0.])
-        pose=np.r_[palm_xy,key[2]-PAD_RADIUS+.04,yaw]
+        palm_xy=root_xy-rot(yaw)@offset[:2]
+        pose=np.r_[palm_xy,key[2]-PAD_RADIUS+.04-offset[2],yaw]
         return pose
     def inverse(self,d,target,pose=None):
         # Actual measured palm transform in feedback. A future planned
@@ -139,9 +193,15 @@ class MovingPiano(Piano):
         if pose is None:
             root=self.data.xpos[self.roots[d]];yaw=self.palm_pose()[3]
         else:
-            yaw=pose[3];root=np.r_[pose[:2]+rot(yaw)@np.array([OFFSETS[d],0.]),pose[2]]
+            yaw=pose[3];offset=self.root_offset(d);root=np.r_[pose[:2]+rot(yaw)@offset[:2],pose[2]+offset[2]]
         local=rot(-yaw)@(np.asarray(target[:2])-root[:2])
         angle=math.atan2(-local[0],local[1]);distance=float(np.linalg.norm(local))
+        if self.is_thumb(d):
+            if abs(angle)>THUMB_OPPOSITION_LIMIT:raise ValueError(f"thumb opposition unreachable {angle}")
+            q=thumb_ik(distance,float(target[2]),float(root[2]))
+            # Roll is physically actuated/tested in T0/T2; piano strategy
+            # initially parks axial roll at zero for sagittal reach.
+            return np.r_[angle,q[0],0.,q[1:]]
         if abs(angle)>SPLAY_LIMIT:raise ValueError(f"splay unreachable {angle}")
         q=ik(distance,float(target[2]),base_y=0.,base_z=float(root[2]))
         return np.r_[angle,q]
@@ -168,13 +228,13 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
     common physical palm pose and nonzero actual yaw during each contact.
     """
-    p=MovingPiano(params,digits,per_key_params);rows=[];cues=[];reports=[]
+    p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
     phase="setup";assign={}
@@ -185,7 +245,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         if trace and (round(p.data.time/p.dt)%trace_every==0 or ev):
             rows.append({"t":p.data.time,"phase":phase,"palm":p.palm_pose().tolist(),
                 "fingers":[{"id":d,"q":p.data.qpos[p.fq[d]].tolist(),"ctrl":p.data.ctrl[p.fa[d]].tolist(),
-                  "links":[p.data.xpos[int(p.model.body(f"finger_{d}_{j}").id)].tolist() for j in JOINTS]+
+                  "links":[p.data.xpos[j].tolist() for j in p.links[d]]+
                     [p.data.site_xpos[p.tip[d]].tolist()]} for d in digits],
                 "contacts":[{"key":n,"force_N":p._contact[n],"depth_mm":p.depth_m(n)*1000} for n in p.notes if p._contact[n]>.001 or p.depth_m(n)>.001],
                 "events":ev})
@@ -214,22 +274,23 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 raise ValueError("duplicate finger/key in group")
             mixed=len({p.geometry[t[1]].white for t in group})>1
             if mixed:
-                roots=[p.target(n,True)[:2]-[0,.055]-rot(yaw)@np.array([OFFSETS[d],0.])
+                roots=[p.target(n,True)[:2]-[0,.055]-rot(yaw)@p.root_offset(d)[:2]
                         for d,n,_,_ in group]
-                goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04 for d,n,_,_ in group]),yaw]
-            else:goal=p.plan(d0,n0,yaw,reach=.055 if len(group)>1 else .060)
+                goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04-p.root_offset(d)[2] for d,n,_,_ in group]),yaw]
+            else:goal=p.plan(d0,n0,yaw,reach=(.045 if opposed_thumb and any(d==0 for d,_,_,_ in group) else .055) if len(group)>1 else .060)
             # Lift BEFORE changing digit posture. Preposition at clearance,
             # then lower with the intended rest geometry. No near-key sweep.
             phase="lift";loc=p.palm_pose();assign={}
             move_palm(np.r_[loc[:2],LIFT_Z,loc[3]],.22)
             phase="park"
-            parked=PARK.copy();parked[0]=-loc[3]
-            move_digits({i:parked for i in digits},.14)
+            parked={i:p.park_pose(i) for i in digits}
+            for q in parked.values():q[0]=-loc[3]
+            move_digits(parked,.14)
             phase="shift";move_palm(np.r_[goal[:2],LIFT_Z,goal[3]],.43)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
             zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1]) for d,n,_,_ in group};pos=zrest.copy()
-            pre={i:PARK.copy() for i in digits}
+            pre={i:p.park_pose(i) for i in digits}
             for q in pre.values():q[0]=-yaw
             for d,r in rest.items():pre[d]=p.inverse(d,r,goal)
             phase="prealign";move_digits(pre,.20)
@@ -253,9 +314,14 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                     for d,n,_,speed in group:
                         obs.append([float(active),speed/.2,(pos[d]-ztarget[d])/.014,(zrest[d]-pos[d])/.014,
                           (p.data.site_xpos[p.tip[d]][2]-zrest[d])/.014,
-                          *p.data.qpos[p.fq[d][1:]],*(p.data.qvel[p.fv[d][1:]]/10),
+                          *p.data.qpos[p.flex_q[d]],*(p.data.qvel[p.flex_v[d]]/10),
                           p.depth_m(n)/.01,p.velocity_m_s(n)/.25,p._contact[n]/4])
-                    with torch.no_grad():actions=net(torch.tensor(obs,dtype=torch.float32)).flatten().numpy()
+                    with torch.no_grad():
+                        obs_t=torch.tensor(obs,dtype=torch.float32)
+                        actions=net(obs_t).flatten().numpy()
+                        if thumb_net is not None:
+                            for ai,(d,_,_,_) in enumerate(group):
+                                if p.is_thumb(d):actions[ai]=float(thumb_net(obs_t[ai]).item())
                     for (d,n,_,speed),action in zip(group,actions):
                         lim=speed*CONTROL_DT*1000 if active else .8
                         delta=float(np.clip(action,-lim,.8))*.001
