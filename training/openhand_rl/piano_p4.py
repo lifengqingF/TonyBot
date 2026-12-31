@@ -221,6 +221,46 @@ class MovingPiano(Piano):
                 if d is None or self.pad[d] not in (a,b):nonpad+=1
         return wrong,nonpad,inter,inter_peak
 
+def feasible_group_pose(p,group,mixed):
+    """Reachability and static collision check on independent planning data.
+
+    Does not move/modify the live hand or keys. The actual transition and
+    physical contact still must pass the unchanged trajectory gate.
+    """
+    d0,n0,yaw,_=sorted(group,key=lambda t:t[0])[len(group)//2]
+    options=(.060,.055,.052,.048) if len(group)==1 else (.045,.040,.037,.033,.050,.055) if any(p.is_thumb(d) for d,_,_,_ in group) else (.055,.050,.045,.040,.060)
+    target={d:p.target(n,mixed) for d,n,_,_ in group}
+    for reach in options:
+        if mixed:
+            roots=[target[d][:2]-[0,reach]-rot(yaw)@p.root_offset(d)[:2] for d,n,_,_ in group]
+            goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04-p.root_offset(d)[2] for d,n,_,_ in group]),yaw]
+        else:goal=p.plan(d0,n0,yaw,reach=reach)
+        if any(not lo<=v<=hi for v,(lo,hi) in zip(goal-ORIGIN,PALM_RANGES)):continue
+        qmap={d:p.park_pose(d) for d in p.digits}
+        for q in qmap.values():q[0]=-yaw
+        feasible=True
+        for d,n,_,_ in group:
+            rest=target[d]+[0,0,.004]
+            bottom=target[d].copy();bottom[2]-=p.contact_depth(n,rest[1])
+            # Leave headroom for physical palm deflection under simultaneous load.
+            bottom2=bottom.copy();loaded=goal.copy();loaded[2]+=.0017 if len(group)>2 else .0008
+            try:
+                qmap[d]=p.inverse(d,rest,goal);p.inverse(d,bottom,goal);p.inverse(d,bottom2,loaded)
+            except ValueError:
+                feasible=False;break
+        if not feasible:continue
+        probe=mujoco.MjData(p.model);probe.qpos[p.pq]=goal-ORIGIN
+        for d,q in qmap.items():probe.qpos[p.fq[d]]=q
+        mujoco.mj_forward(p.model,probe)
+        unsafe=False
+        for c in probe.contact:
+            a,b=int(c.geom1),int(c.geom2);da,db=p.owner.get(a),p.owner.get(b)
+            if c.dist>=-1e-5:continue
+            if da is not None and db is not None and da!=db:unsafe=True
+            if (a in p.key_geoms and db is not None) or (b in p.key_geoms and da is not None):unsafe=True
+        if not unsafe:return goal,float(reach)
+    raise ValueError("no reachable collision-free palm plan at requested wrist yaw")
+
 def lerp(a,b,u):
     t=float(np.clip(u,0.,1.));t=t*t*(3.-2.*t)
     return np.asarray(a)+(np.asarray(b)-np.asarray(a))*t
@@ -228,7 +268,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -251,12 +291,25 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 "events":ev})
     def move_palm(dst,period):
         nonlocal phase
-        src=p.palm_pose();motion.append({"from":src.tolist(),"to":np.asarray(dst).tolist()})
+        src=p.palm_pose()
+        if adaptive_motion:
+            delta=np.asarray(dst)-src
+            # Translation and yaw speeds bounded; distance-aware duration.
+            if phase=="shift":period=float(np.clip(max(np.linalg.norm(delta[:2])/.85,abs(delta[3])/2.2)+.12,.15,.55))
+            elif phase in ("lift","lower"):period=float(np.clip(abs(delta[2])/.36+.07,.12,.29))
+        motion.append({"from":src.tolist(),"to":np.asarray(dst).tolist(),"planned_duration_s":period})
         for i in range(round(period/p.dt)):
             if i%round(CONTROL_DT/p.dt)==0:p.set_palm(lerp(src,dst,(i+1)*p.dt/period))
             step()
         p.set_palm(dst)
-        for _ in range(160):step()
+        stable=0
+        for _ in range(160):
+            step()
+            if adaptive_motion:
+                err=p.palm_pose()-dst;v=p.data.qvel[p.pv]
+                good=np.linalg.norm(err[:3])<.00035 and abs(err[3])<.006 and np.linalg.norm(v[:3])<.009 and abs(v[3])<.04
+                stable=stable+1 if good else 0
+                if stable>=10:break
     def move_digits(dst,period):
         src={d:p.data.qpos[p.fq[d]].copy() for d in dst}
         for i in range(round(period/p.dt)):
@@ -264,7 +317,13 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 for d,t in dst.items():p.set_digit(d,lerp(src[d],t,(i+1)*p.dt/period))
             step()
         for d,t in dst.items():p.set_digit(d,t)
-        for _ in range(80):step()
+        stable=0
+        for _ in range(80):
+            step()
+            if adaptive_motion:
+                good=all(np.max(abs(p.data.qpos[p.fq[d]]-t))<.010 and np.max(abs(p.data.qvel[p.fv[d]]))<.12 for d,t in dst.items())
+                stable=stable+1 if good else 0
+                if stable>=8:break
     try:
         for group_index,group in enumerate(groups):
             group_started=p.data.time
@@ -273,11 +332,16 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             if len({t[0] for t in group})!=len(group) or len({t[1] for t in group})!=len(group):
                 raise ValueError("duplicate finger/key in group")
             mixed=len({p.geometry[t[1]].white for t in group})>1
-            if mixed:
+            if adaptive_geometry:
+                goal,planned_reach=feasible_group_pose(p,group,mixed)
+            elif mixed:
+                planned_reach=.055
                 roots=[p.target(n,True)[:2]-[0,.055]-rot(yaw)@p.root_offset(d)[:2]
                         for d,n,_,_ in group]
                 goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04-p.root_offset(d)[2] for d,n,_,_ in group]),yaw]
-            else:goal=p.plan(d0,n0,yaw,reach=(.045 if opposed_thumb and any(d==0 for d,_,_,_ in group) else .055) if len(group)>1 else .060)
+            else:
+                planned_reach=(.045 if opposed_thumb and any(d==0 for d,_,_,_ in group) else .055) if len(group)>1 else .060
+                goal=p.plan(d0,n0,yaw,reach=planned_reach)
             # Lift BEFORE changing digit posture. Preposition at clearance,
             # then lower with the intended rest geometry. No near-key sweep.
             phase="lift";loc=p.palm_pose();assign={}
@@ -289,7 +353,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             phase="shift";move_palm(np.r_[goal[:2],LIFT_Z,goal[3]],.43)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
-            zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1]) for d,n,_,_ in group};pos=zrest.copy()
+            zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1])*(1.065 if short_net is not None and ((planned_reach<=.049 and not p.is_thumb(d)) or (mixed and p.is_thumb(d))) else 1.) for d,n,_,_ in group};pos=zrest.copy()
             pre={i:p.park_pose(i) for i in digits}
             for q in pre.values():q[0]=-yaw
             for d,r in rest.items():pre[d]=p.inverse(d,r,goal)
@@ -318,7 +382,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                           p.depth_m(n)/.01,p.velocity_m_s(n)/.25,p._contact[n]/4])
                     with torch.no_grad():
                         obs_t=torch.tensor(obs,dtype=torch.float32)
-                        actions=net(obs_t).flatten().numpy()
+                        actions=(short_net if short_net is not None and planned_reach<=.049 else net)(obs_t).flatten().numpy()
                         if thumb_net is not None:
                             for ai,(d,_,_,_) in enumerate(group):
                                 if p.is_thumb(d):actions[ai]=float(thumb_net(obs_t[ai]).item())
@@ -342,7 +406,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 on_pose=on_poses[d];on_yaw=float(on_pose[3]*180/math.pi) if on_pose else None
                 on_error=np.array(on_pose)-goal if on_pose else None
                 reports.append({"digit":d,"midi":n,"black":not p.geometry[n].white,"planned_pose":goal.tolist(),
-                    "pose_error_mm":poserr,"yaw_error_deg":yawerr,"ready_tip_error_mm":ready_error[d],
+                    "pose_error_mm":poserr,"yaw_error_deg":yawerr,"ready_tip_error_mm":ready_error[d],"planned_horizontal_reach_m":planned_reach,
                     "cue_s":on,"motion_prepare_s":on-group_started,
                     "actual_on_pose":on_pose,"actual_on_yaw_deg":on_yaw,
                     "actual_on_digit_q":on_q.get(d),"actual_on_tip_span_mm":on_spans.get(d),
