@@ -49,3 +49,5 @@ cd training
 
 ### R4 sensor-boundary validation (independent 40)
 The first full R4 holdout at 1250ms (seed20275300, source c43dc44) achieved 35/40 strict, 315/320 actual note-ons, no collision/overforce, all rearmed, hold133–180ms, worst timing25ms. Lower actual cable stiffness relative to the fixed nominal control parameter caused missed thumb C4/F4 strikes or short holds; the noisy estimated key switch can disagree with the actual switch, as expected. Independent physical acceptance remains unchanged. This is not a released 40/40 R4 baseline; R3 remains a mixed-feedback comparator. See ../artifacts/realism-r4/r4_fresh40_summary.json.
+
+R4 tension compensation experiment (new holdout20275500, source4e83f3a): 34/40 strict, all320 true notes; 3 F4 thumb impact force violations (max4.686N) and 3 C4 hold181–182ms. The measured feedback reduced misses but increased high-stiffness impact/hold failures. Not a passing release. Compare raw and summary in ../artifacts/realism-r4/. Next experiment should infer stiffness from encoders/tension, rather than using true simulated stiffness, and bound actual force/timing through sensor-based feedback.
