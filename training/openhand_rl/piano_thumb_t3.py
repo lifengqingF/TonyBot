@@ -20,7 +20,7 @@ from .piano_p2 import cadence
 from .common import json_write,sha256,provenance
 
 NOTES=(60,62,64,65,67)
-DEV_SEED=20270129
+DEV_SEED=20270132
 TEST_SEED=20270130
 MODES=("random_single","random_mixed","five_repeat","variable_speed","thumb_under")
 SPEEDS_NORMAL=(.065,.11,.16)
@@ -43,7 +43,8 @@ def init_pose(params=PianoKeyParams(),notes=NOTES,yaw=0.,reach=.045):
     return p,pose,assignment
 
 class FixedTask:
-    def __init__(self,net,thumbnet,params=PianoKeyParams(),notes=NOTES,yaw=0.,trace=False,reach=.045):
+    def __init__(self,net,thumbnet,params=PianoKeyParams(),notes=NOTES,yaw=0.,trace=False,reach=.045,record_normal=False):
+        self.record_normal=record_normal;self.normal_examples=[]
         self.p,self.pose,self.assign=init_pose(params,notes,yaw,reach)
         self.net=net;self.thumbnet=thumbnet;self.trace=trace;self.rows=[];self.cues=[]
         self.peak=0.;self.peak_total=0.;self.wrong=0;self.nonpad=0;self.inter=0;self.breach=0
@@ -72,7 +73,7 @@ class FixedTask:
         dlist=list(self.assign)
         targets={d:p.target(self.assign[d]) for d in dlist}
         rest={d:targets[d][2]+.004 for d in dlist}
-        low={d:targets[d][2]-p.contact_depth(self.assign[d],targets[d][1]) for d in dlist}
+        low={d:targets[d][2]-p.contact_depth(self.assign[d],targets[d][1])*(1.065 if d!=0 else 1.) for d in dlist}
         obs=[]
         for d in dlist:
             n=self.assign[d]
@@ -83,12 +84,14 @@ class FixedTask:
             x=torch.tensor(obs,dtype=torch.float32);actions=self.net(x).flatten().numpy()
             for i,d in enumerate(dlist):
                 if d==0:actions[i]=float(self.thumbnet(x[i]).item())
-        for d,a in zip(dlist,actions):
+        for ai,(d,a) in enumerate(zip(dlist,actions)):
             n=self.assign[d]
+            oldpos=self.pos[d]
             lim=speeds[d]*CONTROL_DT*1000 if active[d] else .8
             delta=float(np.clip(a,-lim,.8))*.001
             if active[d] and p._contact[n]>3.:delta=max(delta,.0003)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]))
+            if self.record_normal and d!=0:self.normal_examples.append((obs[ai],(self.pos[d]-oldpos)*1000))
             target=targets[d].copy();target[2]=self.pos[d];p.set_digit(d,p.inverse(d,target))
     def play(self,cues,speeds):
         # Cues use absolute physics times, arbitrary phase relative to global
@@ -120,14 +123,14 @@ class FixedTask:
           "peak_N":self.peak,"peak_total_N":self.peak_total,"wrong_contacts":self.wrong,"nonpad_contacts":self.nonpad,
           "inter_finger_contacts":self.inter,"inter_pairs":dict(self.inter_pairs),"inter_phases":dict(self.inter_phases),"force_breach_samples":self.breach,"all_rearmed":bool(rearm),
           "max_palm_displacement_mm":self.max_palm_error,"max_palm_yaw_error_deg":self.max_yaw_error,
-          "max_interval_error_ms":interval,"max_sync_skew_ms":skew,"duration_s":float(p.data.time),"trace":self.rows}
+          "max_interval_error_ms":interval,"max_sync_skew_ms":skew,"duration_s":float(p.data.time),"trace":self.rows,"normal_examples":self.normal_examples}
 
-def crossover(net,thumbnet,params=PianoKeyParams(),notes=NOTES,yaw=0.,trace=False,reach=.040,speed=.12):
+def crossover(net,thumbnet,params=PianoKeyParams(),notes=NOTES,yaw=0.,trace=False,reach=.040,speed=.12,record_normal=False):
     """Actual fixed-palm thumb crosses under raised index to its adjacent key,
     plays that key, returns home, then normal fingers regain their targets.
     Spatial transition is analytical clearance planning, press policies learned.
     """
-    task=FixedTask(net,thumbnet,params,notes,yaw,trace,reach)
+    task=FixedTask(net,thumbnet,params,notes,yaw,trace,reach,record_normal)
     p=task.p;original=task.assign.copy();home=notes[0];interior=notes[1]
     speeds={d:speed if d==0 else .13 for d in FINGERS}
     crossing=[];start_time=None;end_time=None
@@ -212,7 +215,7 @@ def work(job):
         except ValueError as e:task.error=str(e)
         r=task.report()
     return {"mode":mode,"index":j,"notes":notes,"level":level,"yaw":yaw,"speeds":speeds,
-       "params":asdict(params),**{k:v for k,v in r.items() if k!="trace"}}
+       "params":asdict(params),**{k:v for k,v in r.items() if k not in ("trace","normal_examples")}}
 def summarize(rows):
     return {"trials":len(rows),"successes":sum(r["success"] for r in rows),
        "presses":sum(len(r["cues"]) for r in rows),"expected":sum(r["score"]["expected"] for r in rows),
