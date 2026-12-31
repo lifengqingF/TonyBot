@@ -273,6 +273,9 @@ class Bridge:
         return q
     def path(self,goal,goalq,arch,from_pose=None,from_q=None,phase=None):
         p=self.p;sp,sq=self.current() if from_pose is None else (from_pose,from_q);probe=mujoco.MjData(p.model)
+        robust=phase=='cross' and getattr(self,'cross_robust',False)
+        self._path_clearance=.1
+        pairs=[(a,b) for a,da in p.owner.items() for b,db in p.owner.items() if da==1 and db in (0,2)] if robust else []
         for u in np.linspace(0,1,41):
             a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a)
             probe.qpos[p.pq]=pose-ORIGIN;probe.qpos[p.roll_q]=p.roll_target
@@ -281,18 +284,23 @@ class Bridge:
             for d in FINGERS:probe.qpos[p.fq[d]]=self.transition_q(d,sq[d],goalq[d],u,phase)
             mujoco.mj_forward(p.model,probe)
             if not safe(p,probe):return False
+            if robust and .075<=u<=.975:
+                gap=min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in pairs)
+                self._path_clearance=min(self._path_clearance,gap)
         return True
     def cross_goal(self):
         p=self.p;target0=p.target(65)+[0,0,.004+.001*self.thumb_hover];bottom=p.target(65)-[0,0,p.contact_depth(65,p.target(65)[1])]
         # Search a real intermediate posture: F thumb, middle tip left of F
         # and elevated. No claim that it can support a held E in this stage.
+        robust=getattr(self,'cross_robust',False)
+        if robust and hasattr(p,'depth_compensation'):bottom[2]-=p.depth_compensation(0)
         rng=np.random.default_rng(3);good=[];sp,_=self.current()
         base=np.array([.057230460033801174,-.017488419998319446,.08411628031302194,.2995177107490383])
         base_m=np.array([.0167,.04065,.0791])
         probe=mujoco.MjData(p.model) if self.cross_search else None
         a_id=p.model.geom('finger_0_cmc_flex_link').id
         b_id=p.model.geom('finger_1_mcp_link').id
-        for k in range(70000):
+        for k in range(self.cross_search+1 if robust else 70000):
             if k==0:
                 # Development waypoint only, still re-check actual start path
                 # and load headroom for every independent episode.
@@ -336,18 +344,21 @@ class Bridge:
                             probe.qpos[p.fq[0]]=p.inverse(0,point,test_pose)
                             mujoco.mj_forward(p.model,probe)
                             dim=mujoco.mj_geomDistance(p.model,probe,a_id,b_id,.1,None)
+                            if robust:
+                                index_pairs=[(a,b) for a,da in p.owner.items() for b,db in p.owner.items() if da==1 and db in (0,2)]
+                                dim=min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in index_pairs)
                             clearance=min(clearance,dim)
                 except ValueError:continue
                 if clearance<.0004:continue
             for arch in (self.cross_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="cross"):
-                    good.append((pose,q,arch,m,clearance));break
+                    good.append((pose,q,arch,m,min(clearance,self._path_clearance) if robust else clearance));break
             if good and not self.cross_search:break
         if not good:raise ValueError('no statically clear thumb-under route')
         if self.cross_search:
             def cost(a):
                 travel=np.linalg.norm(a[0][:3]-sp[:3])+.03*abs(a[0][3]-sp[3])
-                return travel+.5*a[2]-2.*a[4]
+                return travel+.5*a[2]-(9. if robust else 2.)*a[4]
             return min(good,key=cost)[:4]
         return min(good,key=lambda a:a[2])[:4]
     def transition_path(self,goal,goalq,arch,phase=None):
@@ -454,8 +465,8 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None):
-        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,cross_robust=False,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None):
+        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.cross_robust=bool(cross_robust);self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
             first=.30 if not sequence else .30+2*gap
