@@ -42,3 +42,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 850ms independent seed20276900: 37/40 strict. One F preparation missed deadline by ~13ms (settling after E release), two brief actual F pad contacts during recovery (4+10 samples); no interdigit faults or overforce. Keep 950ms as fastest fully validated. Separate early verified E release handoff from F recovery: F requires measured tip clearance before lateral motion, and retain actual strict contact/rearm gates.
 
 850ms quick measured E handoff, F3mm release clearance and extra1.5mm release target, dev seed20277000 6/8 strict. All notes present and no missed deadline; remaining two real F thumb touches during later recovery (1 and6 samples). Clearance at motion start is insufficient; guide final recovery hover up independently of active task, not relax contact score.
+
+850ms dev seed20277100, verified release plus higher inactive thumb recovery hover/retreat6mm (was3mm), 8/8 strict, all64 notes, no actual contacts or deadline failure, max13ms. Independent40 seed20277200 reserved.
