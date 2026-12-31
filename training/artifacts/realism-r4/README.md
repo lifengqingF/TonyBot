@@ -72,3 +72,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms predictive F handoff nominal clearance forecast, cross pitch .07 and stabilized recovery, dev seed20278400 8/8 strict. All64 notes, no actual contact faults, worst event14ms. Independent new seed20278500 reserved, no physical acceptance change.
 
 750ms independent seed20278500: 37/40 strict, **320/320 true on/off**, no missed prep, all interdigit/force gates pass, 3 trials brief G/B pad contacts during recovery (2/8/7 samples). Nominal predictive crossover accepted 8 measured handoffs; timing bottleneck cleared, recovery settling is remaining. Try earlier/larger but bounded measured vertical damping with independently estimated fingertip velocity, retaining identical true gates. Fastest fully passing remains800ms.
+
+750ms increased sensor-based recovery brake gain .022s, lookahead .025s, max correction4.5mm, dev seed20278600 8/8 strict and zero faults. Fresh independent40 seed20278700. Revert only if actual strict failure, keep candidate separate.
