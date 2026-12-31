@@ -62,3 +62,5 @@ Speed validation, strict R4: 1150ms gap seed20275900 source5d5a2b8, 40/40 indepe
 950ms independent seed20276700, source930f5a3: **40/40 fully strict**, 320 physical on/off each, all rearmed and zero wrong/nonpad/interdigit/overforce. Robust estimated-CAD path search and measured precontact velocity limit eliminated prior collision/strike failures. This is the first subsecond strict baseline; interval shortened 24% versus1250ms with same gates. No physical device validation.
 
 850ms independent seed20277200 source9641305, 40/40 strict, 320 true ons + offs, no physical faults. Faster measured handoff combined with F release clearance and raised inactive thumb recovery hover prevented physical recontact. Same gates; 32% shorter interval vs1250ms. See raw R4 report and reproduction instructions.
+
+800ms validated seed20278100, sourcee9622d2: 40/40 strict (320 actual on/off each, zero contacts and all rearmed). Faster recovery via separate pitch reference, selective pinky hover and measured recovery velocity damping; timed targets unchanged, development-only timing fitting. Fastest strict baseline now800ms.
