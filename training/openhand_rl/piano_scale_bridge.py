@@ -397,8 +397,8 @@ class Bridge:
             self.moves[-1]['segment']='lower'
         finally:self.transition_pitch=old
 
-    def predicted_cross_handoff(self):
-        """Short-horizon nominal clearance certificate for F preparation.
+    def predicted_cross_handoff(self,phase="cross"):
+        """Short-horizon nominal clearance certificate for F or G preparation.
         The delivered measurements are delayed/noisy; this cannot prove
         real safety. Retain actual physical contact/deadline acceptance.
         """
@@ -415,9 +415,15 @@ class Bridge:
             if abs(probe.qpos[p.pitch_q])>.04:return False
             mujoco.mj_forward(p.model,probe)
             if not safe(p,probe):return False
-            if probe.site_xpos[p.tip[0],2]<keyz+.0015:return False
+            if phase=='cross':
+                if probe.site_xpos[p.tip[0],2]<keyz+.0015:return False
+            else:
+                # Recovery has all five hovering above their prospective keys;
+                # continue to require positive estimated pad clearance.
+                if any(probe.site_xpos[p.tip[d],2]<p.target(n)[2]+.0015 for d,n in enumerate((65,67,69,71,72))):return False
             if min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in pairs)<.0005:return False
         p.predictive_accepts+=1
+        if phase=="recovery":p.predictive_recovery_accepts+=1
         return True
 
     def recovery_brake_command(self,d,base):
@@ -508,7 +514,7 @@ class Bridge:
                 pose_ready=np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085
                 if pose_ready:
                     pitch_ready=pitch0 is None or (abs(p.data.qpos[p.pitch_q])<.025 and abs(p.data.qvel[p.pitch_v])<.5)
-                    predicted_ready=not pitch_ready and phase=='cross' and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff()
+                    predicted_ready=not pitch_ready and phase in ('cross','recovery') and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff(phase)
                     if pitch_ready or predicted_ready:
                         early_handoff=True;break
         p.set_palm(goal)
