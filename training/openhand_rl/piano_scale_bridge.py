@@ -433,9 +433,9 @@ class Bridge:
         jac=np.zeros((3,p.model.nv));mujoco.mj_jacSite(p.model,p.data,jac,None,p.tip[d])
         speed=float(jac[2]@p.data.qvel)
         clearance=float(tip[2]-p.target(n)[2])
-        predicted=clearance+speed*.018
+        predicted=clearance+speed*float(getattr(p,"recovery_brake_horizon",.018))
         if speed>=-.015 or predicted>.0035:return base
-        dz=float(np.clip(-speed*gain,0.,.003))
+        dz=float(np.clip(-speed*gain,0.,.001*float(getattr(p,"recovery_brake_cap_mm",3.))))
         j=jac[2,p.fv[d]];delta=np.clip(dz*j/(float(j@j)+1.e-6),-.075,.075)
         limits=p.model.actuator_ctrlrange[p.fa[d]]
         command=np.clip(np.asarray(base)+delta,limits[:,0],limits[:,1])
