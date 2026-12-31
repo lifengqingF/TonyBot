@@ -58,3 +58,5 @@ R4 tension compensation experiment (new holdout20275500, source4e83f3a): 34/40 s
 Speed validation, strict R4: 1150ms gap seed20275900 source5d5a2b8, 40/40 independent, 320 physical ons and offs, zero contact failures. 8% shorter interval than1250ms. Controller unchanged except scheduled crossover/recovery durations. This is the current fastest strict R4 baseline; earlier nominal/mixed controllers are not interchangeable.
 
 1050ms independent seed20276100 source7c9244a, 40/40 strict with 320 physical on/off, zero contact faults, all rearmed. Fastest strict baseline now1050ms (16% shorter than1250ms), retaining measured stiffness, limited actuator commands and independent scoring.
+
+950ms independent seed20276700, source930f5a3: **40/40 fully strict**, 320 physical on/off each, all rearmed and zero wrong/nonpad/interdigit/overforce. Robust estimated-CAD path search and measured precontact velocity limit eliminated prior collision/strike failures. This is the first subsecond strict baseline; interval shortened 24% versus1250ms with same gates. No physical device validation.
