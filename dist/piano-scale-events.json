@@ -1,0 +1,137 @@
+{
+  "kind": "recorded physical events",
+  "source_commit": "9f7f1c4c1cfc660ebaabac2213e7673db1b9ccdc",
+  "seed": 20270300,
+  "trial_index": 0,
+  "gap_s": 0.6,
+  "events": [
+    {
+      "type": "key_on",
+      "midi": 60,
+      "time_s": 0.2990000000000002,
+      "depth_mm": 7.528340326198155,
+      "velocity_mm_s": 119.45685447528484,
+      "velocity_0_127": 30
+    },
+    {
+      "type": "key_off",
+      "midi": 60,
+      "time_s": 0.45200000000000035,
+      "depth_mm": 2.8931967138182633,
+      "velocity_mm_s": -224.1404880640156,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 62,
+      "time_s": 0.9010000000000007,
+      "depth_mm": 7.581004085886095,
+      "velocity_mm_s": 124.61257240592985,
+      "velocity_0_127": 32
+    },
+    {
+      "type": "key_off",
+      "midi": 62,
+      "time_s": 1.051999999999995,
+      "depth_mm": 2.9751545899774774,
+      "velocity_mm_s": -226.60567184955426,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 64,
+      "time_s": 1.505999999999945,
+      "depth_mm": 7.5985092960839875,
+      "velocity_mm_s": 124.97423276464863,
+      "velocity_0_127": 32
+    },
+    {
+      "type": "key_off",
+      "midi": 64,
+      "time_s": 1.6559999999999284,
+      "depth_mm": 2.884449059969817,
+      "velocity_mm_s": -225.8447629379838,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 65,
+      "time_s": 2.1039999999998793,
+      "depth_mm": 7.529410005766863,
+      "velocity_mm_s": 117.11618956987014,
+      "velocity_0_127": 30
+    },
+    {
+      "type": "key_off",
+      "midi": 65,
+      "time_s": 2.2569999999998624,
+      "depth_mm": 2.7866165492021815,
+      "velocity_mm_s": -223.47582338991657,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 67,
+      "time_s": 2.705999999999813,
+      "depth_mm": 7.516019366694627,
+      "velocity_mm_s": 124.2300069475568,
+      "velocity_0_127": 32
+    },
+    {
+      "type": "key_off",
+      "midi": 67,
+      "time_s": 2.8569999999997964,
+      "depth_mm": 2.998005289632165,
+      "velocity_mm_s": -225.70765674892158,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 69,
+      "time_s": 3.305999999999747,
+      "depth_mm": 7.577477030982916,
+      "velocity_mm_s": 124.42604165992121,
+      "velocity_0_127": 32
+    },
+    {
+      "type": "key_off",
+      "midi": 69,
+      "time_s": 3.4569999999997303,
+      "depth_mm": 2.9570691801603854,
+      "velocity_mm_s": -225.96264701970335,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 71,
+      "time_s": 3.904999999999681,
+      "depth_mm": 7.520453538744868,
+      "velocity_mm_s": 119.9441760317224,
+      "velocity_0_127": 30
+    },
+    {
+      "type": "key_off",
+      "midi": 71,
+      "time_s": 4.0569999999996895,
+      "depth_mm": 2.8511771273395383,
+      "velocity_mm_s": -206.2738468541515,
+      "velocity_0_127": 0
+    },
+    {
+      "type": "key_on",
+      "midi": 72,
+      "time_s": 4.504999999999839,
+      "depth_mm": 7.601731798732448,
+      "velocity_mm_s": 123.48019336077273,
+      "velocity_0_127": 31
+    },
+    {
+      "type": "key_off",
+      "midi": 72,
+      "time_s": 4.65699999999989,
+      "depth_mm": 2.8034187168483697,
+      "velocity_mm_s": -231.31908398467084,
+      "velocity_0_127": 0
+    }
+  ]
+}

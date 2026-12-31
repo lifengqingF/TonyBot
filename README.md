@@ -31,3 +31,16 @@ See [CHANGELOG.md](CHANGELOG.md) for release commits and [AGENTS.md](AGENTS.md) 
 
 ## Robot learning
 See [training/README.md](training/README.md) for the Python Gymnasium + MuJoCo SAC training environment, six fixed camera observations and simulated force feedback, reproducible configs, baselines, tests and artifact provenance. The training model is exported from the same canonical MJCF generator; the online Physics Lab is unchanged.
+
+### Piano audio monitor
+Open `dist/piano.html` on the Site or a static HTTP server; click **开启声音**.
+Real-time sound comes only from MuJoCo's thresholded note_on/note_off events in either keyboard mode.
+The MIDI pitch is exact; strike velocity is a key-speed heuristic, not calibrated hammer acoustics.
+The synthesized harmonic/decay model is a monitor, not a recorded concert piano.
+**听实际音阶回放** plays the 16 recorded key events from independent trial 0, seed 20270300
+(C4–C5, 600 ms target interval), preserving simulated event timing and velocity.
+The replay is historical, not a live training stream. Turning off sound, resetting,
+changing models or hiding the page releases voices. Real-time pressing takes priority over replay.
+Audio is not fed to the learning policy; training physics and reward are unchanged.
+
+Checks: `node test-piano-audio.mjs`, `node test-piano-ui.mjs`, `node test-piano.mjs`, `npm test`.

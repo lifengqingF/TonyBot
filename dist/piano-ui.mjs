@@ -1,7 +1,29 @@
 import loadMujoco from './vendor/mujoco.js';
 import {createPianoSim} from './piano-engine.mjs';
+import {PianoAudio} from './piano-audio.mjs';
 const $=id=>document.getElementById(id), fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
 let M=null,xml=null,manifest=null,sim=null,mode="full",buttons=new Map(),byMidi=new Map(),selected=60,pointers=new Map(),keysHeld=new Set(),timed={},history=[],raf=0,oldClock=0,accum=0,renderClock=0,lastSample=-1,eventsShown=-1;
+const sound=new PianoAudio();let audioCursor=0,replayTimers=[],replaying=false,replayGeneration=0;
+function stopReplay(){replayGeneration++;for(const timer of replayTimers)clearTimeout(timer);replayTimers=[];if(replaying)sound.allOff();replaying=false;$('scaleReplay').textContent='听实际音阶回放'}
+async function enableAudio(){
+ try{const ok=await sound.enable();$('audioToggle').setAttribute('aria-pressed',String(ok));$('audioToggle').textContent=ok?'关闭声音':'开启声音';$('audioStatus').textContent=ok?'声音已开启 · 实际按键事件':'声音未启动，请再次点击';return ok}
+ catch(err){$('audioStatus').textContent='声音无法启动：'+String(err);return false}
+}
+$('audioToggle').onclick=async()=>{if(sound.enabled){stopReplay();sound.disable();$('audioToggle').setAttribute('aria-pressed','false');$('audioToggle').textContent='开启声音';$('audioStatus').textContent='声音关闭'}else await enableAudio()};
+$('scaleReplay').onclick=async()=>{
+ if(replaying){stopReplay();$('audioStatus').textContent='回放停止';return}
+ if(!await enableAudio())return;stopReplay();sound.allOff();const generation=replayGeneration;
+ try{const response=await fetch('piano-scale-events.json');if(!response.ok)throw Error('训练事件不可用');const d=await response.json();
+ if(generation!==replayGeneration||!sound.enabled)return;
+ replaying=true;$('scaleReplay').textContent='停止音阶回放';
+ const start=performance.now(),first=d.events[0].time_s;
+ $('audioStatus').textContent='独立测试真实轨迹 · 600 ms · 回放中';
+ for(const e of d.events){replayTimers.push(setTimeout(()=>{sound.consume(e);$('audioStatus').textContent='真实训练事件 '+e.type+' · MIDI '+e.midi+' · '+e.time_s.toFixed(3)+' s';},Math.max(0,(e.time_s-first)*1000-(performance.now()-start))))}
+ replayTimers.push(setTimeout(()=>{stopReplay();$('audioStatus').textContent='实际训练音阶回放完成'},(d.events.at(-1).time_s-first)*1000+220));
+ }catch(err){stopReplay();$('audioStatus').textContent=String(err)}
+};
+window.addEventListener('pagehide',()=>{stopReplay();sound.disable()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopReplay();sound.allOff()}});
 const nominalG=9.80665, clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const force=()=>Number($('force').value);
 function selectedKey(){return sim?.keys.find(k=>k.midi===selected)}
@@ -81,7 +103,7 @@ function loop(now){
  if(oldClock===0)oldClock=now;
  accum+=Math.min(.04,(now-oldClock)/1000);oldClock=now;
  const max=50;let n=0;
- while(accum>=sim.dt&&n<max){sim.advance(getForces());accum-=sim.dt;n++}
+ while(accum>=sim.dt&&n<max){sim.advance(getForces());while(audioCursor<sim.events.length){const event=sim.events[audioCursor++];if(replaying){if(event.type!=='note_on')continue;stopReplay();$('audioStatus').textContent='回放已停止 · 实时按键'}sound.consume(event)}accum-=sim.dt;n++}
  if(now-renderClock>=25){render();renderClock=now}
  raf=requestAnimationFrame(loop);
 }
@@ -91,7 +113,7 @@ function test(g,dual=false){
  $('force').value=String(g*nominalG/1000);$('forceOut').textContent=fmt(force())+' N';
 }
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-function reset(){if(!M||!xml)return;cancelAnimationFrame(raf);if(sim)sim.close();sim=createPianoSim(M,xml,manifest);pointers.clear();keysHeld.clear();timed={};byMidi.clear();history=[];oldClock=0;accum=0;lastSample=-1;eventsShown=-1;buildKeys();render();raf=requestAnimationFrame(loop)}
+function reset(){if(!M||!xml)return;stopReplay();sound.allOff();audioCursor=0;cancelAnimationFrame(raf);if(sim)sim.close();sim=createPianoSim(M,xml,manifest);pointers.clear();keysHeld.clear();timed={};byMidi.clear();history=[];oldClock=0;accum=0;lastSample=-1;eventsShown=-1;buildKeys();render();raf=requestAnimationFrame(loop)}
 $('force').oninput=()=>$('forceOut').textContent=fmt(force())+' N';
 $('light').onclick=()=>test(mode==='probes'?65:45);$('heavy').onclick=()=>test(mode==='probes'?85:55);$('dual').onclick=()=>test(85,true);$('reset').onclick=reset;$('octave').onchange=()=>scrollTo(+$('octave').value);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement)&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLSelectElement)){keysHeld.add(selected);e.preventDefault()}});
@@ -100,7 +122,7 @@ window.addEventListener('blur',()=>{pointers.clear();keysHeld.clear()});
 $('export').onclick=()=>{if(!sim)return;download(JSON.stringify({schema:'openhand.piano.state.v1',time_s:sim.time,geometry:manifest,keys:sim.states,events:sim.events.slice(-32)},null,2),'OpenHand_piano_state.json','application/json')};
 $('exportEvents').onclick=()=>{if(!sim)return;download(['time_s,midi,name,type,depth_mm,velocity_mm_s,input_force_N',...sim.events.map(e=>[e.time_s,e.midi,e.name,e.type,e.depth_mm,e.velocity_mm_s,e.input_force_N].join(','))].join('\n'),'OpenHand_piano_events.csv','text/csv')};
 async function loadMode(next){
- cancelAnimationFrame(raf);if(sim){sim.close();sim=null}
+ stopReplay();sound.allOff();audioCursor=0;cancelAnimationFrame(raf);if(sim){sim.close();sim=null}
  mode=next;$('engine').textContent='引擎载入中';$('error').hidden=true;
  const root=mode==='probes'?'piano-probes':'piano-model';const geo=mode==='probes'?'piano-probes-geometry.json':'piano-geometry.json';
  [xml,manifest]=await Promise.all([fetch(root+'.xml').then(r=>{if(!r.ok)throw Error('model XML unavailable');return r.text()}),fetch(geo).then(r=>{if(!r.ok)throw Error('geometry unavailable');return r.json()})]);
