@@ -14,13 +14,13 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--p1",type=Path,required=True);ap.add_argument("--short",type=Path,required=True)
     ap.add_argument("--thumb",type=Path,required=True);ap.add_argument("--port",type=int,default=8765)
-    ap.add_argument("--groups",type=int,default=30);ap.add_argument("--wait",type=float,default=60)
+    ap.add_argument("--groups",type=int,default=30);ap.add_argument("--seed",type=int,default=DEV_SEED);ap.add_argument("--wait",type=float,default=60)
     a=ap.parse_args();torch.set_num_threads(1)
     mon=CameraMonitor(a.port)
     print(f"Open {mon.url} on THIS computer. Camera starts OFF. Waiting up to {a.wait:g}s for first enable.",flush=True)
     try:
         if a.wait>0:mon.wait_until_enabled(a.wait)
-        groups,profiles=scenario(DEV_SEED,a.groups)
+        groups,profiles=scenario(a.seed,a.groups)
         r=run_groups(groups,load(a.p1),opposed_thumb=True,thumb_net=load(a.thumb),short_net=load(a.short),
             adaptive_geometry=True,adaptive_motion=True,per_key_params=profiles,camera_monitor=mon)
         print("Demo complete",r["success"],r["sim_duration_s"],mon.status(),flush=True)
