@@ -114,3 +114,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 700ms independent seed20280400 sourcef6bc933: 38/40 strict, 312/320 true notes, no physical contact/force faults anywhere. Two G prep deadline misses; zero F prep failures. Stronger recovery coordination now needed. Existing fully validated750ms unchanged; retain actual gates.
 
 700ms screened ring/pinky F-hold preparation fraction .22, seed20280500 sourcefe6167a: 7/8 strict, all executed recovery phases pass, no actual physical faults, one unrelated F crossover preparation deadline failure before any new preparation. No moving palm or active thumb during this new preparation. Next measure failed F pitch transient and consider higher bounded measured pitch brake; maintain fixed acceptance.
+
+700ms with measured crossover pitch brake .033s, screened inactive preparation fraction .22 and same shaped references, seed20280600 sourcecb7c233: 8/8 strict all64 actual on/off, no faults, worst17ms, seven regression tests pass. Reserve fresh independent40 seed20280700.
