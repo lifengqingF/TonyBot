@@ -46,3 +46,6 @@ cd training
   --hold-tol 20 --index-lift -.545
 ```
 先检查输出文件不存在；不得覆盖原实验。复现只用于固定回归，重新优化后须抽取新独立 seed。冻结权重只由可信原始项目快照恢复，使用 weights_only=True。
+
+### R4 sensor-boundary validation (independent 40)
+The first full R4 holdout at 1250ms (seed20275300, source c43dc44) achieved 35/40 strict, 315/320 actual note-ons, no collision/overforce, all rearmed, hold133–180ms, worst timing25ms. Lower actual cable stiffness relative to the fixed nominal control parameter caused missed thumb C4/F4 strikes or short holds; the noisy estimated key switch can disagree with the actual switch, as expected. Independent physical acceptance remains unchanged. This is not a released 40/40 R4 baseline; R3 remains a mixed-feedback comparator. See ../artifacts/realism-r4/r4_fresh40_summary.json.
