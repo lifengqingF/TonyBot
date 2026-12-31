@@ -78,3 +78,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms stronger recovery braking independent seed20278700: 38/40 strict, no physical contacts or force faults, two G preparation deadlines missed 13ms and2ms; 312/320 actual notes. All successful cases meet fixed gates. Extend the same kinematically predicted safe handoff from F crossover to G recovery, require all inactive pads remain above their keys in forecast, no truth/readout or verdict relaxation.
 
 750ms G predicted handoff with all five pad clearance, dev seed20278800 8/8 strict, no contacts/force faults, max13ms. Independent seed20278900 reserved.
+
+750ms independent seed20278900: 39/40 strict, only one G prep deadline 2ms late, no actual contact faults. G lead median dev error +0.5ms, so no target or lead manipulation to hide deadline. Lower recovery pitch reference to .035 to reduce physical settling while retaining measured brake and prediction; development seed20279000.
