@@ -1,0 +1,305 @@
+{
+  "seed": 20270101,
+  "cases": [
+    {
+      "case": "nominal_000",
+      "scenario": {
+        "friction": 1.0018069273874,
+        "mass": 0.07561314757717912,
+        "radius": 0.03069572999234744,
+        "offset_x": 0.0003194334648405396,
+        "offset_y": -0.0009827382329314026,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_001",
+      "scenario": {
+        "friction": 0.7781031085524146,
+        "mass": 0.10093834929896857,
+        "radius": 0.03084246921178112,
+        "offset_x": 0.0007693451277621724,
+        "offset_y": 0.0004166568557320855,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_002",
+      "scenario": {
+        "friction": 0.9178539670863868,
+        "mass": 0.12015321946425195,
+        "radius": 0.030936461594451313,
+        "offset_x": -0.0007184007363225189,
+        "offset_y": -0.0007228116420799696,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_003",
+      "scenario": {
+        "friction": 0.8853963680950576,
+        "mass": 0.08046405732242726,
+        "radius": 0.030914417928525853,
+        "offset_x": 0.00030834042330782894,
+        "offset_y": -0.00032165634125717445,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_004",
+      "scenario": {
+        "friction": 1.0392811171649747,
+        "mass": 0.09481153652786584,
+        "radius": 0.030060114379820216,
+        "offset_x": 0.00016181779718866195,
+        "offset_y": 0.0008913368774681541,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_005",
+      "scenario": {
+        "friction": 0.7854902624370447,
+        "mass": 0.09753147058830125,
+        "radius": 0.030913939618461655,
+        "offset_x": -0.00043772537639477063,
+        "offset_y": 0.00047488870948349986,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_006",
+      "scenario": {
+        "friction": 1.001498678311865,
+        "mass": 0.10438622676756434,
+        "radius": 0.029698976716393887,
+        "offset_x": -0.0004934609823099148,
+        "offset_y": -0.0004809103500480707,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_007",
+      "scenario": {
+        "friction": 0.8506991663787068,
+        "mass": 0.11418704136320289,
+        "radius": 0.029832012941026373,
+        "offset_x": 0.0004599789656013662,
+        "offset_y": -0.000945950635917952,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_008",
+      "scenario": {
+        "friction": 0.9924078648931735,
+        "mass": 0.11065551774553875,
+        "radius": 0.030656465061428106,
+        "offset_x": -0.00039885978918002634,
+        "offset_y": 0.0007113444014637802,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_009",
+      "scenario": {
+        "friction": 0.9792254753214827,
+        "mass": 0.11687777404603712,
+        "radius": 0.03058779127149581,
+        "offset_x": 0.0008877437914465206,
+        "offset_y": 0.00044645187716313537,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_010",
+      "scenario": {
+        "friction": 0.8004014401276252,
+        "mass": 0.0984385861473563,
+        "radius": 0.029611688777537965,
+        "offset_x": -0.0002119372202307459,
+        "offset_y": -0.00037284293309110543,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_011",
+      "scenario": {
+        "friction": 1.0095635656771031,
+        "mass": 0.11863326813601013,
+        "radius": 0.0299845915824927,
+        "offset_x": -0.0004944257733409246,
+        "offset_y": -0.0008904712726277174,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_012",
+      "scenario": {
+        "friction": 0.9162447620988854,
+        "mass": 0.10514062327130443,
+        "radius": 0.029822648282142795,
+        "offset_x": 0.0008678093663917761,
+        "offset_y": 0.000425436275728656,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_013",
+      "scenario": {
+        "friction": 0.7558057502589002,
+        "mass": 0.07781398352194936,
+        "radius": 0.03019471050534291,
+        "offset_x": -0.0009511202418082061,
+        "offset_y": 6.692952248626613e-05,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_014",
+      "scenario": {
+        "friction": 1.0010505015185085,
+        "mass": 0.08356094429839778,
+        "radius": 0.029370045615710137,
+        "offset_x": -1.2587706630254845e-05,
+        "offset_y": -0.000309621868035123,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_015",
+      "scenario": {
+        "friction": 1.0212848005149,
+        "mass": 0.09044386539456976,
+        "radius": 0.029486881035223178,
+        "offset_x": 0.0003574860706172043,
+        "offset_y": -7.867001285954208e-05,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_016",
+      "scenario": {
+        "friction": 0.8964101710325468,
+        "mass": 0.09491182020570935,
+        "radius": 0.03078944032710986,
+        "offset_x": 0.000803855544556799,
+        "offset_y": -0.0009483242323576157,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_017",
+      "scenario": {
+        "friction": 0.8976185008122431,
+        "mass": 0.1020831840679392,
+        "radius": 0.030335006817186944,
+        "offset_x": 0.00017347478064667432,
+        "offset_y": 0.0005356907628269784,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_018",
+      "scenario": {
+        "friction": 0.8265120382777906,
+        "mass": 0.08559298288661844,
+        "radius": 0.0309582298126636,
+        "offset_x": -0.000376036945214193,
+        "offset_y": 0.0004248134377704024,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    },
+    {
+      "case": "nominal_019",
+      "scenario": {
+        "friction": 0.8153607630006152,
+        "mass": 0.10205481273845404,
+        "radius": 0.02935031738345046,
+        "offset_x": -0.00044422923400624687,
+        "offset_y": 0.00038465092772472283,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.015,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      }
+    }
+  ]
+}

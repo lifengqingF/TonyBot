@@ -10,3 +10,12 @@ Matched stress holdout seed 10001 (10 cases per task):
 | Goal SAC | 8/10 | 0/10 | 5/10 | 0/10 |
 SAC grasp successful median 2.45s, release 2.10s. Fixed grasp 2.35s, release 2.05s. No measured speed superiority. Eight of ten SAC hold cases drift beyond 3mm, two invalid prepared starts; sequence hold drift eight, no lift one, slip one. Three release drops. This is not validated full-task competence. No real hardware.
 Nominal preregistered suite seed 20270101: 20 fresh scenarios using same specified easy-envelope distribution, 16/20 success per task incl sequence and zero drops/unsafe for pass; full stress suite remains separate. `python -m openhand_rl.goal_nominal --run ../runs/formal-goal-20261231 --out ../runs/goal-nominal-20270101`. Use distinct dev seeds for improvements, no test tuning.
+
+Nominal suite results (20 each, seed 20270101; no drop/unsafe in any nominal test):
+| Method | GRASP | HOLD | RELEASE | SEQUENCE |
+|---|---:|---:|---:|---:|
+| Fixed | 20/20 | 11/20 | 20/20 | 11/20 |
+| Force rule | 20/20 | 10/20 | 20/20 | 11/20 |
+| Pure BC | 20/20 | 4/20 | 20/20 | 6/20 |
+| Goal SAC | 20/20 | 6/20 | 20/20 | 6/20 |
+All fail the preregistered gate (16/20 each). Goal SAC successful grasp median 2.45s, release 2.10s, sequence 6.475s. Improvement must use separate development seeds and maintain goal thresholds.
