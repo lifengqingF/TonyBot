@@ -1,0 +1,4543 @@
+{
+  "schema": "openhand.thumb.t2.v1",
+  "mode": "train",
+  "seed": 20270126,
+  "summary": {
+    "trials": 100,
+    "success": 100,
+    "acquired": 100,
+    "returned_released": 100,
+    "peak_pad_N": 0.8453878775218293,
+    "peak_pair_N": 1.5389461523536703,
+    "force_breach_samples": 0,
+    "wrong_object_contacts": 0,
+    "inter_finger_contacts": 0,
+    "hand_table_contacts": 0,
+    "min_lift_mm": 28.618244449452934,
+    "median_lift_mm": 28.812066978912547,
+    "max_hold_slip_mm": 1.2657362529305918,
+    "min_hold_valid_fraction": 1.0,
+    "median_acquire_s": 0.20750000000000016,
+    "p95_acquire_s": 0.23505000000000018
+  },
+  "policy_sha256": null,
+  "source": {
+    "git_commit": "0fceec13f9dcf6f0c8fcc2c71a7694c36dbeb61b",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "default"
+  },
+  "cases": [
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005799329972770165,
+        "mass": 0.012580150119380146,
+        "friction": 0.9569196376813345,
+        "dx": -2.5762240262524206e-05,
+        "dy": -0.00018389741069113733
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22200000000000017,
+      "lift_m": 0.02876964141083914,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009040362208687465,
+      "returned_released": true,
+      "final_velocity_m_s": 2.4789427239115767e-11,
+      "peak_per_pad_N": 0.7901276337285991,
+      "peak_pair_N": 1.332976074004818,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021206245296502182,
+        0.02028508506947958,
+        0.11409562797469235
+      ],
+      "start_object": [
+        -0.020225762239637318,
+        0.0202861025895561,
+        0.11409562797469174
+      ],
+      "final_support_N": 0.12341127267111925,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006461963219586,
+        "mass": 0.012232572796345258,
+        "friction": 0.9231764281910286,
+        "dx": 0.00011787129090426853,
+        "dy": -0.0001894422711557872
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18300000000000013,
+      "lift_m": 0.02878317388065485,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008943987871177326,
+      "returned_released": true,
+      "final_velocity_m_s": 2.4558757809837905e-11,
+      "peak_per_pad_N": 0.7479970680180487,
+      "peak_pair_N": 1.3327220960310664,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020523889262756747,
+        0.02025660685627076,
+        0.11409562792278181
+      ],
+      "start_object": [
+        -0.020061701190985392,
+        0.020280857837854768,
+        0.11409562782299981
+      ],
+      "final_support_N": 0.12000153913214699,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006471421292718444,
+        "mass": 0.007865808713712388,
+        "friction": 0.9610026750292562,
+        "dx": -8.39747207610684e-05,
+        "dy": -0.00010053621134926505
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18200000000000013,
+      "lift_m": 0.029021097119589903,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007950357928063847,
+      "returned_released": true,
+      "final_velocity_m_s": 2.6880334961914315e-11,
+      "peak_per_pad_N": 0.7366353536488458,
+      "peak_pair_N": 1.313893804983541,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020263629286588366,
+        0.02033740913727331,
+        0.11409562776666138
+      ],
+      "start_object": [
+        -0.020128529526853976,
+        0.020375118396498117,
+        0.1140956410577018
+      ],
+      "final_support_N": 0.07716358348151853,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006301879364735669,
+        "mass": 0.0075019936712426944,
+        "friction": 0.9695900129331215,
+        "dx": 0.00027982900574006917,
+        "dy": -4.951606886683649e-06
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19300000000000014,
+      "lift_m": 0.029035756403739524,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008077451448575174,
+      "returned_released": true,
+      "final_velocity_m_s": 1.470348323762249e-11,
+      "peak_per_pad_N": 0.756240926655155,
+      "peak_pair_N": 1.3181581744178605,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02037729774914686,
+        0.020131719475480418,
+        0.1140956276098717
+      ],
+      "start_object": [
+        -0.019920170993622754,
+        0.02046504839434583,
+        0.114095627609871
+      ],
+      "final_support_N": 0.07359455791489083,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00592806128001945,
+        "mass": 0.010361107414332521,
+        "friction": 0.9088309731613818,
+        "dx": -3.5518369425821485e-05,
+        "dy": -4.30443054105398e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21400000000000016,
+      "lift_m": 0.02887621539957444,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008571685964277533,
+      "returned_released": true,
+      "final_velocity_m_s": 2.0301874349966908e-11,
+      "peak_per_pad_N": 0.7545536756230726,
+      "peak_pair_N": 1.3249045964362445,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02092411192083254,
+        0.020430218009241587,
+        0.11409562775904192
+      ],
+      "start_object": [
+        -0.02023551836942582,
+        0.02042695569458946,
+        0.11409562775909038
+      ],
+      "final_support_N": 0.10164246373460203,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006239457376893638,
+        "mass": 0.01154605532029205,
+        "friction": 0.833997787120392,
+        "dx": 0.00018295266237473813,
+        "dy": -0.00016252187000445476
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19700000000000015,
+      "lift_m": 0.028816441214136887,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008782032020525662,
+      "returned_released": true,
+      "final_velocity_m_s": 2.00435612693922e-11,
+      "peak_per_pad_N": 0.7500941032600238,
+      "peak_pair_N": 1.330721495423818,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020593531551271405,
+        0.02040148121251462,
+        0.11409562841716644
+      ],
+      "start_object": [
+        -0.02001704733762526,
+        0.020307478129995542,
+        0.11409562841711308
+      ],
+      "final_support_N": 0.11326680269206502,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0055553530265495185,
+        "mass": 0.012508845047162358,
+        "friction": 0.810226611769871,
+        "dx": -7.630475800489628e-05,
+        "dy": -2.607327653725213e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23500000000000018,
+      "lift_m": 0.028748306912430244,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009510618987505555,
+      "returned_released": true,
+      "final_velocity_m_s": 1.3398384336258688e-11,
+      "peak_per_pad_N": 0.795672608001943,
+      "peak_pair_N": 1.3457803211051194,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021297148526393687,
+        0.02044978053357995,
+        0.11409562780695996
+      ],
+      "start_object": [
+        -0.020276304758004897,
+        0.020443926723462746,
+        0.1140956278070083
+      ],
+      "final_support_N": 0.12271176991266275,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006174693233094611,
+        "mass": 0.013244132177329795,
+        "friction": 0.856598307071144,
+        "dx": -9.371246342664019e-05,
+        "dy": 0.00020653786520489803
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19800000000000015,
+      "lift_m": 0.028668215722961216,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011941611148201506,
+      "returned_released": true,
+      "final_velocity_m_s": 1.871969069232792e-11,
+      "peak_per_pad_N": 0.8345788647287595,
+      "peak_pair_N": 1.437558080388253,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02017718455878078,
+        0.01938629051973717,
+        0.11409562793088705
+      ],
+      "start_object": [
+        -0.020292341217905675,
+        0.020676266277916862,
+        0.11409562484161084
+      ],
+      "final_support_N": 0.12992493665960528,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006411775466744625,
+        "mass": 0.00854042061030555,
+        "friction": 0.9297335776400596,
+        "dx": -6.520814121683437e-05,
+        "dy": 0.00027490066656284123
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18300000000000013,
+      "lift_m": 0.02887604123904483,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010699991232636088,
+      "returned_released": true,
+      "final_velocity_m_s": 1.3315478774780733e-11,
+      "peak_per_pad_N": 0.7844501596266253,
+      "peak_pair_N": 1.3286279214169994,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02007286074892763,
+        0.02012678102097896,
+        0.11409562827107708
+      ],
+      "start_object": [
+        -0.020176944077780604,
+        0.020749596178445275,
+        0.11409563556491645
+      ],
+      "final_support_N": 0.08378152618709747,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005958349735391203,
+        "mass": 0.010971004136803752,
+        "friction": 0.820097649926486,
+        "dx": -0.00011799424443311875,
+        "dy": -8.136150061646485e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21200000000000016,
+      "lift_m": 0.028842333406406573,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008710254161657578,
+      "returned_released": true,
+      "final_velocity_m_s": 1.987293121770534e-11,
+      "peak_per_pad_N": 0.7383183698351381,
+      "peak_pair_N": 1.3242630293465982,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020851618707742773,
+        0.02068005883340237,
+        0.11409562783226494
+      ],
+      "start_object": [
+        -0.020317994244436983,
+        0.020388638498215025,
+        0.11409562783226465
+      ],
+      "final_support_N": 0.10762555058204482,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006080136935619801,
+        "mass": 0.012423174965383883,
+        "friction": 0.8827900701890803,
+        "dx": 4.90905710839179e-05,
+        "dy": 0.00011980143207252853
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20600000000000016,
+      "lift_m": 0.028742009895355386,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011337694368073257,
+      "returned_released": true,
+      "final_velocity_m_s": 2.083654597002105e-11,
+      "peak_per_pad_N": 0.808547475289258,
+      "peak_pair_N": 1.3379789362719765,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020582484499947488,
+        0.019779018256082147,
+        0.11409562815240212
+      ],
+      "start_object": [
+        -0.02015090942891608,
+        0.02058980143207253,
+        0.11409562815234855
+      ],
+      "final_support_N": 0.12187134641041589,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005754855593175118,
+        "mass": 0.00900408270196823,
+        "friction": 0.8351941463304232,
+        "dx": 5.33969890277959e-05,
+        "dy": -1.2847230591036141e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.028942573051449705,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008378082677119848,
+      "returned_released": true,
+      "final_velocity_m_s": 2.5157951596196882e-11,
+      "peak_per_pad_N": 0.732251207449944,
+      "peak_pair_N": 1.3142133290945879,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.0209977689703624,
+        0.020812905150071174,
+        0.11409562834693539
+      ],
+      "start_object": [
+        -0.020146603009917375,
+        0.02045715276845849,
+        0.11409562834693543
+      ],
+      "final_support_N": 0.0883300513063083,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006203477837368075,
+        "mass": 0.00814069860411892,
+        "friction": 0.9889720930988353,
+        "dx": -0.00019302578872710066,
+        "dy": 0.0001651036545935778
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19700000000000015,
+      "lift_m": 0.028959923543745034,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010178930817286832,
+      "returned_released": true,
+      "final_velocity_m_s": 1.8608259551607997e-11,
+      "peak_per_pad_N": 0.783026884801253,
+      "peak_pair_N": 1.3255701279245404,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02015777017196269,
+        0.0197863205202358,
+        0.11409562769345108
+      ],
+      "start_object": [
+        -0.020343391802753064,
+        0.020636185512709182,
+        0.11409563890442113
+      ],
+      "final_support_N": 0.07986025330640661,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00592026965904007,
+        "mass": 0.009601513171383365,
+        "friction": 0.931892085832225,
+        "dx": 0.00024905176197828664,
+        "dy": -0.0001824547071846686
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21400000000000016,
+      "lift_m": 0.028929210923646795,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008281002503553052,
+      "returned_released": true,
+      "final_velocity_m_s": 1.3441322265846402e-11,
+      "peak_per_pad_N": 0.766217584327553,
+      "peak_pair_N": 1.3165267015109352,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020907272097335533,
+        0.020323977513984636,
+        0.1140956277864543
+      ],
+      "start_object": [
+        -0.019950948238162753,
+        0.020287545291514844,
+        0.11409562778645387
+      ],
+      "final_support_N": 0.09419084421127083,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005643730601597662,
+        "mass": 0.011171666091706762,
+        "friction": 0.8975081401560179,
+        "dx": -0.00029204927886655534,
+        "dy": -0.0002297983413258071
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23000000000000018,
+      "lift_m": 0.028840976461316434,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.000872116199935952,
+      "returned_released": true,
+      "final_velocity_m_s": 3.626043477991486e-11,
+      "peak_per_pad_N": 0.7375673470884376,
+      "peak_pair_N": 1.309472534027471,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021236963898852684,
+        0.020197299070680234,
+        0.1140956283519888
+      ],
+      "start_object": [
+        -0.020492049279491407,
+        0.020240201657098035,
+        0.11409562835198896
+      ],
+      "final_support_N": 0.10959404435964336,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006343675856600286,
+        "mass": 0.008357560302274148,
+        "friction": 0.8505589121736626,
+        "dx": -0.00011056347719118594,
+        "dy": -0.0001731902444999434
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18700000000000014,
+      "lift_m": 0.02898725500708399,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007957072838339037,
+      "returned_released": true,
+      "final_velocity_m_s": 1.624043632814354e-11,
+      "peak_per_pad_N": 0.7176855367625234,
+      "peak_pair_N": 1.3091612914278523,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020353103681732616,
+        0.02044392756286854,
+        0.11409562750499039
+      ],
+      "start_object": [
+        -0.02023068480536392,
+        0.020300511886620198,
+        0.11409563494342462
+      ],
+      "final_support_N": 0.0819876665653094,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006277764252774661,
+        "mass": 0.011626024941844604,
+        "friction": 0.9286643106131877,
+        "dx": 0.00028003506870203737,
+        "dy": -0.0001762693418947322
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19500000000000015,
+      "lift_m": 0.028815704125261396,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008798384758615865,
+      "returned_released": true,
+      "final_velocity_m_s": 2.2323371014241492e-11,
+      "peak_per_pad_N": 0.7502263386953465,
+      "peak_pair_N": 1.3364514432066876,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020667047287047078,
+        0.020251486001167624,
+        0.11409562754269502
+      ],
+      "start_object": [
+        -0.019919964931117713,
+        0.020293730657088033,
+        0.1140956275426946
+      ],
+      "final_support_N": 0.11405130467949559,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006032495877555675,
+        "mass": 0.012826584586421335,
+        "friction": 0.8959319408025704,
+        "dx": -0.00011318201817959531,
+        "dy": -0.00025544185750340793
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20800000000000016,
+      "lift_m": 0.02875162985410422,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009101400127723894,
+      "returned_released": true,
+      "final_velocity_m_s": 1.813115365227347e-11,
+      "peak_per_pad_N": 0.7054159731202096,
+      "peak_pair_N": 1.2841288267344426,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020929687557703074,
+        0.02019844143524279,
+        0.11409562751756362
+      ],
+      "start_object": [
+        -0.020313182016649,
+        0.020214558141984397,
+        0.11409562751756323
+      ],
+      "final_support_N": 0.1258287947927933,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00599360074629055,
+        "mass": 0.008340294224314709,
+        "friction": 0.8804436065456465,
+        "dx": -0.00024709832356769565,
+        "dy": -0.0001848169344981923
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20800000000000016,
+      "lift_m": 0.028993803477993033,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007950367210945041,
+      "returned_released": true,
+      "final_velocity_m_s": 2.7623952716450242e-11,
+      "peak_per_pad_N": 0.7285567318445294,
+      "peak_pair_N": 1.30645808950172,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020735297276955632,
+        0.020391315962534386,
+        0.11409562843880461
+      ],
+      "start_object": [
+        -0.020447098323803887,
+        0.020285183067285363,
+        0.11409562843880479
+      ],
+      "final_support_N": 0.08181828634052729,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006171109255016092,
+        "mass": 0.010823573082350902,
+        "friction": 0.8309837357807204,
+        "dx": -0.00013625030843035694,
+        "dy": -5.465299071396294e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19800000000000015,
+      "lift_m": 0.02884680936059532,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008675698798755923,
+      "returned_released": true,
+      "final_velocity_m_s": 1.893890134083712e-11,
+      "peak_per_pad_N": 0.771528855236572,
+      "peak_pair_N": 1.3365925811315273,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020606916578771315,
+        0.02026120698724202,
+        0.11409562754403993
+      ],
+      "start_object": [
+        -0.02032351722041361,
+        0.020415494422309922,
+        0.11409562563546648
+      ],
+      "final_support_N": 0.10617925193786235,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0060076523645400505,
+        "mass": 0.007548060848894656,
+        "friction": 0.9711202043005788,
+        "dx": 0.0001068540559767119,
+        "dy": -0.00017034360068396572
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20900000000000016,
+      "lift_m": 0.02905975671123677,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007732534989844714,
+      "returned_released": true,
+      "final_velocity_m_s": 1.7795208421586166e-11,
+      "peak_per_pad_N": 0.7164418384736094,
+      "peak_pair_N": 1.3017299270614686,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020712809241482676,
+        0.020298173178735328,
+        0.11409562840975428
+      ],
+      "start_object": [
+        -0.020093145944023286,
+        0.020299656399316034,
+        0.11409562840970101
+      ],
+      "final_support_N": 0.07404647692765656,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005802222659838747,
+        "mass": 0.011493928890170962,
+        "friction": 0.8785899818404962,
+        "dx": -8.959942792717947e-05,
+        "dy": 0.0002582936597391578
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22200000000000017,
+      "lift_m": 0.028751900281859255,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0012657362529305918,
+      "returned_released": true,
+      "final_velocity_m_s": 3.540802364733891e-11,
+      "peak_per_pad_N": 0.7899346280761047,
+      "peak_pair_N": 1.336908236275777,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021081755692664145,
+        0.02095069172458901,
+        0.11409562758693348
+      ],
+      "start_object": [
+        -0.020289599427141147,
+        0.020728293660585224,
+        0.11409562758693312
+      ],
+      "final_support_N": 0.11275544241257689,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005526939634608201,
+        "mass": 0.012668402366450414,
+        "friction": 0.9381005903898505,
+        "dx": 1.872412757603038e-05,
+        "dy": -0.00017098806201040415
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23800000000000018,
+      "lift_m": 0.028765901802377758,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009066302107981486,
+      "returned_released": true,
+      "final_velocity_m_s": 2.3932278516832575e-11,
+      "peak_per_pad_N": 0.7762769870508168,
+      "peak_pair_N": 1.3403227271064977,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021484635375618174,
+        0.020233454486017287,
+        0.11409562777179513
+      ],
+      "start_object": [
+        -0.020181275872085347,
+        0.020299011936829446,
+        0.11409562777179474
+      ],
+      "final_support_N": 0.12427702721487857,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006427745663562856,
+        "mass": 0.012007070241493044,
+        "friction": 0.9179233481659402,
+        "dx": 0.0002569199849404286,
+        "dy": 0.00029489547356890635
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18600000000000014,
+      "lift_m": 0.028679222812665342,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.001108769347549764,
+      "returned_released": true,
+      "final_velocity_m_s": 2.2535746285935698e-11,
+      "peak_per_pad_N": 0.8318151910575348,
+      "peak_pair_N": 1.4180029956264977,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.01998560170715193,
+        0.019886135556179317,
+        0.11409562838916797
+      ],
+      "start_object": [
+        -0.01994308001505957,
+        0.020764895473568905,
+        0.11409562838911437
+      ],
+      "final_support_N": 0.11778935906904674,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006275805579647634,
+        "mass": 0.008021050492567457,
+        "friction": 0.9738244641022717,
+        "dx": 0.0002843655222746719,
+        "dy": 0.0001497606335768392
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19400000000000014,
+      "lift_m": 0.028961672513797637,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010314670706796447,
+      "returned_released": true,
+      "final_velocity_m_s": 1.6938176659875484e-11,
+      "peak_per_pad_N": 0.7850297274353241,
+      "peak_pair_N": 1.3224801926855494,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02011739582977423,
+        0.02000710976298625,
+        0.11409562833881888
+      ],
+      "start_object": [
+        -0.019915634477725326,
+        0.020619760633576838,
+        0.11409562833876524
+      ],
+      "final_support_N": 0.07868650533208675,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006130132242646573,
+        "mass": 0.009340771386511754,
+        "friction": 0.8403550535194965,
+        "dx": 0.00015436218120524445,
+        "dy": 7.30940653358878e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20200000000000015,
+      "lift_m": 0.028908764551007826,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009953258885619935,
+      "returned_released": true,
+      "final_velocity_m_s": 1.4618157931195385e-11,
+      "peak_per_pad_N": 0.7830242550944542,
+      "peak_pair_N": 1.3274603335704258,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020484854843303722,
+        0.01977444686934797,
+        0.11409562833661821
+      ],
+      "start_object": [
+        -0.020045637818794756,
+        0.020543094065335887,
+        0.11409562833656461
+      ],
+      "final_support_N": 0.0916329673016803,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005933490469811846,
+        "mass": 0.014592801085111688,
+        "friction": 0.8816790099231664,
+        "dx": -0.00017915020776626404,
+        "dy": 8.778415378551827e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21400000000000016,
+      "lift_m": 0.028636349776651873,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010908144157965143,
+      "returned_released": true,
+      "final_velocity_m_s": 1.8531026000531377e-11,
+      "peak_per_pad_N": 0.8124515847944647,
+      "peak_pair_N": 1.5325944884995564,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02112159573636228,
+        0.020777177334387366,
+        0.11409562827291743
+      ],
+      "start_object": [
+        -0.020379150207013266,
+        0.020557784154772704,
+        0.11409562827291751
+      ],
+      "final_support_N": 0.14315537864494562,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005872257584361265,
+        "mass": 0.011863553987881576,
+        "friction": 0.9068783316011415,
+        "dx": 0.0001520604680554228,
+        "dy": -0.00011410886648976194
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21800000000000017,
+      "lift_m": 0.02880240842684377,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008877078637386011,
+      "returned_released": true,
+      "final_velocity_m_s": 2.2806898477468013e-11,
+      "peak_per_pad_N": 0.7520040534313759,
+      "peak_pair_N": 1.3357626450305349,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021073352616004695,
+        0.02035260858666292,
+        0.11409562754164697
+      ],
+      "start_object": [
+        -0.02004793953078829,
+        0.02035589113251881,
+        0.11409562754164658
+      ],
+      "final_support_N": 0.11638146462111826,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005864922903848663,
+        "mass": 0.01371535242454373,
+        "friction": 0.8132866693619798,
+        "dx": -6.124099281357165e-05,
+        "dy": 0.0002852840974291344
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21800000000000017,
+      "lift_m": 0.028625269757506247,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0012277327226323709,
+      "returned_released": true,
+      "final_velocity_m_s": 2.3517120835641644e-11,
+      "peak_per_pad_N": 0.8256187844099334,
+      "peak_pair_N": 1.5272535154076268,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02097136041901487,
+        0.02050047357120671,
+        0.11409562773333942
+      ],
+      "start_object": [
+        -0.02026124099281357,
+        0.020755284097429133,
+        0.11409562773338787
+      ],
+      "final_support_N": 0.134547607284774,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006459720503715122,
+        "mass": 0.007797742998017269,
+        "friction": 0.8841485363614899,
+        "dx": -0.0003121513538180746,
+        "dy": -5.173269069986972e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18100000000000013,
+      "lift_m": 0.029003868499847582,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008081672516366915,
+      "returned_released": true,
+      "final_velocity_m_s": 1.7237986679921907e-11,
+      "peak_per_pad_N": 0.7454468124326895,
+      "peak_pair_N": 1.3164080267636253,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.0202367541125982,
+        0.020475762989444285,
+        0.11409562829325932
+      ],
+      "start_object": [
+        -0.020141070045493724,
+        0.02044185048207336,
+        0.1140956311279303
+      ],
+      "final_support_N": 0.07649585881054942,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006359689321068464,
+        "mass": 0.013288904622701821,
+        "friction": 0.88979289506976,
+        "dx": -2.5912106745649163e-05,
+        "dy": 0.00017572722802251253
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18600000000000014,
+      "lift_m": 0.028668649843254054,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011877160882020831,
+      "returned_released": true,
+      "final_velocity_m_s": 2.3664022004815833e-11,
+      "peak_per_pad_N": 0.8218140579056433,
+      "peak_pair_N": 1.4704218863968808,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020140201445395446,
+        0.019681345559746394,
+        0.11409562758367135
+      ],
+      "start_object": [
+        -0.02019525250493234,
+        0.02064641259698346,
+        0.11409562221107757
+      ],
+      "final_support_N": 0.13036415434870507,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0061922108692704595,
+        "mass": 0.009970935581720951,
+        "friction": 0.9391151687836741,
+        "dx": -0.00025416191222249593,
+        "dy": 0.00025103589425950356
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19800000000000015,
+      "lift_m": 0.028818896311854206,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010664604846529423,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9747456247562547e-11,
+      "peak_per_pad_N": 0.8112806616729183,
+      "peak_pair_N": 1.3272474337912201,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020020988854642204,
+        0.019329820278573388,
+        0.11409562751259249
+      ],
+      "start_object": [
+        -0.020393603539704288,
+        0.0207231531897242,
+        0.11409562735944916
+      ],
+      "final_support_N": 0.09781487805668254,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006271793227703473,
+        "mass": 0.008980974796963082,
+        "friction": 0.9643767469984339,
+        "dx": -0.00016439757754688103,
+        "dy": 5.597288165707265e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19100000000000014,
+      "lift_m": 0.02893194677395912,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009249770466698395,
+      "returned_released": true,
+      "final_velocity_m_s": 2.587066449069913e-11,
+      "peak_per_pad_N": 0.7797844435049361,
+      "peak_pair_N": 1.3260137246826567,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020416758568984353,
+        0.019994110545710424,
+        0.11409562792765239
+      ],
+      "start_object": [
+        -0.020302904774154328,
+        0.020527793029730092,
+        0.11409563368827032
+      ],
+      "final_support_N": 0.08810336275820778,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005946791588589306,
+        "mass": 0.00728097458996468,
+        "friction": 0.8317772284391396,
+        "dx": -4.8530931090791894e-05,
+        "dy": 0.00021535166779352704
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21200000000000016,
+      "lift_m": 0.02899643154648915,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011652141471835322,
+      "returned_released": true,
+      "final_velocity_m_s": 1.8743773376474875e-11,
+      "peak_per_pad_N": 0.7698869483206576,
+      "peak_pair_N": 1.3165406787597465,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02033494882877243,
+        0.019937982623206757,
+        0.11409562794418382
+      ],
+      "start_object": [
+        -0.020248530931090792,
+        0.020685351667793526,
+        0.11409562794423228
+      ],
+      "final_support_N": 0.07142636072755357,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0057924431147145915,
+        "mass": 0.011025976668798253,
+        "friction": 0.8247516735535814,
+        "dx": 1.7756678324838584e-05,
+        "dy": 0.00023294630366744643
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22200000000000017,
+      "lift_m": 0.02877994185582415,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011523163358380022,
+      "returned_released": true,
+      "final_velocity_m_s": 1.8926700327037795e-11,
+      "peak_per_pad_N": 0.7842319987085071,
+      "peak_pair_N": 1.3417098676642145,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02103591555996211,
+        0.021040207606327483,
+        0.11409562785985901
+      ],
+      "start_object": [
+        -0.020182243322823333,
+        0.02070294630382159,
+        0.11409562785985856
+      ],
+      "final_support_N": 0.10816483112091087,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005607148089241421,
+        "mass": 0.014552882149296165,
+        "friction": 0.8632917661286826,
+        "dx": -0.00030270759540856906,
+        "dy": -1.0761437324658448e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23300000000000018,
+      "lift_m": 0.028642384533141094,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.001023092784941793,
+      "returned_released": true,
+      "final_velocity_m_s": 2.7006696678844373e-11,
+      "peak_per_pad_N": 0.78938824376958,
+      "peak_pair_N": 1.3680989552050573,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02143702728379001,
+        0.02043426447785144,
+        0.11409562784457507
+      ],
+      "start_object": [
+        -0.02050270759538048,
+        0.02045923856350394,
+        0.11409562784457479
+      ],
+      "final_support_N": 0.14276377388459535,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006088849434514176,
+        "mass": 0.013105240946766008,
+        "friction": 0.9278507913177533,
+        "dx": -4.241105258460633e-05,
+        "dy": 0.00016484204689799992
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20500000000000015,
+      "lift_m": 0.02870050642372915,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0012309791757401799,
+      "returned_released": true,
+      "final_velocity_m_s": 2.5254942696078104e-11,
+      "peak_per_pad_N": 0.8192443628269868,
+      "peak_pair_N": 1.3440343663500103,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02041181685355641,
+        0.01969545665425464,
+        0.11409562765173877
+      ],
+      "start_object": [
+        -0.020242411052584605,
+        0.020634842046898,
+        0.1140956276517871
+      ],
+      "final_support_N": 0.12856241368777405,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006251794427179992,
+        "mass": 0.011495124904021516,
+        "friction": 0.9022720381165551,
+        "dx": -0.00013474288055171667,
+        "dy": -2.1596886752944485e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19400000000000014,
+      "lift_m": 0.028808429832563695,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008922743122436127,
+      "returned_released": true,
+      "final_velocity_m_s": 1.5116349152704676e-11,
+      "peak_per_pad_N": 0.7810190260339094,
+      "peak_pair_N": 1.3392154360048485,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020576568677787965,
+        0.019918164093318754,
+        0.11409562764733822
+      ],
+      "start_object": [
+        -0.020299808786737185,
+        0.020449128785228882,
+        0.11409562571592573
+      ],
+      "final_support_N": 0.11276717530845107,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006353870415208049,
+        "mass": 0.011930684857138397,
+        "friction": 0.8515983641276279,
+        "dx": 0.00029992937683680725,
+        "dy": 0.000259501012502689
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19000000000000014,
+      "lift_m": 0.028706062566590057,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011883916052869248,
+      "returned_released": true,
+      "final_velocity_m_s": 2.4340665735238298e-11,
+      "peak_per_pad_N": 0.8157253203849709,
+      "peak_pair_N": 1.4793830802206482,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02003203625173486,
+        0.019685467751971462,
+        0.1140956282401551
+      ],
+      "start_object": [
+        -0.01990007062194317,
+        0.0207295010131823,
+        0.11409562824015537
+      ],
+      "final_support_N": 0.11704001844852754,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006100447034166198,
+        "mass": 0.014441091259686284,
+        "friction": 0.907134327896631,
+        "dx": 0.0003085405983648695,
+        "dy": 0.00011987627588933827
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20600000000000016,
+      "lift_m": 0.02864019541377434,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011673017523347968,
+      "returned_released": true,
+      "final_velocity_m_s": 2.5846180267186413e-11,
+      "peak_per_pad_N": 0.8398526347426675,
+      "peak_pair_N": 1.418374599725995,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02064318541643997,
+        0.019777099499814148,
+        0.11409562821152994
+      ],
+      "start_object": [
+        -0.019891459400496723,
+        0.02058987627686319,
+        0.1140956282115302
+      ],
+      "final_support_N": 0.1416671052575225,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005529896136016695,
+        "mass": 0.012236283827220307,
+        "friction": 0.9446087612677211,
+        "dx": -0.0003174492884210499,
+        "dy": 0.0001428231245091005
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23800000000000018,
+      "lift_m": 0.02872619343321174,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.001099049865209818,
+      "returned_released": true,
+      "final_velocity_m_s": 1.6380280803282853e-11,
+      "peak_per_pad_N": 0.8065732716668546,
+      "peak_pair_N": 1.3397768867589814,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021343922559526097,
+        0.02035430532554235,
+        0.11409562767264024
+      ],
+      "start_object": [
+        -0.020517449288421048,
+        0.0206128231245091,
+        0.11409562767268859
+      ],
+      "final_support_N": 0.12003794434503123,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005964766159080989,
+        "mass": 0.013788828096226618,
+        "friction": 0.8897206508529623,
+        "dx": 0.0001952999018876574,
+        "dy": -0.00018835592566992116
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21300000000000016,
+      "lift_m": 0.02870204818610174,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009333909044232441,
+      "returned_released": true,
+      "final_velocity_m_s": 2.4906654205541498e-11,
+      "peak_per_pad_N": 0.765519907415902,
+      "peak_pair_N": 1.3308270382593945,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021083018787516356,
+        0.02025736059790027,
+        0.11409562768647888
+      ],
+      "start_object": [
+        -0.02000470009811234,
+        0.020281644074330078,
+        0.1140956276865273
+      ],
+      "final_support_N": 0.13526840362398315,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005945677757292241,
+        "mass": 0.007846148911815646,
+        "friction": 0.9454385095208672,
+        "dx": 0.00027667288856399235,
+        "dy": -0.00010594149764192172
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21200000000000016,
+      "lift_m": 0.02903399050482708,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007844034912394812,
+      "returned_released": true,
+      "final_velocity_m_s": 3.14399228065661e-11,
+      "peak_per_pad_N": 0.7268723236043491,
+      "peak_pair_N": 1.3119925579066025,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02077593794866041,
+        0.020330722062718454,
+        0.11409562764540562
+      ],
+      "start_object": [
+        -0.019923327112011367,
+        0.020364058502821577,
+        0.11409562764540518
+      ],
+      "final_support_N": 0.07697072082491174,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006414628324823942,
+        "mass": 0.011620237812760769,
+        "friction": 0.8535374727197332,
+        "dx": 0.00020249064188427272,
+        "dy": 0.00011369746869471542
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18600000000000014,
+      "lift_m": 0.028764939097099,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010575146085655984,
+      "returned_released": true,
+      "final_velocity_m_s": 1.8848529334925788e-11,
+      "peak_per_pad_N": 0.821581103643125,
+      "peak_pair_N": 1.3486611872499066,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02030083173901508,
+        0.01974727671331428,
+        0.11409562798592468
+      ],
+      "start_object": [
+        -0.019997509354619702,
+        0.020583697469833757,
+        0.1140956279859243
+      ],
+      "final_support_N": 0.11399453294318317,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0058794012090140685,
+        "mass": 0.010788466617232957,
+        "friction": 0.8848254425570383,
+        "dx": 0.00011495427609630967,
+        "dy": -3.682680269258764e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21700000000000016,
+      "lift_m": 0.028851108417346366,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008720840900646281,
+      "returned_released": true,
+      "final_velocity_m_s": 2.082746455730355e-11,
+      "peak_per_pad_N": 0.7528116200690474,
+      "peak_pair_N": 1.3311531695134953,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020976537774234024,
+        0.02056163155000764,
+        0.11409562771643865
+      ],
+      "start_object": [
+        -0.020085045724911276,
+        0.020433173197557157,
+        0.11409562771643841
+      ],
+      "final_support_N": 0.10583485751505534,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005800665992550268,
+        "mass": 0.013972548321499157,
+        "friction": 0.9828974507672621,
+        "dx": 0.00016541814684692288,
+        "dy": 0.00012010472570832601
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.0286689224321639,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010564187823318173,
+      "returned_released": true,
+      "final_velocity_m_s": 2.7198583642280613e-11,
+      "peak_per_pad_N": 0.7922939822440617,
+      "peak_pair_N": 1.3514658394193217,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02130531660502744,
+        0.02074376653266483,
+        0.11409562758656046
+      ],
+      "start_object": [
+        -0.020034581853153075,
+        0.020590104725708325,
+        0.11409562758660877
+      ],
+      "final_support_N": 0.13707069903390673,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005620690648340547,
+        "mass": 0.010336338083527673,
+        "friction": 0.9411313686254259,
+        "dx": 0.0003008340225133631,
+        "dy": -0.00019460591923714299
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23100000000000018,
+      "lift_m": 0.02889135686063446,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008495051724865365,
+      "returned_released": true,
+      "final_velocity_m_s": 3.964008441159177e-11,
+      "peak_per_pad_N": 0.7382797708749389,
+      "peak_pair_N": 1.2993730488178632,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021259122561306278,
+        0.020272108510507612,
+        0.11409562838003454
+      ],
+      "start_object": [
+        -0.01989916597831663,
+        0.020275394081346737,
+        0.11409562838003473
+      ],
+      "final_support_N": 0.10139947659940649,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006352437048308814,
+        "mass": 0.014428832969700435,
+        "friction": 0.9581068322817596,
+        "dx": 3.487555185782205e-05,
+        "dy": 8.635078987016256e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18800000000000014,
+      "lift_m": 0.028637713792934005,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010750748101060596,
+      "returned_released": true,
+      "final_velocity_m_s": 2.386154160765739e-11,
+      "peak_per_pad_N": 0.8346988825826898,
+      "peak_pair_N": 1.3498688953391311,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020362589929182356,
+        0.019667539119591425,
+        0.11409562822001551
+      ],
+      "start_object": [
+        -0.020152099692530834,
+        0.020556709885311955,
+        0.11409562945467086
+      ],
+      "final_support_N": 0.1415468514327613,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0063664819884200665,
+        "mass": 0.012941092754261804,
+        "friction": 0.8681412983360645,
+        "dx": -6.479810929251154e-05,
+        "dy": -0.00012514840199441326
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18600000000000014,
+      "lift_m": 0.02874298303363662,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009146134088229329,
+      "returned_released": true,
+      "final_velocity_m_s": 2.501458830037181e-11,
+      "peak_per_pad_N": 0.7822316764422295,
+      "peak_pair_N": 1.3494037172281912,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020602533490622493,
+        0.020271558356883015,
+        0.11409562818408227
+      ],
+      "start_object": [
+        -0.020217917836062933,
+        0.020346901787411144,
+        0.11409561781546307
+      ],
+      "final_support_N": 0.12695211991930822,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006166067428446395,
+        "mass": 0.01294235090784357,
+        "friction": 0.8014692133987964,
+        "dx": -0.00016267972453429158,
+        "dy": 0.00018260412616021363
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19900000000000015,
+      "lift_m": 0.028694932522078984,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0012442889085114903,
+      "returned_released": true,
+      "final_velocity_m_s": 1.3549607551218e-11,
+      "peak_per_pad_N": 0.8453878775218293,
+      "peak_pair_N": 1.4533951935926308,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02024923171224219,
+        0.019455917591656033,
+        0.11409562844809809
+      ],
+      "start_object": [
+        -0.020345678198597988,
+        0.020653058305566272,
+        0.11409562965527921
+      ],
+      "final_support_N": 0.12696446240594542,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005797877941683159,
+        "mass": 0.013369874797780327,
+        "friction": 0.9833177595866556,
+        "dx": 0.0002598311688758788,
+        "dy": -9.942221238357757e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.028727555028593865,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009286817965092474,
+      "returned_released": true,
+      "final_velocity_m_s": 2.4911106123457323e-11,
+      "peak_per_pad_N": 0.7667103369518946,
+      "peak_pair_N": 1.3409941478838452,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021283089680001973,
+        0.020339819722749466,
+        0.11409562775604011
+      ],
+      "start_object": [
+        -0.019940168831124122,
+        0.02037057778761642,
+        0.11409562775608847
+      ],
+      "final_support_N": 0.13115847176622497,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0057893039238276515,
+        "mass": 0.014295138050949875,
+        "friction": 0.9131538461748645,
+        "dx": 0.00020023957998814844,
+        "dy": 0.00021544359655694133
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.028618244449452934,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011315051799927346,
+      "returned_released": true,
+      "final_velocity_m_s": 1.992977135045113e-11,
+      "peak_per_pad_N": 0.8274164644573657,
+      "peak_pair_N": 1.4527757550866915,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02123184723519929,
+        0.020790841184016924,
+        0.11409562834532683
+      ],
+      "start_object": [
+        -0.01999976042001185,
+        0.02068544359655694,
+        0.11409562834527326
+      ],
+      "final_support_N": 0.14023530427981828,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005580940513826206,
+        "mass": 0.007719742936611699,
+        "friction": 0.8898789101317859,
+        "dx": -0.00022667930944017433,
+        "dy": -0.0001540693777548005
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23200000000000018,
+      "lift_m": 0.029046085270915192,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007806051044287819,
+      "returned_released": true,
+      "final_velocity_m_s": 3.1717532786064894e-11,
+      "peak_per_pad_N": 0.7223455853853639,
+      "peak_pair_N": 1.3035211650397653,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021108497240249793,
+        0.020376507611339856,
+        0.11409562829932594
+      ],
+      "start_object": [
+        -0.020426679309440175,
+        0.0203159306222452,
+        0.11409562829927268
+      ],
+      "final_support_N": 0.07573067820816054,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006404664189205381,
+        "mass": 0.014349080647225643,
+        "friction": 0.9897745418952655,
+        "dx": -0.00027257667504487396,
+        "dy": -0.00014538025389164747
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18400000000000014,
+      "lift_m": 0.028676048501346765,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009475004301284309,
+      "returned_released": true,
+      "final_velocity_m_s": 4.325072206532053e-11,
+      "peak_per_pad_N": 0.7749256710048698,
+      "peak_pair_N": 1.3504075307651116,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02074233373359487,
+        0.02017976867274013,
+        0.11409562750455346
+      ],
+      "start_object": [
+        -0.020327145711914383,
+        0.02033462973404376,
+        0.11409558460532045
+      ],
+      "final_support_N": 0.14076448114928303,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005553175011460251,
+        "mass": 0.012305557468467062,
+        "friction": 0.8283884265051525,
+        "dx": 0.0003429033609865778,
+        "dy": 0.0001363982975076133
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23500000000000018,
+      "lift_m": 0.02870823673016132,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.001134696293299333,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9691203500387517e-11,
+      "peak_per_pad_N": 0.8250086008571407,
+      "peak_pair_N": 1.3575569328645698,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02126635966924073,
+        0.020435822869057988,
+        0.11409562799790643
+      ],
+      "start_object": [
+        -0.01985709663901342,
+        0.02060639829750761,
+        0.11409562799785264
+      ],
+      "final_support_N": 0.12071751876566188,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006162757924721694,
+        "mass": 0.011722796274304077,
+        "friction": 0.9931033523090282,
+        "dx": -0.00012771313495828958,
+        "dy": 0.00014630844845151978
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19900000000000015,
+      "lift_m": 0.028770959159676215,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011115345369938382,
+      "returned_released": true,
+      "final_velocity_m_s": 1.877656627262232e-11,
+      "peak_per_pad_N": 0.8113166514784966,
+      "peak_pair_N": 1.3388559581163646,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020290810599445087,
+        0.019513086768334003,
+        0.11409562774586329
+      ],
+      "start_object": [
+        -0.020320746032002655,
+        0.02061626640867838,
+        0.11409562582486917
+      ],
+      "final_support_N": 0.11500063145092299,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0058023362247129,
+        "mass": 0.00814126052535885,
+        "friction": 0.9093118686594933,
+        "dx": -9.0904396011138e-05,
+        "dy": -0.0002064305900884577
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22000000000000017,
+      "lift_m": 0.029016538103865383,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007894520467910223,
+      "returned_released": true,
+      "final_velocity_m_s": 2.694999761813735e-11,
+      "peak_per_pad_N": 0.7335203920822319,
+      "peak_pair_N": 1.3048040406117873,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020922118167472328,
+        0.02031465130616028,
+        0.11409562772585796
+      ],
+      "start_object": [
+        -0.020290904396011136,
+        0.02026356940991154,
+        0.11409562772590633
+      ],
+      "final_support_N": 0.07986576575377019,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005530632322379981,
+        "mass": 0.011578172258193093,
+        "friction": 0.9371979768551256,
+        "dx": -0.00010007324716280655,
+        "dy": -0.00019819529514049648
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23700000000000018,
+      "lift_m": 0.028822660704676553,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008802751481237231,
+      "returned_released": true,
+      "final_velocity_m_s": 2.397643869187036e-11,
+      "peak_per_pad_N": 0.7817444281089536,
+      "peak_pair_N": 1.3176733688046447,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02141178127753071,
+        0.02028197417386154,
+        0.11409562838445826
+      ],
+      "start_object": [
+        -0.020300073245787125,
+        0.02027180470544407,
+        0.1140956283844584
+      ],
+      "final_support_N": 0.11358186985287425,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005888771637354583,
+        "mass": 0.012845273996374716,
+        "friction": 0.9601767466417981,
+        "dx": -0.0002651871702413189,
+        "dy": 0.00022560648602159742
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21600000000000016,
+      "lift_m": 0.028698718852130878,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011720149334163955,
+      "returned_released": true,
+      "final_velocity_m_s": 1.769955283585245e-11,
+      "peak_per_pad_N": 0.80470611372126,
+      "peak_pair_N": 1.3440653048667752,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021011747387470983,
+        0.02045268066865574,
+        0.11409562797344297
+      ],
+      "start_object": [
+        -0.020465187170241317,
+        0.020695606486021596,
+        0.11409562797349143
+      ],
+      "final_support_N": 0.12601213790443602,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0055499771624780096,
+        "mass": 0.014732931084792142,
+        "friction": 0.8103751020037573,
+        "dx": -0.000268731833566498,
+        "dy": -0.0002619450265730278
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23600000000000018,
+      "lift_m": 0.028651082751192117,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009649001696224388,
+      "returned_released": true,
+      "final_velocity_m_s": 3.342357879214395e-11,
+      "peak_per_pad_N": 0.7052351118199853,
+      "peak_pair_N": 1.3280414183733993,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021391307112624977,
+        0.02035898694594193,
+        0.11409562828851709
+      ],
+      "start_object": [
+        -0.020468731833372448,
+        0.020208054971935507,
+        0.11409562828851717
+      ],
+      "final_support_N": 0.14453005394181068,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00614097748529543,
+        "mass": 0.009792595987722787,
+        "friction": 0.875277065756721,
+        "dx": -1.2817173915260376e-05,
+        "dy": -0.00010401116097898195
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20200000000000015,
+      "lift_m": 0.02890789169934163,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008363620472017788,
+      "returned_released": true,
+      "final_velocity_m_s": 2.168396060921953e-11,
+      "peak_per_pad_N": 0.7480510355413953,
+      "peak_pair_N": 1.3238553731549303,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020646899040443194,
+        0.020301812135679845,
+        0.11409562848220747
+      ],
+      "start_object": [
+        -0.020212817173915258,
+        0.020365988839021017,
+        0.11409562848215427
+      ],
+      "final_support_N": 0.0960653666395606,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005876048933167514,
+        "mass": 0.013606346866823125,
+        "friction": 0.968886721090193,
+        "dx": -0.0002152341217553429,
+        "dy": -0.00017794183185426598
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21800000000000017,
+      "lift_m": 0.02871538119184598,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009296934556081794,
+      "returned_released": true,
+      "final_velocity_m_s": 3.568633576827652e-11,
+      "peak_per_pad_N": 0.8135116016312675,
+      "peak_pair_N": 1.3435953420698938,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02122139558607412,
+        0.020321212701289126,
+        0.11409562835093075
+      ],
+      "start_object": [
+        -0.020415234123256243,
+        0.020292058169000843,
+        0.11409562835093091
+      ],
+      "final_support_N": 0.13347826276353514,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00634904159924052,
+        "mass": 0.011457653158511983,
+        "friction": 0.9336253322572237,
+        "dx": -0.00030801074132362656,
+        "dy": -0.00021607440813352843
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18700000000000014,
+      "lift_m": 0.02882520593167713,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008756120108983489,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9407126910131418e-11,
+      "peak_per_pad_N": 0.7884348682596776,
+      "peak_pair_N": 1.3256198414791407,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02058981937586607,
+        0.020265884367078133,
+        0.11409562795057453
+      ],
+      "start_object": [
+        -0.020330366471756633,
+        0.020262609707286054,
+        0.11409560533058939
+      ],
+      "final_support_N": 0.11239957748500257,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006054088692770258,
+        "mass": 0.008868686536215824,
+        "friction": 0.9843974757511502,
+        "dx": -0.00024164110263948742,
+        "dy": -5.021621135658453e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20500000000000015,
+      "lift_m": 0.028969833284804597,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008174533464601971,
+      "returned_released": true,
+      "final_velocity_m_s": 2.210033477199876e-11,
+      "peak_per_pad_N": 0.7509881464241802,
+      "peak_pair_N": 1.3182053506014277,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020712839527099677,
+        0.02008973141629285,
+        0.11409562820669243
+      ],
+      "start_object": [
+        -0.020429692007515352,
+        0.020419970987765088,
+        0.11409563620868093
+      ],
+      "final_support_N": 0.08700181492027724,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006151254139433178,
+        "mass": 0.008954240495782069,
+        "friction": 0.8603153994123695,
+        "dx": 8.02939292991622e-05,
+        "dy": -8.856187000241356e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20100000000000015,
+      "lift_m": 0.028951195057501142,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008156414855753296,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9751730578288845e-11,
+      "peak_per_pad_N": 0.7512256715519143,
+      "peak_pair_N": 1.3209466798957217,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020592356501200407,
+        0.02027584279831092,
+        0.11409562847469013
+      ],
+      "start_object": [
+        -0.020119706069925043,
+        0.020381438128653534,
+        0.11409562847469033
+      ],
+      "final_support_N": 0.08784109926362207,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006183902474293905,
+        "mass": 0.013494543176145752,
+        "friction": 0.9770387869716474,
+        "dx": -0.0001881637232459196,
+        "dy": 4.8232353108551074e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19800000000000015,
+      "lift_m": 0.02870090160074544,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010090027473053601,
+      "returned_released": true,
+      "final_velocity_m_s": 2.5602021890331763e-11,
+      "peak_per_pad_N": 0.8082584232929585,
+      "peak_pair_N": 1.3442356535449806,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02060474905529369,
+        0.019854245171211767,
+        0.11409562847560657
+      ],
+      "start_object": [
+        -0.02036133444114336,
+        0.020518990718213618,
+        0.11409562434939165
+      ],
+      "final_support_N": 0.13238146855799035,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005766290313333511,
+        "mass": 0.010214389433676994,
+        "friction": 0.9033213061409572,
+        "dx": -0.0003425579027314631,
+        "dy": -0.00010603120729842474
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.028888392205374078,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008519998305571298,
+      "returned_released": true,
+      "final_velocity_m_s": 1.4465953601242002e-11,
+      "peak_per_pad_N": 0.7487217721895679,
+      "peak_pair_N": 1.3311173369390388,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021078255344086343,
+        0.020505093481171553,
+        0.11409562817903036
+      ],
+      "start_object": [
+        -0.020542557902731462,
+        0.020363968792701574,
+        0.11409562817897677
+      ],
+      "final_support_N": 0.10020316034437132,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005572912200562651,
+        "mass": 0.01450655778281339,
+        "friction": 0.9349225112827109,
+        "dx": -0.00018768373398501362,
+        "dy": -0.00017350320523061393
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23500000000000018,
+      "lift_m": 0.028667447693834294,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009472913516596703,
+      "returned_released": true,
+      "final_velocity_m_s": 3.9660463362901975e-11,
+      "peak_per_pad_N": 0.7682210610886967,
+      "peak_pair_N": 1.3767229575351219,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02155434360327499,
+        0.020256335457796922,
+        0.11409562831136782
+      ],
+      "start_object": [
+        -0.020387683734657984,
+        0.020296496795702647,
+        0.114095628311368
+      ],
+      "final_support_N": 0.14230933184939937,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006301003182925866,
+        "mass": 0.013209913896675864,
+        "friction": 0.9720555788950503,
+        "dx": 0.00027854099084111036,
+        "dy": -0.00010357508517372282
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19500000000000015,
+      "lift_m": 0.028731675118306155,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009223727459463007,
+      "returned_released": true,
+      "final_velocity_m_s": 1.5262094426942153e-11,
+      "peak_per_pad_N": 0.7861461231367056,
+      "peak_pair_N": 1.3459595968119906,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02072580951572529,
+        0.02016718846064777,
+        0.11409562790078577
+      ],
+      "start_object": [
+        -0.019921459012670253,
+        0.020366424914135352,
+        0.11409562790078542
+      ],
+      "final_support_N": 0.12958925532639026,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006253710541848314,
+        "mass": 0.011796616935170659,
+        "friction": 0.8843438911728155,
+        "dx": 0.00022861097831062112,
+        "dy": -0.0001480336584123813
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19600000000000015,
+      "lift_m": 0.028804278582414508,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008849259231678003,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9713951765818376e-11,
+      "peak_per_pad_N": 0.7506731454126528,
+      "peak_pair_N": 1.33457439855438,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020669106108600406,
+        0.020265378461678318,
+        0.1140956283161392
+      ],
+      "start_object": [
+        -0.019971389021147343,
+        0.02032196634024479,
+        0.11409562831613947
+      ],
+      "final_support_N": 0.11572481213402418,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006044659286280485,
+        "mass": 0.011080812436307548,
+        "friction": 0.9665197013552979,
+        "dx": 4.955795465343035e-05,
+        "dy": -0.00013958823315324417
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20800000000000016,
+      "lift_m": 0.028847629966724422,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008676788060069911,
+      "returned_released": true,
+      "final_velocity_m_s": 1.2022103921235594e-11,
+      "peak_per_pad_N": 0.7521321552304726,
+      "peak_pair_N": 1.335046049108136,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020880769346307785,
+        0.020295091785611168,
+        0.11409562756279851
+      ],
+      "start_object": [
+        -0.020150442045346568,
+        0.020330411766846756,
+        0.11409562756284698
+      ],
+      "final_support_N": 0.10870277000017706,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006030640172228473,
+        "mass": 0.00845871183701249,
+        "friction": 0.9273021729823625,
+        "dx": 7.288237686341523e-05,
+        "dy": 6.679613872796503e-06
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20800000000000016,
+      "lift_m": 0.02897878942841467,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008720758655367455,
+      "returned_released": true,
+      "final_velocity_m_s": 3.250774471822474e-11,
+      "peak_per_pad_N": 0.7551552054470605,
+      "peak_pair_N": 1.3169082317011305,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020676972061671857,
+        0.020095875399261786,
+        0.11409562809436735
+      ],
+      "start_object": [
+        -0.02012711762299203,
+        0.020476679612596048,
+        0.11409562809436749
+      ],
+      "final_support_N": 0.08297996312109233,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005941848602899885,
+        "mass": 0.009663067149961051,
+        "friction": 0.9297754829418208,
+        "dx": -0.00010324901475033759,
+        "dy": 3.846236080224031e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21300000000000016,
+      "lift_m": 0.028906114875899835,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009367049675941119,
+      "returned_released": true,
+      "final_velocity_m_s": 4.24443614247955e-11,
+      "peak_per_pad_N": 0.763473540944989,
+      "peak_pair_N": 1.32986275471874,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02085148491810248,
+        0.02040166035269163,
+        0.11409562815277019
+      ],
+      "start_object": [
+        -0.020303249014750335,
+        0.02050846236080224,
+        0.1140956281527166
+      ],
+      "final_support_N": 0.09479468874111767,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006320072737866268,
+        "mass": 0.013272663349882419,
+        "friction": 0.9147953827547154,
+        "dx": -1.4953672861568821e-05,
+        "dy": -0.00013456692782306344
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19100000000000014,
+      "lift_m": 0.02872736896553317,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009227183514193583,
+      "returned_released": true,
+      "final_velocity_m_s": 2.665725261818377e-11,
+      "peak_per_pad_N": 0.7677939447274773,
+      "peak_pair_N": 1.3436420826869662,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02069909432837425,
+        0.02022381944569232,
+        0.11409562763375002
+      ],
+      "start_object": [
+        -0.0201980210952843,
+        0.020335697078869314,
+        0.11409562553745876
+      ],
+      "final_support_N": 0.13020482746234652,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005552823397335029,
+        "mass": 0.013604531008132846,
+        "friction": 0.8175408859325894,
+        "dx": 0.00018667385102991927,
+        "dy": -0.00016366836261771893
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23500000000000018,
+      "lift_m": 0.02870873455396114,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009284388200860925,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9011494021443937e-11,
+      "peak_per_pad_N": 0.7678361682163646,
+      "peak_pair_N": 1.350575804622009,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02134614582690565,
+        0.020290874196951907,
+        0.11409562802943125
+      ],
+      "start_object": [
+        -0.02001332614897008,
+        0.02030633163738228,
+        0.11409562802937803
+      ],
+      "final_support_N": 0.13346044918978323,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005960624982519,
+        "mass": 0.01265098740462119,
+        "friction": 0.9568864499426931,
+        "dx": -0.00012296270504032547,
+        "dy": -0.00020881393380564446
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21300000000000016,
+      "lift_m": 0.02876446352454047,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009054452837933895,
+      "returned_released": true,
+      "final_velocity_m_s": 2.2668302124975155e-11,
+      "peak_per_pad_N": 0.7660364829490194,
+      "peak_pair_N": 1.320112072341709,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021058021704690327,
+        0.02028219343448199,
+        0.1140956279805416
+      ],
+      "start_object": [
+        -0.020322962705787307,
+        0.020261186065182245,
+        0.11409562798054122
+      ],
+      "final_support_N": 0.12410618643933385,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006093435423485347,
+        "mass": 0.008576781584481868,
+        "friction": 0.8099568566579205,
+        "dx": 9.264005342608919e-05,
+        "dy": -0.00019133916522369554
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20400000000000015,
+      "lift_m": 0.028974461253858705,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008007863030504776,
+      "returned_released": true,
+      "final_velocity_m_s": 3.242233173601209e-11,
+      "peak_per_pad_N": 0.7533663684797621,
+      "peak_pair_N": 1.3044421389515102,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020592339013462333,
+        0.02036283457444113,
+        0.11409562824512143
+      ],
+      "start_object": [
+        -0.02010735994588861,
+        0.020278660833922314,
+        0.11409562824512161
+      ],
+      "final_support_N": 0.08413822734376711,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005736376689377896,
+        "mass": 0.013269193201517857,
+        "friction": 0.8577660326017182,
+        "dx": -0.0002579862018513954,
+        "dy": -0.0002154655207652557
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22500000000000017,
+      "lift_m": 0.028727857742323143,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009211028466909601,
+      "returned_released": true,
+      "final_velocity_m_s": 1.6886827722008245e-11,
+      "peak_per_pad_N": 0.7905697980311469,
+      "peak_pair_N": 1.3319899466977942,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021226975635566615,
+        0.02028223704718076,
+        0.114095628004657
+      ],
+      "start_object": [
+        -0.02045798620297128,
+        0.020254534479947565,
+        0.11409562800465722
+      ],
+      "final_support_N": 0.13017078530689022,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006142606967597937,
+        "mass": 0.00835841638370505,
+        "friction": 0.9260787002233406,
+        "dx": 3.2165275815845276e-05,
+        "dy": 0.00011580201038324095
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20100000000000015,
+      "lift_m": 0.028955991392585867,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010566437767228517,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9049973648397506e-11,
+      "peak_per_pad_N": 0.788527544002748,
+      "peak_pair_N": 1.327057173108293,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02016894081228259,
+        0.01982918793393161,
+        0.11409562817158898
+      ],
+      "start_object": [
+        -0.020167834724061414,
+        0.020585802011492488,
+        0.11409562817158908
+      ],
+      "final_support_N": 0.08199606472414656,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00600386988675365,
+        "mass": 0.01199242570905686,
+        "friction": 0.8354603407108363,
+        "dx": 0.00022911175156392621,
+        "dy": -0.00029224771964103067
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21000000000000016,
+      "lift_m": 0.028791674324580574,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008909567881578477,
+      "returned_released": true,
+      "final_velocity_m_s": 1.7370138891091387e-11,
+      "peak_per_pad_N": 0.699218746944822,
+      "peak_pair_N": 1.2854601941857888,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020861556615950023,
+        0.020071801141863424,
+        0.1140956279230824
+      ],
+      "start_object": [
+        -0.019970888245672436,
+        0.020177752280814466,
+        0.11409562792308212
+      ],
+      "final_support_N": 0.11764569620584786,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005638293009856411,
+        "mass": 0.014827508006548105,
+        "friction": 0.8943563694476317,
+        "dx": 0.00012245622647158005,
+        "dy": -0.00016758786648013194
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23200000000000018,
+      "lift_m": 0.02864820111072469,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009579658047236528,
+      "returned_released": true,
+      "final_velocity_m_s": 3.839880603047331e-11,
+      "peak_per_pad_N": 0.7623498279413052,
+      "peak_pair_N": 1.3621708536951145,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021468394595481763,
+        0.02025916981112129,
+        0.11409562779694411
+      ],
+      "start_object": [
+        -0.020077543773656586,
+        0.02030241213442773,
+        0.11409562779694363
+      ],
+      "final_support_N": 0.14545785354423751,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006321177715233399,
+        "mass": 0.009520714134349413,
+        "friction": 0.9077781693027273,
+        "dx": -0.0001636384250574078,
+        "dy": -6.51246269080152e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18800000000000014,
+      "lift_m": 0.028917563123425888,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008382108937073128,
+      "returned_released": true,
+      "final_velocity_m_s": 2.010739755137392e-11,
+      "peak_per_pad_N": 0.7599514206344076,
+      "peak_pair_N": 1.325017689715286,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02045529890972813,
+        0.020156259494997927,
+        0.11409562762017025
+      ],
+      "start_object": [
+        -0.02027921844643773,
+        0.02040926230785376,
+        0.11409562637351309
+      ],
+      "final_support_N": 0.09339820565796776,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006340740077814491,
+        "mass": 0.011875302301744231,
+        "friction": 0.9311775254621684,
+        "dx": 0.00029151173027931954,
+        "dy": 0.00020521832970583394
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19100000000000014,
+      "lift_m": 0.028731341561275353,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011928490718732907,
+      "returned_released": true,
+      "final_velocity_m_s": 2.5219735805548492e-11,
+      "peak_per_pad_N": 0.8225971084219624,
+      "peak_pair_N": 1.3338059672895182,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02019527622508934,
+        0.01920407941544936,
+        0.11409562803771892
+      ],
+      "start_object": [
+        -0.01990848826972068,
+        0.020675218329705834,
+        0.11409562803766546
+      ],
+      "final_support_N": 0.11649671558011082,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005767762974195794,
+        "mass": 0.009225591684587687,
+        "friction": 0.8273758103319453,
+        "dx": 0.00011494468271981782,
+        "dy": -3.836925058757907e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22300000000000017,
+      "lift_m": 0.028932221335211145,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008343966604239368,
+      "returned_released": true,
+      "final_velocity_m_s": 3.0853271525217616e-11,
+      "peak_per_pad_N": 0.7366595959932605,
+      "peak_pair_N": 1.3161781994849382,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020965189323316886,
+        0.020736671389357426,
+        0.11409562777554773
+      ],
+      "start_object": [
+        -0.020085055317716448,
+        0.020431630749892737,
+        0.11409562777554741
+      ],
+      "final_support_N": 0.09050305442580496,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006257500672351044,
+        "mass": 0.007926706527076803,
+        "friction": 0.8761769144181737,
+        "dx": 0.00028136902975373746,
+        "dy": -0.00027905315809406955
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19500000000000015,
+      "lift_m": 0.029011407479710982,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007868251996854009,
+      "returned_released": true,
+      "final_velocity_m_s": 2.471247148236681e-11,
+      "peak_per_pad_N": 0.690377018223138,
+      "peak_pair_N": 1.2678598118304643,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02044645118507127,
+        0.020232760767820407,
+        0.11409562839444089
+      ],
+      "start_object": [
+        -0.01991863096896484,
+        0.020190946843060182,
+        0.11409562839444104
+      ],
+      "final_support_N": 0.07776099103062344,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005874592824570298,
+        "mass": 0.01252509106065142,
+        "friction": 0.9702495768114434,
+        "dx": 0.00023459728665092605,
+        "dy": -0.00019407234146399488
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21800000000000017,
+      "lift_m": 0.028772433926608096,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009029369106863943,
+      "returned_released": true,
+      "final_velocity_m_s": 2.632626703143829e-11,
+      "peak_per_pad_N": 0.7613745896466952,
+      "peak_pair_N": 1.3099274158875636,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021152548796346888,
+        0.020278010385276903,
+        0.11409562768577244
+      ],
+      "start_object": [
+        -0.019965402712531017,
+        0.020275927658528117,
+        0.1140956276857721
+      ],
+      "final_support_N": 0.12287114330499045,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005533695393632982,
+        "mass": 0.009563598702888414,
+        "friction": 0.9142675645675765,
+        "dx": -0.0001864725364481834,
+        "dy": 3.052770229547896e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.23600000000000018,
+      "lift_m": 0.02890158511678216,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009504750592934305,
+      "returned_released": true,
+      "final_velocity_m_s": 2.74253953833096e-11,
+      "peak_per_pad_N": 0.7685773216808206,
+      "peak_pair_N": 1.324844304330354,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021255733848452165,
+        0.020403245795607844,
+        0.11409562822721005
+      ],
+      "start_object": [
+        -0.020386472536448184,
+        0.020500527702295476,
+        0.11409562822715659
+      ],
+      "final_support_N": 0.09381890327533532,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006461547976147368,
+        "mass": 0.012646374509158157,
+        "friction": 0.8384214521360047,
+        "dx": -0.00023696220026921382,
+        "dy": -9.205634461796118e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18000000000000013,
+      "lift_m": 0.02875337554742441,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009107780076098483,
+      "returned_released": true,
+      "final_velocity_m_s": 3.183623034904121e-11,
+      "peak_per_pad_N": 0.7764336291925596,
+      "peak_pair_N": 1.344009833881898,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020418161779143656,
+        0.020292736858626453,
+        0.1140956277767187
+      ],
+      "start_object": [
+        -0.020229243792525085,
+        0.020396304433912518,
+        0.11409558695918043
+      ],
+      "final_support_N": 0.12406093393484163,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006145096194439339,
+        "mass": 0.009568037311726531,
+        "friction": 0.9746354105369728,
+        "dx": -0.00017048180446723604,
+        "dy": -4.495160277698398e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20000000000000015,
+      "lift_m": 0.02892236316597091,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008362516930872942,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9992044115649227e-11,
+      "peak_per_pad_N": 0.7611587743256379,
+      "peak_pair_N": 1.3277455099759852,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02064475260061937,
+        0.020014432136666684,
+        0.11409562770769388
+      ],
+      "start_object": [
+        -0.020354319344274417,
+        0.020425179149662624,
+        0.11409563046550217
+      ],
+      "final_support_N": 0.0938624460280373,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006436216771451413,
+        "mass": 0.008756198354777927,
+        "friction": 0.9510724363319081,
+        "dx": 0.00016273985027853043,
+        "dy": -0.00010928855903140689
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18400000000000014,
+      "lift_m": 0.02896616564296159,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008131052436166894,
+      "returned_released": true,
+      "final_velocity_m_s": 1.758749855851838e-11,
+      "peak_per_pad_N": 0.7374287628396874,
+      "peak_pair_N": 1.3195535341151103,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02034688259137611,
+        0.020256184687497483,
+        0.1140956280539011
+      ],
+      "start_object": [
+        -0.02003264422280953,
+        0.020360760011247345,
+        0.1140956361806443
+      ],
+      "final_support_N": 0.08589830586037145,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006356928850390627,
+        "mass": 0.008633297740556654,
+        "friction": 0.8444161211253692,
+        "dx": -0.00017703623139007785,
+        "dy": 0.0002743057129260739
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18600000000000014,
+      "lift_m": 0.0288676990197846,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010881012175603594,
+      "returned_released": true,
+      "final_velocity_m_s": 3.412136787639919e-11,
+      "peak_per_pad_N": 0.8006661403809525,
+      "peak_pair_N": 1.328563469847541,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02007528370143101,
+        0.01987039732683996,
+        0.11409562830126464
+      ],
+      "start_object": [
+        -0.020241552991015307,
+        0.020753642690282535,
+        0.11409563410817415
+      ],
+      "final_support_N": 0.08469265083486054,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006039995801351312,
+        "mass": 0.008814545244908361,
+        "friction": 0.9094468738258966,
+        "dx": -0.0002769629140758104,
+        "dy": 0.00017798579453982746
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20600000000000016,
+      "lift_m": 0.028915667361584685,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0010611493764062228,
+      "returned_released": true,
+      "final_velocity_m_s": 2.0827128128679997e-11,
+      "peak_per_pad_N": 0.7852648492683632,
+      "peak_pair_N": 1.3230670332985282,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020198475317062453,
+        0.01985019350563534,
+        0.11409562847184103
+      ],
+      "start_object": [
+        -0.02045798614568028,
+        0.02064835219005695,
+        0.11409563655654345
+      ],
+      "final_support_N": 0.08647068885255105,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006326886916605627,
+        "mass": 0.01360202208061216,
+        "friction": 0.8296473629892387,
+        "dx": -0.00023838927317931826,
+        "dy": -3.0110241993794762e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18800000000000014,
+      "lift_m": 0.02869858084189854,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009388452404276185,
+      "returned_released": true,
+      "final_velocity_m_s": 1.989152391106e-11,
+      "peak_per_pad_N": 0.8256927637367651,
+      "peak_pair_N": 1.5389461523536703,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020549528661346524,
+        0.020061544082025942,
+        0.11409562814099364
+      ],
+      "start_object": [
+        -0.020337927705146287,
+        0.020448217735454913,
+        0.1140955995774381
+      ],
+      "final_support_N": 0.13343583661080502,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.00601232736348206,
+        "mass": 0.012523729304926045,
+        "friction": 0.9058115867657855,
+        "dx": -3.8790210287409745e-05,
+        "dy": -8.921364534822778e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21000000000000016,
+      "lift_m": 0.02876463010400128,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009070057638146798,
+      "returned_released": true,
+      "final_velocity_m_s": 2.471559533251972e-11,
+      "peak_per_pad_N": 0.7645759375119398,
+      "peak_pair_N": 1.3369169607958495,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020970804033352643,
+        0.02035908281416481,
+        0.11409562840911948
+      ],
+      "start_object": [
+        -0.020238790210311025,
+        0.0203807863557819,
+        0.11409562840911965
+      ],
+      "final_support_N": 0.1228577844813245,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005707447156068294,
+        "mass": 0.008002518192668624,
+        "friction": 0.9861765230059677,
+        "dx": 2.0386910614080185e-05,
+        "dy": -0.00018053935249759712
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22600000000000017,
+      "lift_m": 0.02904057391786162,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0007860235809894061,
+      "returned_released": true,
+      "final_velocity_m_s": 3.5432369172040686e-11,
+      "peak_per_pad_N": 0.758285054341088,
+      "peak_pair_N": 1.3106070583476563,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.02103877516501234,
+        0.02030031181842513,
+        0.11409562828467126
+      ],
+      "start_object": [
+        -0.020179613089385918,
+        0.0202894606475024,
+        0.11409562828461807
+      ],
+      "final_support_N": 0.0785047034700792,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.0059201971844449405,
+        "mass": 0.012076919378172991,
+        "friction": 0.8510356666212173,
+        "dx": -0.00019983980758433135,
+        "dy": 0.00020949771066551955
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.21400000000000016,
+      "lift_m": 0.028736510141774557,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0011613287003685285,
+      "returned_released": true,
+      "final_velocity_m_s": 2.9943491871286634e-11,
+      "peak_per_pad_N": 0.8077994030633728,
+      "peak_pair_N": 1.3422570344328029,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020882779303537054,
+        0.020273088520818085,
+        0.11409562830169728
+      ],
+      "start_object": [
+        -0.020399839807584332,
+        0.020679497710665518,
+        0.11409562830164363
+      ],
+      "final_support_N": 0.11847457909987706,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006362597747414728,
+        "mass": 0.010536551265048332,
+        "friction": 0.9303834631988098,
+        "dx": 0.0003404057472901708,
+        "dy": 5.833590608094472e-05
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.19000000000000014,
+      "lift_m": 0.0288409884388256,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0009487312784503038,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9730468999524922e-11,
+      "peak_per_pad_N": 0.7953019499508616,
+      "peak_pair_N": 1.3415532710248295,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020394677599361023,
+        0.019958596398445664,
+        0.1140956276394791
+      ],
+      "start_object": [
+        -0.01985959425270983,
+        0.020528335906080945,
+        0.11409562763952755
+      ],
+      "final_support_N": 0.10336356791012413,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006437013775682023,
+        "mass": 0.008110104906417389,
+        "friction": 0.9997359902987628,
+        "dx": 0.00010967559114400457,
+        "dy": 0.0002689937373125091
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.18400000000000014,
+      "lift_m": 0.028909345115413543,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.001021114014067096,
+      "returned_released": true,
+      "final_velocity_m_s": 1.9084427027589595e-11,
+      "peak_per_pad_N": 0.7798571657562338,
+      "peak_pair_N": 1.3234216965806627,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.0201972375077139,
+        0.020299119627619364,
+        0.11409562825643949
+      ],
+      "start_object": [
+        -0.020066453919104044,
+        0.020739442864759,
+        0.11409563817454568
+      ],
+      "final_support_N": 0.07956012913195458,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.005801074657692658,
+        "mass": 0.0115334184573113,
+        "friction": 0.8974548793784382,
+        "dx": -0.00016710173284485556,
+        "dy": -0.00013281832597868717
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.22200000000000017,
+      "lift_m": 0.028818587813442903,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.000881287406625527,
+      "returned_released": true,
+      "final_velocity_m_s": 3.863315314659064e-11,
+      "peak_per_pad_N": 0.752179842547376,
+      "peak_pair_N": 1.3352542227918107,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.021100804397947308,
+        0.02041949492884805,
+        0.1140956277856458
+      ],
+      "start_object": [
+        -0.020367101732844856,
+        0.02033718167402131,
+        0.11409562778569429
+      ],
+      "final_support_N": 0.11314283506622334,
+      "release_contact_samples": 0
+    },
+    {
+      "success": true,
+      "error": null,
+      "spec": {
+        "half": 0.006042299707327897,
+        "mass": 0.009271504065565237,
+        "friction": 0.8196787193750423,
+        "dx": 0.00017127773951584906,
+        "dy": -0.0002192774167437546
+      },
+      "duration_s": 3.6999999999997035,
+      "acquired_s": 0.20700000000000016,
+      "lift_m": 0.028936541207875352,
+      "hold_good_samples": 600,
+      "hold_samples": 600,
+      "hold_slip_m": 0.0008192465590944805,
+      "returned_released": true,
+      "final_velocity_m_s": 1.6680719155027537e-11,
+      "peak_per_pad_N": 0.7286522960075522,
+      "peak_pair_N": 1.2949653782902402,
+      "force_breach_samples": 0,
+      "wrong_object_contacts": 0,
+      "wrong_geoms": {},
+      "wrong_by_phase": {
+        "pinch": 0,
+        "lift": 0,
+        "hold": 0,
+        "lower": 0,
+        "release": 0
+      },
+      "inter_finger_contacts": 0,
+      "hand_table_contacts": 0,
+      "final_object": [
+        -0.020666853450836072,
+        0.02030179246136098,
+        0.114095627815427
+      ],
+      "start_object": [
+        -0.020028722259859,
+        0.020250722582370737,
+        0.11409562781542666
+      ],
+      "final_support_N": 0.09095345488319496,
+      "release_contact_samples": 0
+    }
+  ],
+  "scope": "Small low-profile rectangular block; physical free joint; actual palm lift with contact-feedback index gap; fixed thumb opposition pose. No hardware."
+}
