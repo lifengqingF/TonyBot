@@ -25,13 +25,13 @@ from .common import json_write,sha256,provenance
 FINGERS=tuple(range(5))
 OFFSETS=np.array([-.047,-.0235,0,.0235,.047])
 ORIGIN=np.array([0.,-.04,.14,0.])
-PARK=np.array([0.,-.3,.35,.25])  # splay/MCP/PIP/DIP
+PARK=np.array([0.,-.50,.10,.10])  # splay/MCP/PIP/DIP
 PALM_NAMES=("x","y","z","yaw")
 PALM_RANGES=((-0.48,.48),(-.11,.18),(-.075,.035),(-.60,.60))
 SPLAY_LIMIT=.52
 KEY_MIN,KEY_MAX=48,79
 LIFT_Z=.135
-DEV_SEED=20270115
+DEV_SEED=20270117
 TEST_SEED=20270116
 
 def rot(yaw):
@@ -133,10 +133,14 @@ class MovingPiano(Piano):
         palm_xy=root_xy-rot(yaw)@np.array([OFFSETS[d],0.])
         pose=np.r_[palm_xy,key[2]-PAD_RADIUS+.04,yaw]
         return pose
-    def inverse(self,d,target):
-        # Actual measured palm transform, not only nominal waypoint.
-        root=self.data.xpos[self.roots[d]]
-        local=rot(-self.palm_pose()[3])@(np.asarray(target[:2])-root[:2])
+    def inverse(self,d,target,pose=None):
+        # Actual measured palm transform in feedback. A future planned
+        # pose can be used to preposition while the hand is safely lifted.
+        if pose is None:
+            root=self.data.xpos[self.roots[d]];yaw=self.palm_pose()[3]
+        else:
+            yaw=pose[3];root=np.r_[pose[:2]+rot(yaw)@np.array([OFFSETS[d],0.]),pose[2]]
+        local=rot(-yaw)@(np.asarray(target[:2])-root[:2])
         angle=math.atan2(-local[0],local[1]);distance=float(np.linalg.norm(local))
         if abs(angle)>SPLAY_LIMIT:raise ValueError(f"splay unreachable {angle}")
         q=ik(distance,float(target[2]),base_y=0.,base_z=float(root[2]))
@@ -202,7 +206,8 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
         for d,t in dst.items():p.set_digit(d,t)
         for _ in range(80):step()
     try:
-        for group in groups:
+        for group_index,group in enumerate(groups):
+            group_started=p.data.time
             d0,n0,yaw,_=sorted(group,key=lambda t:t[0])[len(group)//2]
             if any(t[2]!=yaw for t in group):raise ValueError("group yaw must be common")
             if len({t[0] for t in group})!=len(group) or len({t[1] for t in group})!=len(group):
@@ -213,25 +218,37 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
                         for d,n,_,_ in group]
                 goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04 for d,n,_,_ in group]),yaw]
             else:goal=p.plan(d0,n0,yaw,reach=.055 if len(group)>1 else .060)
-            phase="park";assign={}
-            move_digits({i:PARK for i in digits},.14)
-            phase="lift";loc=p.palm_pose();move_palm(np.r_[loc[:2],LIFT_Z,loc[3]],.22)
+            # Lift BEFORE changing digit posture. Preposition at clearance,
+            # then lower with the intended rest geometry. No near-key sweep.
+            phase="lift";loc=p.palm_pose();assign={}
+            move_palm(np.r_[loc[:2],LIFT_Z,loc[3]],.22)
+            phase="park"
+            parked=PARK.copy();parked[0]=-loc[3]
+            move_digits({i:parked for i in digits},.14)
             phase="shift";move_palm(np.r_[goal[:2],LIFT_Z,goal[3]],.43)
-            phase="lower";move_palm(goal,.26)
-            err=p.palm_pose()-goal;poserr=float(np.linalg.norm(err[:3])*1000)
-            yawerr=abs(float(err[3])*180/math.pi);max_pos_error=max(max_pos_error,poserr);max_yaw_error=max(max_yaw_error,yawerr)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
             zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1]) for d,n,_,_ in group};pos=zrest.copy()
-            phase="align";move_digits({d:p.inverse(d,r) for d,r in rest.items()},.20)
+            pre={i:PARK.copy() for i in digits}
+            for q in pre.values():q[0]=-yaw
+            for d,r in rest.items():pre[d]=p.inverse(d,r,goal)
+            phase="prealign";move_digits(pre,.20)
+            phase="lower";move_palm(goal,.26)
+            err=p.palm_pose()-goal;poserr=float(np.linalg.norm(err[:3])*1000)
+            yawerr=abs(float(err[3])*180/math.pi);max_pos_error=max(max_pos_error,poserr);max_yaw_error=max(max_yaw_error,yawerr)
+            phase="align";move_digits({d:p.inverse(d,r) for d,r in rest.items()},.05)
             ready_error={d:float(np.linalg.norm(p.data.site_xpos[p.tip[d]]-r)*1000) for d,r in rest.items()}
+            # Vary command onset relative to a continuous 5 ms controller clock.
+            # Target cue is after spatial preparation, not a reaction-time claim.
+            phase="align";phase_shift=(sum(d+n for d,n,_,_ in group)+group_index)%5
+            for _ in range(phase_shift):step()
             phase="press";assign={d:n for d,n,_,_ in group};on=p.data.time
             off=on+.40;cues.extend(Cue(n,on,off) for d,n,yaw,speed in group)
             on_poses={d:None for d,n,_,_ in group};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
             for i in range(round((end-on)/p.dt)):
                 active=p.data.time<off
                 phase="press" if active else "release"
-                if i%round(CONTROL_DT/p.dt)==0:
+                if round(p.data.time/p.dt)%round(CONTROL_DT/p.dt)==0:
                     obs=[]
                     for d,n,_,speed in group:
                         obs.append([float(active),speed/.2,(pos[d]-ztarget[d])/.014,(zrest[d]-pos[d])/.014,
@@ -255,6 +272,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
                 on_error=np.array(on_pose)-goal if on_pose else None
                 reports.append({"digit":d,"midi":n,"black":not p.geometry[n].white,"planned_pose":goal.tolist(),
                     "pose_error_mm":poserr,"yaw_error_deg":yawerr,"ready_tip_error_mm":ready_error[d],
+                    "cue_s":on,"motion_prepare_s":on-group_started,
                     "actual_on_pose":on_pose,"actual_on_yaw_deg":on_yaw,
                     "loaded_pose_error_mm":float(np.linalg.norm(on_error[:3])*1000) if on_pose else None,
                     "loaded_yaw_error_deg":float(abs(on_error[3])*180/math.pi) if on_pose else None,
@@ -268,14 +286,18 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
                 r["yaw_error_deg"]<=1. and r["ready_tip_error_mm"]<=1.5 and
                 r["loaded_pose_error_mm"]<=2.5 and r["loaded_yaw_error_deg"]<=1.5 and
                 abs(r["actual_on_yaw_deg"])>=8. for r in reports)
-    success=bool(failed is None and len(reports)==sum(map(len,groups)) and pose_ok and
+    grouped={}
+    for event in score["matches"]:
+        if event["type"]=="key_on":grouped.setdefault(round(event["cue_s"],8),[]).append(event["actual_s"])
+    max_skew=max((1000*(max(x)-min(x)) for x in grouped.values() if len(x)>1),default=0.)
+    success=bool(max_skew<=20. and failed is None and len(reports)==sum(map(len,groups)) and pose_ok and
         not(score["missing"] or score["extras"] or wrong or nonpad or inter or breach) and rearmed)
     return {"success":success,"failure":failed,"score":score,"events":p.events,"targets":reports,
         "requested_groups":[[list(t) for t in g] for g in groups],"peak_N":peak,"peak_total_N":total_peak,
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"trace":rows}
+        "motion":motion,"max_group_sync_ms":float(max_skew),"trace":rows}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 
@@ -332,7 +354,19 @@ def summarize(rows):
         for m in r["score"]["matches"]:
             if m["type"]=="key_on":groups.setdefault(round(m["cue_s"],8),[]).append(m["actual_s"])
         skew.extend(1000*(max(x)-min(x)) for x in groups.values() if len(x)>1)
-    return {"episodes":len(rows),"full_success":sum(r["success"] for r in rows),
+    starts={round(t["cue_s"],8) for t in reports}
+    # Count cue phase per episode/group, not just distinct absolute timestamps across episodes.
+    phase=[0]*5;prep=[]
+    for r in rows:
+        seen=set()
+        for t in r["targets"]:
+            k=round(t["cue_s"],8)
+            if k in seen:continue
+            seen.add(k);phase[int(round(k*1000))%5]+=1;prep.append(t["motion_prepare_s"])
+    return {"episode_groups":len(prep),"phase_bins_0_to_4ms":phase,
+      "prepare_median_s":float(np.median(prep)) if prep else None,
+      "prepare_p95_s":float(np.percentile(prep,95)) if prep else None,
+      "episodes":len(rows),"full_success":sum(r["success"] for r in rows),
       "requested_presses":sum(sum(map(len,r["requested_groups"])) for r in rows),
       "expected_events":sum(r["score"]["expected"] for r in rows),
       "matched_events":sum(len(r["score"]["matches"]) for r in rows),
