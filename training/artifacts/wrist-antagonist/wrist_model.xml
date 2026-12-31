@@ -1,0 +1,27 @@
+<mujoco model="isolated_antagonist_wrist">
+    <compiler angle="radian"/><option timestep="0.001" gravity="0 0 0" integrator="implicitfast"/>
+    <visual><global offwidth="960" offheight="540"/></visual>
+    <worldbody>
+      <light pos="0 -.1 .4" diffuse=".9 .9 .9"/>
+      <geom name="forearm" type="capsule" fromto="0 0 -.16 0 0 -.025" size=".018" rgba=".45 .48 .54 1" contype="0" conaffinity="0"/>
+      <geom name="anchor_mount" type="box" pos="0 -.08 -.065" size=".052 .009 .008" rgba=".35 .38 .44 1" contype="0" conaffinity="0"/>
+      <site name="fix_A" pos="-.044 -.085 -.065" size=".004" rgba=".8 .2 .2 1"/>
+      <site name="fix_B" pos=".044 -.085 -.065" size=".004" rgba=".2 .35 .9 1"/>
+      <body name="wrist" pos="0 0 0">
+        <inertial pos="0 0 0" mass=".20" diaginertia=".00065 .00065 0.0007"/>
+        <joint name="axial_rotation" type="hinge" axis="0 0 1" range="-.65 .65" damping="0.035" armature=".0001"/>
+        <geom name="rotor" type="cylinder" size=".041 .008" rgba=".64 .67 .72 1"/>
+        <geom name="palm_load" type="box" pos="0 .039 .012" size=".045 .032 .009" rgba=".53 .60 .72 1"/>
+        <site name="move_A" pos="-.035 0 0" size=".004" rgba=".8 .2 .2 1"/>
+        <site name="move_B" pos=".035 0 0" size=".004" rgba=".2 .35 .9 1"/>
+      </body>
+    </worldbody>
+    <tendon>
+      <spatial name="muscle_A" width=".002" rgba=".85 .2 .18 1"><site site="fix_A"/><site site="move_A"/></spatial>
+      <spatial name="muscle_B" width=".002" rgba=".15 .35 .9 1"><site site="fix_B"/><site site="move_B"/></spatial>
+    </tendon>
+    <actuator>
+      <motor name="pull_A" tendon="muscle_A" ctrlrange="-70.0 0" forcerange="-70.0 0"/>
+      <motor name="pull_B" tendon="muscle_B" ctrlrange="-70.0 0" forcerange="-70.0 0"/>
+    </actuator>
+    </mujoco>
