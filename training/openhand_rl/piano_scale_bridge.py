@@ -204,14 +204,17 @@ class Bridge:
         segment. The active thumb's intended pad contact may persist; no
         other nominal finger/key or interdigit penetration is accepted.
         """
-        p=self.p;digits=(3,4);probe=mujoco.MjData(p.model)
+        p=self.p;digits=tuple(reference);probe=mujoco.MjData(p.model)
+        pairs=[(x,y) for x,dx in p.owner.items() for y,dy in p.owner.items() if dx==1 and dy==0] if 1 in digits else []
         for a in (0.,.33,.67,1.):
             probe.qpos[:]=p.data.qpos
             for i in digits:
                 probe.qpos[p.fq[i]]=(1.-a)*p.data.qpos[p.fq[i]]+a*reference[i]
             mujoco.mj_forward(p.model,probe)
-            if any(probe.site_xpos[p.tip[i],2]<p.target(n)[2]+.005 for i,n in ((3,71),(4,72))):
+            if any(probe.site_xpos[p.tip[i],2]<p.target(n)[2]+.005 for i,n in ((1,67),(3,71),(4,72)) if i in digits):
                 p.inactive_prep_rejects+=1;return
+            if pairs and min(float(mujoco.mj_geomDistance(p.model,probe,x,y,.1,None)) for x,y in pairs)<.002:
+                p.inactive_index_prep_rejects+=1;return
             for c in probe.contact:
                 x,y=int(c.geom1),int(c.geom2)
                 if c.dist>=-.00005:continue
@@ -223,6 +226,7 @@ class Bridge:
                     p.inactive_prep_rejects+=1;return
         for i in digits:p.set_digit(i,reference[i])
         p.inactive_prep_accepts+=1
+        if 1 in digits:p.inactive_index_prep_accepts+=1
 
     def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None,lead_on=.105,lead_off=.055):
         p=self.p;lead_on,lead_off=self.note_leads.get(n,(lead_on,lead_off));cmd_on=on-lead_on;cmd_off=on+hold-lead_off
@@ -258,6 +262,9 @@ class Bridge:
                     a=fraction*smooth((t-on-.020)/.110)
                     if getattr(p,"inactive_prep",False):
                         self.screened_inactive_recovery({i:prep_q[i]+(gq[i]-prep_q[i])*a for i in (3,4)})
+                        index_fraction=float(getattr(p,"inactive_index_prep",0.))
+                        if index_fraction and t>=on+.035:
+                            self.screened_inactive_recovery({1:prep_q[1]+(gq[1]-prep_q[1])*index_fraction*smooth((t-on-.035)/.095)})
                     else:
                         p.set_palm(prep_start+(goal-prep_start)*a)
                         for i in FINGERS:
