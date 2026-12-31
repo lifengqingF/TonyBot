@@ -110,3 +110,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 700ms recovered earlier finger/pitch reference .75/.75, crossover .055rad/.60, recovery pitch .025rad, seed20280200 source d5c2d88: 7/8 strict; zero physical faults, one F deadline, all executed G handoffs passed. Regression7/7. Next address F wrist oscillation with measured early-stage feedforward damping, or preserve .06 clearance and check a bounded phase-specific reference correction.
 
 700ms measured crossover wrist pitch brake gain .018s (max .025rad, only inactive crossover return) seed20280300 sourcef9cb651: 8/8 strict, all 64 actual ons/offs, zero physical faults, max18ms. Fresh independent40 reserved seed20280400, unchanged physical gates.
+
+700ms independent seed20280400 sourcef6bc933: 38/40 strict, 312/320 true notes, no physical contact/force faults anywhere. Two G prep deadline misses; zero F prep failures. Stronger recovery coordination now needed. Existing fully validated750ms unchanged; retain actual gates.
