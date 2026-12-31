@@ -308,7 +308,9 @@ class Bridge:
         p.set_digit(d,g[d])
     def current(self):return self.p.palm_pose(),{d:self.p.data.qpos[self.p.fq[d]].copy() for d in FINGERS}
     def transition_q(self,d,start,end,u,phase):
-        if phase=="recovery":u=min(1.,u/max(.001,getattr(self,"recovery_finger_fraction",1.)))
+        if phase=="recovery":
+            fraction=getattr(self,"recovery_index_fraction",None) if d==1 else None
+            u=min(1.,u/max(.001,getattr(self,"recovery_finger_fraction",1.) if fraction is None else fraction))
         a=smooth(u);q=start+(end-start)*a
         if phase=='cross' and d==0 and self.cross_phase:
             # Positive phase leads opposition, negative delays it. Screen
@@ -492,6 +494,17 @@ class Bridge:
             p.cross_pitch_residual_max_rad=max(p.cross_pitch_residual_max_rad,abs(residual))
         return reference+float(np.clip(offset+residual,-.025,.025))
 
+    def recovery_pitch_command(self,reference):
+        """Measured signed position/velocity correction near neutral."""
+        p=self.p;gain=float(getattr(p,"recovery_pitch_residual",0.))
+        if not gain:return reference
+        q=float(p.data.qpos[p.pitch_q]);v=float(p.data.qvel[p.pitch_v])
+        blend=1.-smooth(abs(reference)/.02)
+        correction=float(np.clip(blend*(gain*(reference-q)-.012*v),-.025,.025))
+        p.recovery_pitch_residual_count+=int(abs(correction)>1.e-8)
+        p.recovery_pitch_residual_max_rad=max(p.recovery_pitch_residual_max_rad,abs(correction))
+        return reference+correction
+
     def recovery_palm_command(self,pose,goal):
         """Bounded vertical carriage lead opposing measured descent.
         Only uses delayed carriage encoder/velocity and nominal reference.
@@ -540,7 +553,7 @@ class Bridge:
                 u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(self.recovery_palm_command(pose,goal) if phase=="recovery" and u>.55 else pose)
                 if pitch0 is not None:
                     pitch_ref=self.pitch_reference(u,pitch0,phase)
-                    p.set_pitch(self.cross_pitch_command(pitch_ref) if phase=="cross" and u>.35 else pitch_ref)
+                    p.set_pitch(self.cross_pitch_command(pitch_ref) if phase=="cross" and u>.35 else self.recovery_pitch_command(pitch_ref) if phase=="recovery" and u>.35 else pitch_ref)
                 for d in FINGERS:
                     q=self.transition_q(d,sq[d],goalq[d],u,phase)
                     if phase=="recovery" and u>.55:q=self.recovery_brake_command(d,q)
@@ -555,6 +568,7 @@ class Bridge:
         stable=0;early_handoff=False;ff_samples=0;ff_peak=0.;deadline_samples=[]
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if phase=="recovery" and i%5==0 and pitch0 is not None and getattr(p,"recovery_pitch_residual",0.):p.set_pitch(self.recovery_pitch_command(0.))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_palm_brake",0.):p.set_palm(self.recovery_palm_command(goal,goal))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
                 for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
@@ -620,6 +634,7 @@ class Bridge:
                         if before_deadline:p.advanced_handoff_count+=1
                         early_handoff=True;break
         p.set_palm(goal)
+        if phase=="recovery" and pitch0 is not None and getattr(p,"recovery_pitch_residual",0.):p.set_pitch(0.)
         if phase=="cross":
             p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
             if pitch0 is not None and (getattr(p,"cross_pitch_brake",0.) or getattr(p,"cross_pitch_residual",0.)):p.set_pitch(0.)
@@ -635,9 +650,9 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.,pitch_return_fraction=1.,recovery_finger_fraction=1.,recovery_pitch_return_fraction=1.):
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.,pitch_return_fraction=1.,recovery_finger_fraction=1.,recovery_pitch_return_fraction=1.,recovery_index_fraction=None):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.cross_robust=bool(cross_robust);self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
-        self.pitch_return_fraction=float(pitch_return_fraction);self.recovery_finger_fraction=float(recovery_finger_fraction);self.recovery_pitch_return_fraction=float(recovery_pitch_return_fraction)
+        self.pitch_return_fraction=float(pitch_return_fraction);self.recovery_finger_fraction=float(recovery_finger_fraction);self.recovery_pitch_return_fraction=float(recovery_pitch_return_fraction);self.recovery_index_fraction=recovery_index_fraction
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
             first=.30 if not sequence else .30+2*gap
