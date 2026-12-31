@@ -280,7 +280,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -289,7 +289,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
     p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[];thumb_examples=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
-    phase="setup";assign={}
+    phase="setup";assign={};beat_targets=[];phrase_windows=[]
     def step():
         nonlocal peak,total_peak,wrong,nonpad,inter,breach,inter_peak
         ev=p.step();f=max(p._contact.values());peak=max(peak,f);total_peak=max(total_peak,sum(p._contact.values()))
@@ -383,10 +383,31 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             phase="press";assign={d:n for d,n,_,_ in group};start=p.data.time
             # Fixed known-cue preview for black vs white lever travel.
             preview=.010 if adaptive_geometry and mixed else 0.
-            on=start+preview;off=on+.40;cues.extend(Cue(n,on,off) for d,n,yaw,speed in group)
+            on=start+preview;off=on+.40
+            commands={d:[] for d in assign}
+            if timed_phrases is None:
+                for d,n in assign.items():
+                    commands[d].append((on-(preview if not p.geometry[n].white else 0.),off))
+                    cues.append(Cue(n,on,off))
+            else:
+                # Rhythm targets are frozen before pressing; preview only uses
+                # known future cues, never actual future key events.
+                rhythm_start=start+.160
+                for offset,hold,selected in timed_phrases[group_index]:
+                    beat_on=rhythm_start+offset;beat_off=beat_on+hold
+                    cmd_on=beat_on-.105;cmd_off=beat_off-.055
+                    for d in selected:
+                        n=assign[d];commands[d].append((cmd_on-(preview if not p.geometry[n].white else 0.),cmd_off))
+                        cues.append(Cue(n,cmd_on,cmd_off))
+                        beat_targets.append(dict(midi=n,on=beat_on,off=beat_off,phrase=group_index,
+                            command_on=cmd_on,command_off=cmd_off))
+                off=max(b for seq in commands.values() for _,b in seq)
+                on=rhythm_start
+                phrase_windows.append(dict(index=group_index,start=on,end=off+.055,
+                    prepare_s=on-group_started,planned_pose=goal.tolist()))
             on_poses={d:None for d,n,_,_ in group};on_q={};on_spans={};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
             for i in range(round((end-start)/p.dt)):
-                active_by={d:(on-(preview if not p.geometry[n].white else 0.)<=p.data.time<off) for d,n,_,_ in group}
+                active_by={d:any(a<=p.data.time<b for a,b in commands[d]) for d in assign}
                 phase="press" if p.data.time<off else "release"
                 if round(p.data.time/p.dt)%round(CONTROL_DT/p.dt)==0:
                     obs=[]
@@ -450,7 +471,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
+        "motion":motion,"beat_targets":beat_targets,"phrase_windows":phrase_windows,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 
