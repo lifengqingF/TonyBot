@@ -103,7 +103,7 @@ class Bridge:
         # Fade out smoothly before note-on, never modify original press clock.
         envelope=1.-smooth((u-.55)/.45)
         force=float(p._contact[n]);envelope*=max(0.,1.-force/.5)
-        bias,gain,brake,lift=self.coord
+        bias,gain,brake,lift=self.coord[:4]
         q=p.park_pose(1);q[0]=self.index_splay-envelope*(.07*bias+.09*gain*risk);q[1]=self.index_lift
         p.set_digit(1,q)
         pose=self.transition_goal.copy()
@@ -112,6 +112,18 @@ class Bridge:
         pose[2]+=envelope*.003*lift*risk
         p.set_palm(pose)
         self.coord_trace.append(dict(t=t,phase=u,clearance_mm=1000*dist,clearance_rate=rate,thumb_opposition=opposition,thumb_speed=opv,palm_vx=vx,key_force=force,risk=risk,index_splay=float(q[0]),palm_x=float(pose[0]),palm_z=float(pose[2])))
+    def coordinate_thumb_brake(self,t,cmd_on,n):
+        # Opposition can still be travelling toward the index at transfer.
+        # A learned, bounded velocity-compensation residual fades before
+        # the physical strike; the original world-space controller remains.
+        if self.coord is None or len(self.coord)<5 or n!=65:return
+        u=(t-cmd_on)/.040
+        if not -.025<=u<1.:return
+        p=self.p;v=float(p.data.qvel[p.fv[0][0]])
+        q=p.data.ctrl[p.fa[0]].copy()
+        kick=(1.-smooth(u))*float(np.clip(-v*.012*self.coord[4],0.,.075))
+        q[0]=float(np.clip(q[0]+kick,-.95,.95));p.set_digit(0,q)
+        if self.coord_trace:self.coord_trace[-1]['thumb_brake_rad']=kick
     def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None):
         p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
@@ -153,6 +165,7 @@ class Bridge:
                     self.pos[d]=min(p.target(n)[2]+.004,self.pos[d]+.001*self.release_boost)
                 self.coordinate_approach(t,cmd_on,n)
                 self.control(d if cmd_on<=t<cmd_off else None)
+                self.coordinate_thumb_brake(t,cmd_on,n)
                 if self.release_extra and quick_release and t>=cmd_off and not p._pressed[n] and any(e['type']=='key_off' and e['midi']==n for e in p.events):
                     # Only after confirmed real key-off, target additional
                     # world-space clearance using the existing position

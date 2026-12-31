@@ -34,7 +34,7 @@ def score(rows,w):
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
-    a.add_argument('--weights',type=Path);a.add_argument('--seed',type=int,required=True);a.add_argument('--gap',type=float,default=.325)
+    a.add_argument('--weights',type=Path);a.add_argument('--thumb-brake',action='store_true');a.add_argument('--seed',type=int,required=True);a.add_argument('--gap',type=float,default=.325)
     a.add_argument('--count',type=int,default=6);a.add_argument('--population',type=int,default=8);a.add_argument('--generations',type=int,default=3);a.add_argument('--workers',type=int,default=4)
     cfg=a.parse_args();paths=(cfg.p1,cfg.short,cfg.thumb,cfg.wrist)
     meta=dict(source=provenance(),gap=cfg.gap,seed=cfg.seed,count=cfg.count,policy_sha256=[sha256(p) for p in paths])
@@ -45,14 +45,16 @@ def main():
             print('VALIDATION',sum(r['success'] for r in rs),'/',len(rs),flush=True)
             return
         rng=np.random.default_rng(8671);mean=np.array([.25,.35,.15,.15]);sd=np.array([.25,.25,.15,.15])
+        if cfg.thumb_brake:
+            mean=np.array([0.,.13,.25,.20,.5]);sd=np.array([.018,.06,.13,.12,.30])
         records=[];best=None
         base=batch(pool,cfg.seed,cfg.count,cfg.gap,None)
         print('BASELINE',sum(r['success'] for r in base),'/',len(base),flush=True)
         for gen in range(cfg.generations):
-            # Matched physical episodes and a growing train pool are used only
+            # Matched physical episodes are used only
             # for optimizer selection; final validation uses disjoint seeds.
-            samples=[np.clip(mean,0,1)]+[np.clip(mean+sd*rng.normal(size=4),0,1) for _ in range(cfg.population-1)]
-            if gen==0:samples[0]=np.array([.25,0.,0.,0.])
+            samples=[np.clip(mean,0,1)]+[np.clip(mean+sd*rng.normal(size=len(mean)),0,1) for _ in range(cfg.population-1)]
+            if gen==0 and not cfg.thumb_brake:samples[0]=np.array([.25,0.,0.,0.])
             if best is not None:samples[0]=np.array(best['weights'])
             gen_rows=[]
             for j,w in enumerate(samples):
