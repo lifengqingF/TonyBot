@@ -470,6 +470,38 @@ class Bridge:
         if phase=="recovery":p.predictive_recovery_accepts+=1
         return True
 
+    def trajectory_ready(self,phase,goal,goalq):
+        """Measured motion forecast for an overlapping preparation handoff.
+        Same settled pose envelope must be reached by 18 ms; this is a
+        planning prediction, not the independent physical acceptance gate.
+        """
+        p=self.p
+        if not getattr(p,"trajectory_handoff",False):return False
+        p.trajectory_attempts+=1
+        if abs(float(p.data.qvel[p.pitch_v]))>1.2 or abs(float(p.data.qpos[p.pitch_q]))>.04:return False
+        if max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)>.12:return False
+        probe=mujoco.MjData(p.model)
+        pairs=[(a,b) for a,da in p.owner.items() for b,db in p.owner.items() if da<db]
+        for horizon in (0.,.006,.012,.018):
+            probe.qpos[:]=p.data.qpos
+            mujoco.mj_integratePos(p.model,probe.qpos,p.data.qvel,horizon)
+            if abs(probe.qpos[p.pitch_q])>.04:return False
+            mujoco.mj_forward(p.model,probe)
+            if not safe(p,probe):return False
+            targets=((0,65),) if phase=="cross" else tuple(enumerate((65,67,69,71,72)))
+            if any(probe.site_xpos[p.tip[d],2]<p.target(n)[2]+.002 for d,n in targets):return False
+            if min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in pairs)<.00075:return False
+        # Explicit convergence to the previous position envelope, not
+        # skipping the forecast because some fingers happen to be inactive.
+        if abs(probe.qpos[p.pitch_q])>=.025:return False
+        if max(np.max(abs(probe.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)>=.085:return False
+        predicted_pose=probe.qpos[p.pq]+ORIGIN
+        if np.linalg.norm((predicted_pose-goal)[:3])>=.002 or abs((predicted_pose-goal)[3])>=.04:return False
+        p.trajectory_accepts+=1
+        if phase=="cross":p.trajectory_cross_accepts+=1
+        else:p.trajectory_recovery_accepts+=1
+        return True
+
     def cross_pitch_command(self,reference):
         """Oppose excessive downward wrist pitch velocity during return.
         Uses measured encoder velocity, with bounded position reference lead;
@@ -633,6 +665,8 @@ class Bridge:
                     if predicted_ready or (pitch_ready and not before_deadline):
                         if before_deadline:p.advanced_handoff_count+=1
                         early_handoff=True;break
+                if phase in ("cross","recovery") and pitch0 is not None and np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and self.trajectory_ready(phase,goal,goalq):
+                    early_handoff=True;break
         p.set_palm(goal)
         if phase=="recovery" and pitch0 is not None and getattr(p,"recovery_pitch_residual",0.):p.set_pitch(0.)
         if phase=="cross":
