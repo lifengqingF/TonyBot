@@ -123,10 +123,10 @@ def augment_mobile(xml,keys,digits=FINGERS,opposed_thumb=False):
     return ET.tostring(root,encoding="unicode")
 
 class MovingPiano(Piano):
-    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None,opposed_thumb=False):
+    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None,opposed_thumb=False,augment_fn=None):
         self.digits=tuple(digits);self.opposed_thumb=opposed_thumb
         super().__init__(first=KEY_MIN,last=KEY_MAX,params=params,dt=PHYSICS_DT,
-            augment_xml=lambda xml,keys:augment_mobile(xml,keys,self.digits,self.opposed_thumb),per_key_params=per_key_params)
+            augment_xml=augment_fn or (lambda xml,keys:augment_mobile(xml,keys,self.digits,self.opposed_thumb)),per_key_params=per_key_params)
         self.palm_body=int(self.model.body("moving_palm").id)
         js=[int(self.model.joint(f"palm_{n}").id) for n in PALM_NAMES]
         self.pq=self.model.jnt_qposadr[js];self.pv=self.model.jnt_dofadr[js]
@@ -262,6 +262,7 @@ def feasible_group_pose(p,group,mixed):
                 feasible=False;break
         if not feasible:continue
         probe=mujoco.MjData(p.model);probe.qpos[p.pq]=goal-ORIGIN
+        if hasattr(p,"roll_q"):probe.qpos[p.roll_q]=p.roll_target
         for d,q in qmap.items():probe.qpos[p.fq[d]]=q
         mujoco.mj_forward(p.model,probe)
         unsafe=False
@@ -280,13 +281,13 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False,overlap_transition=False,direct_transition=False,repeat_lead=None):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False,overlap_transition=False,direct_transition=False,repeat_lead=None,piano_factory=MovingPiano):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
     common physical palm pose and nonzero actual yaw during each contact.
     """
-    p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[];thumb_examples=[]
+    p=piano_factory(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[];thumb_examples=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
     phase="setup";assign={};beat_targets=[];phrase_windows=[];phase_times=[];deadlines=[]
@@ -514,7 +515,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"phase_times":phase_times,"deadlines":deadlines,"beat_targets":beat_targets,"phrase_windows":phrase_windows,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
+        "plant_roll":p.roll_report() if hasattr(p,"roll_report") else None,"motion":motion,"phase_times":phase_times,"deadlines":deadlines,"beat_targets":beat_targets,"phrase_windows":phrase_windows,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 
