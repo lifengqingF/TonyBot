@@ -31,7 +31,7 @@ class Bridge:
     def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
         self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
-        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={}
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[]
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
         pose,reach=feasible_group_pose(p,g,False)
@@ -48,6 +48,14 @@ class Bridge:
     def step(self):
         p=self.p;ev=p.step();f=max(p._contact.values());self.peak=max(self.peak,f);self.breach+=int(f>CONTACT_CAP_N)
         w,b,c,_=p.contacts(self.assign);self.wrong+=w;self.nonpad+=b;self.inter+=c
+        if c:
+            fvec=np.zeros(6)
+            for j,contact in enumerate(p.data.contact):
+                a,b=int(contact.geom1),int(contact.geom2)
+                if a not in p.owner or b not in p.owner or p.owner[a]==p.owner[b]:continue
+                mujoco.mj_contactForce(p.model,p.data,j,fvec)
+                if fvec[0]>1e-5:
+                    self.collisions.append(dict(t=float(p.data.time),phase=self.phase,digits=[p.owner[a],p.owner[b]],geoms=[p.model.geom(a).name,p.model.geom(b).name],force=float(fvec[0]),distance=float(contact.dist)))
         tip0=p.data.site_xpos[p.tip[0]];tip2=p.data.site_xpos[p.tip[2]]
         if self.phase=='cross':
             self.cross.append((float(p.data.time),float(tip0[0]-tip2[0]),float(tip2[2]-tip0[2]),float(tip0[1]-tip2[1])))
@@ -195,7 +203,7 @@ class Bridge:
         return dict(success=ok,failure=self.failed,expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
             p95_abs_ms=float(np.percentile(np.abs(errors),95)) if errors else None,max_abs_ms=max(map(abs,errors),default=None),
             actual_crossing=cross_ok,min_cross_separation_mm=min((1000*x[2] for x in crossing),default=None),cross_start_x_mm=1000*self.cross[0][1] if self.cross else None,cross_end_x_mm=1000*self.cross[-1][1] if self.cross else None,
-            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross)
+            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions)
 NETS=None
 def init_worker(p1,short,thumb,wrist):
     global NETS
