@@ -56,3 +56,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 800ms dev seed20277600 cross .23/recover .21, 6/8 strict; one actual pinky C5 contact during recovery plus missed G prep, one C4 hold181ms. C4 and F4 command lead calibration from six successful dev trials only (actual target/hold unchanged). Next isolate recovery pitch and lift inactive fingers to reduce contact and settling.
 
 800ms recovery pitch .05 and group hover3mm, dev seed20277700: all64 real notes, zero physical faults, but 5/8 strict because increased hover delayed G–C5 onset and shortened holds. Return group hover2; keep additional hover only pinky (previous recovery contact culprit); fit C4/F4/C5 timing using eight complete dev traces, fixed cues unchanged.
+
+800ms dev targeted pinky hover +1mm (group hover2mm), recovery pitch .05, C/F/C5 calibrated dev leads, seed20277800 8/8 strict, all64 on/off, no contact faults, worst11ms. Fresh independent40 seed20277900 reserved.
