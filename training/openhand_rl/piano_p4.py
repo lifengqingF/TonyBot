@@ -15,7 +15,7 @@ import math
 import numpy as np
 import mujoco
 import torch
-from .piano import Piano, PianoKeyParams, piano_geometry
+from .piano import Piano, PianoKeyParams, piano_geometry,_dip_angle
 from .piano_p1 import (FINGER_LENGTHS,PAD_RADIUS,PHYSICS_DT,CONTROL_DT,
                        JOINTS,LIMITS,TORQUES,KP,KV,ik)
 from .piano_p1_train import model
@@ -50,7 +50,7 @@ def augment_mobile(xml,keys,digits=FINGERS):
     for name,rg in zip(PALM_NAMES,PALM_RANGES):
         yaw=name=="yaw"
         ET.SubElement(act,"position",name=f"palm_{name}_servo",joint=f"palm_{name}",
-          kp="4" if yaw else "800",kv=".25" if yaw else "25",
+          kp="8" if yaw else "2400",kv=".4" if yaw else "45",
           ctrlrange=" ".join(map(str,rg)),forcerange="-2 2" if yaw else "-24 24")
     bits=[4<<i for i in digits]
     for digit,bit in zip(digits,bits):
@@ -119,12 +119,17 @@ class MovingPiano(Piano):
         self.data.ctrl[self.pa]=command
     def set_digit(self,d,q):
         self.data.ctrl[self.fa[d]]=q
-    def target(self,n):
-        k=self.geometry[n];return np.array([k.x_m,k.reference_y_m+.005,k.top_z_m+PAD_RADIUS])
-    def plan(self,d,n,yaw):
+    def target(self,n,mixed=False):
+        k=self.geometry[n]
+        y=.044 if mixed and k.white else k.reference_y_m+.005
+        return np.array([k.x_m,y,k.top_z_m+PAD_RADIUS])
+    def contact_depth(self,n,y):
+        k=self.geometry[n];q=_dip_angle(k,.0092)
+        return (k.pivot_y_m-y)*math.sin(q)+k.point_z_m*(1-math.cos(q))
+    def plan(self,d,n,yaw,reach=.060):
         """Align selected digit's root with reachable sagittal target at nonzero yaw."""
         key=self.target(n)
-        root_xy=key[:2]-[0,.060]
+        root_xy=key[:2]-[0,reach]
         palm_xy=root_xy-rot(yaw)@np.array([OFFSETS[d],0.])
         pose=np.r_[palm_xy,key[2]-PAD_RADIUS+.04,yaw]
         return pose
@@ -202,16 +207,22 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
             if any(t[2]!=yaw for t in group):raise ValueError("group yaw must be common")
             if len({t[0] for t in group})!=len(group) or len({t[1] for t in group})!=len(group):
                 raise ValueError("duplicate finger/key in group")
-            goal=p.plan(d0,n0,yaw);phase="park";assign={}
+            mixed=len({p.geometry[t[1]].white for t in group})>1
+            if mixed:
+                roots=[p.target(n,True)[:2]-[0,.055]-rot(yaw)@np.array([OFFSETS[d],0.])
+                        for d,n,_,_ in group]
+                goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04 for d,n,_,_ in group]),yaw]
+            else:goal=p.plan(d0,n0,yaw,reach=.055 if len(group)>1 else .060)
+            phase="park";assign={}
             move_digits({i:PARK for i in digits},.14)
             phase="lift";loc=p.palm_pose();move_palm(np.r_[loc[:2],LIFT_Z,loc[3]],.22)
             phase="shift";move_palm(np.r_[goal[:2],LIFT_Z,goal[3]],.43)
             phase="lower";move_palm(goal,.26)
             err=p.palm_pose()-goal;poserr=float(np.linalg.norm(err[:3])*1000)
             yawerr=abs(float(err[3])*180/math.pi);max_pos_error=max(max_pos_error,poserr);max_yaw_error=max(max_yaw_error,yawerr)
-            target={d:p.target(n) for d,n,yaw,speed in group}
+            target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
-            zrest={d:v[2] for d,v in rest.items()};ztarget={d:v[2]-.0092 for d,v in target.items()};pos=zrest.copy()
+            zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1]) for d,n,_,_ in group};pos=zrest.copy()
             phase="align";move_digits({d:p.inverse(d,r) for d,r in rest.items()},.20)
             ready_error={d:float(np.linalg.norm(p.data.site_xpos[p.tip[d]]-r)*1000) for d,r in rest.items()}
             phase="press";assign={d:n for d,n,_,_ in group};on=p.data.time
@@ -265,3 +276,99 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
         "motion":motion,"trace":rows}
+
+MODES=("cross_single","white_five","black_pair","mixed_pair")
+
+def fixtures(seed,per_mode):
+    rng=np.random.default_rng(seed);keys=piano_geometry(KEY_MIN,KEY_MAX)
+    whites=[k.midi for k in keys if k.white];blacks=[k.midi for k in keys if not k.white]
+    # Avoid keyboard edges; choose groups that require measurable palm movement.
+    white_groups=[tuple(whites[i:i+5]) for i in range(1,len(whites)-5)]
+    # Black keys not consecutive chromatic keys; select equal adjacent white-pitch spacing.
+    bgeo=[k for k in keys if not k.white]
+    black_pairs=[(a.midi,b.midi) for a,b in zip(bgeo,bgeo[1:]) if abs(b.x_m-a.x_m-.0235)<1e-6]
+    mixed_pairs=[(a.midi,b.midi) for a,b in zip(keys,keys[1:]) if a.white!=b.white]
+    rows=[]
+    for mode in MODES:
+        for i in range(per_mode):
+            params=PianoKeyParams(downweight_g=float(rng.uniform(47.5,52.5)),upweight_g=float(rng.uniform(23.75,26.25)))
+            sign=float(rng.choice([-1,1]));groups=[]
+            if mode=="cross_single":
+                # Three selected digits, white/black/white; wide lateral shift.
+                for j,color in enumerate((whites,blacks,whites)):
+                    n=int(rng.choice(color));d=int((i+j*2)%5)
+                    yaw=float(sign*((-1)**j)*rng.uniform(.16,.32))
+                    groups.append([(d,n,yaw,float(rng.uniform(.105,.14)))])
+            else:
+                choices=white_groups if mode=="white_five" else black_pairs if mode=="black_pair" else mixed_pairs
+                i1,i2=rng.choice(len(choices),size=2,replace=False)
+                for j,idx in enumerate([i1,i2]):
+                    notes=choices[int(idx)];yaw=float(sign*((-1)**j)*rng.uniform(.16,.25 if mode!="mixed_pair" else .19))
+                    digits=FINGERS if mode=="white_five" else (1,2) if i%2==0 else (2,3)
+                    speed=float(rng.uniform(.105,.125))
+                    groups.append([(d,n,yaw,speed) for d,n in zip(digits,notes)])
+            rows.append((mode,i,groups,params))
+    return rows
+
+NET=None
+def init_worker(path):
+    global NET
+    torch.set_num_threads(1);NET=model()
+    NET.load_state_dict(torch.load(path,map_location="cpu",weights_only=True));NET.eval()
+def work(case):
+    mode,i,groups,params=case
+    r=run_groups(groups,NET,params=params)
+    return {"mode":mode,"index":i,"params":asdict(params),**{k:v for k,v in r.items() if k!="trace"}}
+def summarize(rows):
+    reports=[t for r in rows for t in r["targets"]]
+    ons=[m["latency_ms"] for r in rows for m in r["score"]["matches"] if m["type"]=="key_on"]
+    offs=[m["latency_ms"] for r in rows for m in r["score"]["matches"] if m["type"]=="key_off"]
+    yaws=[t["actual_on_yaw_deg"] for t in reports if t["actual_on_yaw_deg"] is not None]
+    loaded=[t["loaded_pose_error_mm"] for t in reports if t["loaded_pose_error_mm"] is not None]
+    target_poses=[t["actual_on_pose"] for t in reports if t["actual_on_pose"] is not None]
+    skew=[]
+    for r in rows:
+        groups={}
+        for m in r["score"]["matches"]:
+            if m["type"]=="key_on":groups.setdefault(round(m["cue_s"],8),[]).append(m["actual_s"])
+        skew.extend(1000*(max(x)-min(x)) for x in groups.values() if len(x)>1)
+    return {"episodes":len(rows),"full_success":sum(r["success"] for r in rows),
+      "requested_presses":sum(sum(map(len,r["requested_groups"])) for r in rows),
+      "expected_events":sum(r["score"]["expected"] for r in rows),
+      "matched_events":sum(len(r["score"]["matches"]) for r in rows),
+      "missing_events":sum(len(r["score"]["missing"]) for r in rows),"extra_events":sum(len(r["score"]["extras"]) for r in rows),
+      "black_key_targets":sum(t["black"] for t in reports),"white_key_targets":sum(not t["black"] for t in reports),
+      "digits_used":sorted(set(t["digit"] for t in reports)),"keys_used":sorted(set(t["midi"] for t in reports)),
+      "actual_on_yaw_min_deg":min(yaws,default=None),"actual_on_yaw_max_deg":max(yaws,default=None),
+      "min_abs_on_yaw_deg":min(map(abs,yaws),default=None),
+      "on_x_span_mm":1000*(max(t[0] for t in target_poses)-min(t[0] for t in target_poses)) if target_poses else None,
+      "on_y_span_mm":1000*(max(t[1] for t in target_poses)-min(t[1] for t in target_poses)) if target_poses else None,
+      "max_loaded_pose_error_mm":max(loaded,default=None),
+      "max_loaded_yaw_error_deg":max((t["loaded_yaw_error_deg"] for t in reports if t["loaded_yaw_error_deg"] is not None),default=None),
+      "max_ready_tip_error_mm":max((t["ready_tip_error_mm"] for t in reports),default=None),
+      "peak_N":max(r["peak_N"] for r in rows),"peak_total_N":max(r["peak_total_N"] for r in rows),
+      "force_breach_samples":sum(r["force_breach_samples"] for r in rows),"wrong_contacts":sum(r["wrong_contacts"] for r in rows),
+      "nonpad_contacts":sum(r["nonpad_contacts"] for r in rows),"inter_finger_contacts":sum(r["inter_finger_contacts"] for r in rows),
+      "all_rearmed":all(r["rearmed"] for r in rows),
+      "max_simultaneous_skew_ms":max(skew,default=None),"simultaneous_groups":len(skew),
+      "press_median_ms_after_ready":float(np.median(ons)) if ons else None,
+      "press_p95_ms_after_ready":float(np.percentile(ons,95)) if ons else None,
+      "release_median_ms":float(np.median(offs)) if offs else None,
+      "release_p95_ms":float(np.percentile(offs,95)) if offs else None}
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--policy",type=Path,required=True)
+    ap.add_argument("--out",type=Path,required=True);ap.add_argument("--suite",choices=("dev","test"),required=True)
+    ap.add_argument("--workers",type=int,default=6);a=ap.parse_args()
+    if a.out.exists():raise FileExistsError(a.out)
+    seed,number=(DEV_SEED,4) if a.suite=="dev" else (TEST_SEED,25)
+    cases=fixtures(seed,number);rows=[]
+    with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=(a.policy,)) as pool:
+        for r in pool.map(work,cases,chunksize=1):
+            rows.append(r)
+            if len(rows)%5==0:print(len(rows),"/",len(cases),flush=True)
+    summary=summarize(rows);per_mode={m:summarize([r for r in rows if r["mode"]==m]) for m in MODES}
+    json_write(a.out,{"schema":"openhand.piano.p4.v1","suite":a.suite,"seed":seed,
+        "policy_sha256":sha256(a.policy),"summary":summary,"per_mode":per_mode,"cases":rows,
+        "provenance":provenance(),"scope":"Physical palm xyz+yaw, five 4-axis articulated digits; analytical palm trajectory and finger assignment, reused learned fingertip depth policy; nominal simulation only."})
+    print(summary,{m:{k:v for k,v in s.items() if k in ("episodes","full_success","requested_presses","matched_events","wrong_contacts","nonpad_contacts","inter_finger_contacts","max_simultaneous_skew_ms")} for m,s in per_mode.items()},flush=True)
+if __name__=="__main__":main()
