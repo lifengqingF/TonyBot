@@ -228,13 +228,13 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
     common physical palm pose and nonzero actual yaw during each contact.
     """
-    p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[]
+    p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[];thumb_examples=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
     phase="setup";assign={}
@@ -322,11 +322,13 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                         if thumb_net is not None:
                             for ai,(d,_,_,_) in enumerate(group):
                                 if p.is_thumb(d):actions[ai]=float(thumb_net(obs_t[ai]).item())
-                    for (d,n,_,speed),action in zip(group,actions):
+                    for ai,((d,n,_,speed),action) in enumerate(zip(group,actions)):
+                        prev_pos=pos[d]
                         lim=speed*CONTROL_DT*1000 if active else .8
                         delta=float(np.clip(action,-lim,.8))*.001
                         if active and p._contact[n]>3.:delta=max(delta,.0003)
                         pos[d]=float(np.clip(pos[d]+delta,ztarget[d],zrest[d]))
+                        if record_thumb and p.is_thumb(d):thumb_examples.append((obs[ai],(pos[d]-prev_pos)*1000))
                         point=target[d].copy();point[2]=pos[d];p.set_digit(d,p.inverse(d,point))
                 old=len(p.events);step()
                 for d,n,_,_ in group:
@@ -367,7 +369,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows}
+        "motion":motion,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 
