@@ -481,7 +481,7 @@ class Bridge:
         p.set_palm(goal)
         if pitch0 is not None:p.set_pitch(0.)
         for d in FINGERS:p.set_digit(d,goalq[d])
-        stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
+        stable=0;early_handoff=False;ff_samples=0;ff_peak=0.;deadline_samples=[]
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_palm_brake",0.):p.set_palm(self.recovery_palm_command(goal,goal))
@@ -519,6 +519,13 @@ class Bridge:
             good=np.linalg.norm(err[:3])<.0005 and abs(err[3])<.009 and (pitch0 is None or abs(p.data.qpos[p.pitch_q])<.009) and all(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))<.018 for d in FINGERS)
             stable=stable+1 if good else 0
             if stable>=10:break
+            if handoff_deadline is not None and abs(p.data.time-handoff_deadline)<.026 and round(p.data.time/p.dt)%2==0:
+                deadline_samples.append(dict(t_rel_ms=1000*(p.data.time-handoff_deadline),
+                    xyz_error_mm=float(1000*np.linalg.norm(err[:3])),xyz_velocity_m_s=p.data.qvel[p.pv[:3]].tolist(),
+                    yaw_error_rad=float(err[3]),finger_errors_rad=[float(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))) for d in FINGERS],
+                    pitch_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,
+                    pitch_velocity_rad_s=float(p.data.qvel[p.pitch_v]) if pitch0 is not None else None,
+                    tip_clearance_mm=[float(1000*(p.data.site_xpos[p.tip[d]][2]-p.target(n)[2])) for d,n in enumerate((65,67,69,71,72))]))
             handoff_lead=float(getattr(p,"handoff_advance",0.))
             if handoff_deadline is not None and p.data.time>=handoff_deadline-max(.001,handoff_lead):
                 # Start the actual closed-loop key controller at its original
@@ -541,7 +548,7 @@ class Bridge:
         p.set_palm(goal)
         if phase=="cross":
             p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
-        self.moves.append(dict(pitch_peak_rad=pitch_peak,pitch_end_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
+        self.moves.append(dict(deadline_samples=deadline_samples,pitch_peak_rad=pitch_peak,pitch_end_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
         for yaw in ((.18,.14,.22,-.18) if fast else (-.18,)):
