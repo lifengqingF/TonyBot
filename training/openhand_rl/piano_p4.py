@@ -221,7 +221,7 @@ class MovingPiano(Piano):
                 if d is None or self.pad[d] not in (a,b):nonpad+=1
         return wrong,nonpad,inter,inter_peak
 
-def feasible_group_pose(p,group,mixed):
+def feasible_group_pose(p,group,mixed,reach_options=None):
     """Reachability and static collision check on independent planning data.
 
     Does not move/modify the live hand or keys. The actual transition and
@@ -229,6 +229,7 @@ def feasible_group_pose(p,group,mixed):
     """
     d0,n0,yaw,_=sorted(group,key=lambda t:t[0])[len(group)//2]
     options=(.060,.055,.052,.048) if len(group)==1 else (.045,.040,.037,.033,.050,.055) if any(p.is_thumb(d) for d,_,_,_ in group) else (.055,.050,.045,.040,.060)
+    if reach_options is not None:options=tuple(reach_options)
     target={d:p.target(n,mixed) for d,n,_,_ in group}
     for reach,offset in [(r,np.array([0.,0.,0.,0.])) for r in options]+(
         [(r,np.array([dx,dy,dz,0.])) for r in options for dx,dy,dz in
