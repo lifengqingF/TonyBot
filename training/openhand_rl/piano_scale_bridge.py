@@ -31,7 +31,7 @@ class Bridge:
     def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
         self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
-        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
         pose,reach=feasible_group_pose(p,g,False)
@@ -158,7 +158,12 @@ class Bridge:
         p=self.p;target0=p.target(65)+[0,0,.004];bottom=p.target(65)-[0,0,p.contact_depth(65,p.target(65)[1])]
         # Search a real intermediate posture: F thumb, middle tip left of F
         # and elevated. No claim that it can support a held E in this stage.
-        rng=np.random.default_rng(3);good=[]
+        rng=np.random.default_rng(3);good=[];sp,_=self.current()
+        base=np.array([.057230460033801174,-.017488419998319446,.08411628031302194,.2995177107490383])
+        base_m=np.array([.0167,.04065,.0791])
+        probe=mujoco.MjData(p.model) if self.cross_search else None
+        a_id=p.model.geom('finger_0_cmc_flex_link').id
+        b_id=p.model.geom('finger_1_mcp_link').id
         for k in range(70000):
             if k==0:
                 # Development waypoint only, still re-check actual start path
@@ -166,7 +171,11 @@ class Bridge:
                 pose=np.array([.057230460033801174,-.017488419998319446,.08411628031302194,.2995177107490383])
                 pose[0]+=self.cross_dx;pose[3]+=self.cross_dyaw
                 m=np.array([.0167,.04065,.0791])
+            elif k<=self.cross_search:
+                pose=base+rng.uniform(-1,1,4)*[.010,.010,.006,.13]
+                m=base_m+rng.uniform(-1,1,3)*[.009,.015,.012]
             else:
+                if good:break
                 pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.074,.088),rng.uniform(-.35,.35)])
                 m=p.target(64).copy();m[2]+=rng.uniform(.02,.065);m[1]=rng.uniform(.012,.076);m[0]=rng.uniform(-.006,.018)
             try:
@@ -182,12 +191,37 @@ class Bridge:
                             if qbottom[3]<.08:raise ValueError('thumb flex margin')
                 finally:p.roll_target=original
             except ValueError:continue
+            clearance=.0
+            if self.cross_search and k<=self.cross_search:
+                # Assess the thumb-CMC / parked-index gap throughout the
+                # future F key descent, including realistic small carriage
+                # tracking perturbations. Do not use key contact as a static
+                # rejection at the intended bottom of the pressed F.
+                clearance=.1
+                try:
+                    for dx in (0.,.0015,-.0015):
+                        test_pose=pose+np.array([dx,0.,0.,0.])
+                        probe.qpos[p.pq]=test_pose-ORIGIN;probe.qpos[p.roll_q]=p.roll_target
+                        for d in FINGERS:probe.qpos[p.fq[d]]=q[d]
+                        for u in (0.,.5,1.):
+                            point=target0+(bottom-target0)*u
+                            probe.qpos[p.fq[0]]=p.inverse(0,point,test_pose)
+                            mujoco.mj_forward(p.model,probe)
+                            dim=mujoco.mj_geomDistance(p.model,probe,a_id,b_id,.1,None)
+                            clearance=min(clearance,dim)
+                except ValueError:continue
+                if clearance<.0004:continue
             for arch in (self.cross_arch,.018,.028,.04,.055):
                 if self.path(pose,q,arch,phase="cross"):
-                    good.append((pose,q,arch,m));break
-            if good:break
+                    good.append((pose,q,arch,m,clearance));break
+            if good and not self.cross_search:break
         if not good:raise ValueError('no statically clear thumb-under route')
-        return min(good,key=lambda a:a[2])
+        if self.cross_search:
+            def cost(a):
+                travel=np.linalg.norm(a[0][:3]-sp[:3])+.03*abs(a[0][3]-sp[3])
+                return travel+.5*a[2]-2.*a[4]
+            return min(good,key=cost)[:4]
+        return min(good,key=lambda a:a[2])[:4]
     def move(self,goal,goalq,arch,seconds,phase,handoff_deadline=None):
         p=self.p;sp,sq=self.current();self.assign={};self.phase=phase
         if not self.path(goal,goalq,arch,phase=phase):raise ValueError('transition path rejected by static collision check')
@@ -248,8 +282,8 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018):
-        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0):
+        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
@@ -290,23 +324,23 @@ def init_worker(p1,short,thumb,wrist):
     w=policy_model();w.load_state_dict(torch.load(wrist,weights_only=True,map_location='cpu'));w.eval()
     NETS=(*nets,w)
 def worker(args):
-    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch,release_x,release_z,early_start,early_duration,release_boost,palm_ff,palm_ff_cap,palm_ff_damp,recovery_arch=args
-    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch,release_x,release_z,early_start,early_duration,release_boost,palm_ff,palm_ff_cap,palm_ff_damp,recovery_arch)
+    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch,release_x,release_z,early_start,early_duration,release_boost,palm_ff,palm_ff_cap,palm_ff_damp,recovery_arch,cross_search=args
+    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch,release_x,release_z,early_start,early_duration,release_boost,palm_ff,palm_ff_cap,palm_ff_damp,recovery_arch,cross_search)
     if i:r.pop('trace')
     return r
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');ap.add_argument('--early-yaw',type=float,default=0.);ap.add_argument('--recovery-prep',type=float,default=0.);ap.add_argument('--index-splay',type=float,default=0.);ap.add_argument("--index-lift",type=float,default=-.50);ap.add_argument("--cross-phase",type=float,default=0.);ap.add_argument("--cross-dx",type=float,default=0.);ap.add_argument("--cross-dyaw",type=float,default=0.);ap.add_argument("--cross-arch",type=float,default=.018);ap.add_argument("--release-x",type=float,default=0.);ap.add_argument("--release-z",type=float,default=0.);ap.add_argument("--early-start",type=float,default=.025);ap.add_argument("--early-duration",type=float,default=.12);ap.add_argument("--release-boost",type=float,default=0.);ap.add_argument("--palm-ff",type=float,default=0.);ap.add_argument("--palm-ff-cap",type=float,default=.008);ap.add_argument("--palm-ff-damp",type=float,default=0.);ap.add_argument("--recovery-arch",type=float,default=.018);a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');ap.add_argument('--early-yaw',type=float,default=0.);ap.add_argument('--recovery-prep',type=float,default=0.);ap.add_argument('--index-splay',type=float,default=0.);ap.add_argument("--index-lift",type=float,default=-.50);ap.add_argument("--cross-phase",type=float,default=0.);ap.add_argument("--cross-dx",type=float,default=0.);ap.add_argument("--cross-dyaw",type=float,default=0.);ap.add_argument("--cross-arch",type=float,default=.018);ap.add_argument("--release-x",type=float,default=0.);ap.add_argument("--release-z",type=float,default=0.);ap.add_argument("--early-start",type=float,default=.025);ap.add_argument("--early-duration",type=float,default=.12);ap.add_argument("--release-boost",type=float,default=0.);ap.add_argument("--palm-ff",type=float,default=0.);ap.add_argument("--palm-ff-cap",type=float,default=.008);ap.add_argument("--palm-ff-damp",type=float,default=0.);ap.add_argument("--recovery-arch",type=float,default=.018);ap.add_argument("--cross-search",type=int,default=0);a=ap.parse_args()
     rng=np.random.default_rng(a.seed);jobs=[];rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release,a.early_yaw,a.recovery_prep,a.index_splay,a.index_lift,a.cross_phase,a.cross_dx,a.cross_dyaw,a.cross_arch,a.release_x,a.release_z,a.early_start,a.early_duration,a.release_boost,a.palm_ff,a.palm_ff_cap,a.palm_ff_damp,a.recovery_arch))
+        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release,a.early_yaw,a.recovery_prep,a.index_splay,a.index_lift,a.cross_phase,a.cross_dx,a.cross_dyaw,a.cross_arch,a.release_x,a.release_z,a.early_start,a.early_duration,a.release_boost,a.palm_ff,a.palm_ff_cap,a.palm_ff_damp,a.recovery_arch,a.cross_search))
     paths=(a.p1,a.short,a.thumb,a.wrist)
     with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
             if (i+1)%5==0 or i+1==len(jobs):
-                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,early_yaw=a.early_yaw,recovery_prep=a.recovery_prep,index_splay=a.index_splay,index_lift=a.index_lift,cross_phase=a.cross_phase,cross_dx=a.cross_dx,cross_dyaw=a.cross_dyaw,cross_arch=a.cross_arch,release_x=a.release_x,release_z=a.release_z,early_start=a.early_start,early_duration=a.early_duration,release_boost=a.release_boost,palm_ff=a.palm_ff,palm_ff_cap=a.palm_ff_cap,palm_ff_damp=a.palm_ff_damp,recovery_arch=a.recovery_arch,rows=rows))
+                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,early_yaw=a.early_yaw,recovery_prep=a.recovery_prep,index_splay=a.index_splay,index_lift=a.index_lift,cross_phase=a.cross_phase,cross_dx=a.cross_dx,cross_dyaw=a.cross_dyaw,cross_arch=a.cross_arch,release_x=a.release_x,release_z=a.release_z,early_start=a.early_start,early_duration=a.early_duration,release_boost=a.release_boost,palm_ff=a.palm_ff,palm_ff_cap=a.palm_ff_cap,palm_ff_damp=a.palm_ff_damp,recovery_arch=a.recovery_arch,cross_search=a.cross_search,rows=rows))
 if __name__=='__main__':main()
