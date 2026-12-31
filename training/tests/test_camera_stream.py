@@ -16,3 +16,13 @@ def test_loopback_http_camera_default_off_and_toggle():
         assert not config({"enabled":False})["enabled"]
         assert status()["frames"]==0
     finally:m.close()
+
+def test_no_render_when_enabled_without_viewer():
+    m=CameraMonitor(port=0)
+    try:
+        class Data: time=1.
+        m.configure(enabled=True)
+        m.observe(None,Data(),"test")
+        s=m.status()
+        assert s["enabled"] and s["viewers"]==0 and not s["renderer_active"] and s["frames"]==0
+    finally:m.close()
