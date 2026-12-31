@@ -1,0 +1,37 @@
+{
+  "source": {
+    "git_commit": "bc3970169de4f478b9836b006d8af6a7fa105c81",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "default"
+  },
+  "gap": 0.325,
+  "seed": 20272000,
+  "count": 10,
+  "policy_sha256": [
+    "37eeb2b86cbde1fbef8826588a5af9ceddf7987348a15614a90a96272999a863",
+    "c76853f9400380249f234f47eda942b74de991ba796e160acb0f37fb330276b7",
+    "b816d1ec4230c0f8fd41ecb21271be9c5d510c4f4cc2431fc5f5c5d6e7bb7ba1",
+    "9fc30cf034d1c765e571ddb8fcde15b3b54160e0d234fd0bd6152e1fda361e67"
+  ],
+  "weights": [
+    0.0,
+    0.16503183875389787,
+    0.18732564846525596,
+    0.18364303761337222,
+    0.0,
+    0.0
+  ],
+  "score": 1319.9845039382712,
+  "passed": 10
+}
