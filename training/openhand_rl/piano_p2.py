@@ -134,7 +134,7 @@ def cadence(score):
 def trial(cues,net,params=PianoKeyParams(),speed=.16,base_y=BASE_Y,base_z=BASE_Z,
           notes=FINGER_NOTES,trace=False):
     p=MultiFingerPiano(params,notes,base_y,base_z)
-    pos=p.rest_z.copy();peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.;rows=[]
+    pos=p.rest_z.copy();peak=0.;peak_total=0.;wrong=nonpad=inter=breach=0;inter_peak=0.;rows=[]
     end=max(c.off for c in cues)+.45
     for i in range(round(end/p.dt)):
         t=i*p.dt
@@ -150,7 +150,7 @@ def trial(cues,net,params=PianoKeyParams(),speed=.16,base_y=BASE_Y,base_z=BASE_Z
                 pos[n]=float(np.clip(pos[n]+delta,p.target_z[n],p.rest_z[n]))
                 p.set_pose(n,pos[n])
         new=p.step()
-        cur=max(p._contact.values());peak=max(peak,cur);breach+=int(cur>CONTACT_CAP_N)
+        cur=max(p._contact.values());peak=max(peak,cur);peak_total=max(peak_total,sum(p._contact.values()));breach+=int(cur>CONTACT_CAP_N)
         w,b,c,f=p.contact_summary();wrong+=w;nonpad+=b;inter+=c;inter_peak=max(inter_peak,f)
         if trace and (i%5==0 or new):
             rows.append({"t":p.data.time,"fingers":[{"key":n,
@@ -164,7 +164,7 @@ def trial(cues,net,params=PianoKeyParams(),speed=.16,base_y=BASE_Y,base_z=BASE_Z
     interval_error,skew=cadence(score)
     correct=not(score["missing"] or score["extras"] or breach or wrong or nonpad or inter) and rearmed
     success=correct and interval_error<=MAX_INTERVAL_ERROR_MS and skew<=MAX_SYNC_MS
-    return dict(success=bool(success),physical_success=bool(correct),score=score,events=p.events,peak_N=peak,
+    return dict(success=bool(success),physical_success=bool(correct),score=score,events=p.events,peak_N=peak,peak_total_N=peak_total,
         force_breach_samples=breach,wrong_samples=wrong,nonpad_samples=nonpad,
         finger_collision_samples=inter,finger_collision_peak_N=inter_peak,rearmed=rearmed,
         max_interval_error_ms=interval_error,max_sync_skew_ms=skew,trace=rows)
