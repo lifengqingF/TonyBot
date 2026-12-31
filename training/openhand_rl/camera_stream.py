@@ -3,7 +3,8 @@
 The default is OFF; training observations/actions never consume rendered
 pixels. The monitor is a local loopback-only HTTP service. Rendering occurs
 on the physics thread and is throttled by wall clock; when disabled the
-renderer is closed and no image is generated. No audio or external upload.
+renderer is closed and no image is generated. With no connected viewer,
+rendering is suspended even when the switch remains enabled. No audio/upload.
 """
 from __future__ import annotations
 import io
@@ -26,8 +27,9 @@ const $=id=>document.getElementById(id);let showing=false;
 async function setConfig(values){const r=await fetch('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});if(!r.ok)throw Error(await r.text());display(await r.json())}
 function display(s){let on=s.enabled; $('toggle').setAttribute('aria-pressed',String(on));$('toggle').textContent=on?'Turn camera off':'Turn camera on';$('mode').textContent=on?'ON':'OFF';$('camera').value=s.view;
  if(on&&!showing){$('view').src='/stream?'+Date.now();$('view').hidden=false;showing=true}else if(!on&&showing){$('view').removeAttribute('src');$('view').hidden=true;showing=false}
- $('offtext').hidden=on;$('status').textContent='Training: '+s.phase+' · sim '+s.sim_time.toFixed(2)+'s\nFrames rendered: '+s.frames+' · renderer: '+(s.renderer_active?'active':'inactive')+(s.error?'\nRender error: '+s.error:'');}
+ $('offtext').hidden=on;$('status').textContent='Training: '+s.phase+' · sim '+s.sim_time.toFixed(2)+'s\nFrames rendered: '+s.frames+' · viewers: '+s.viewers+' · renderer: '+(s.renderer_active?'active':'inactive')+(s.error?'\nRender error: '+s.error:'');}
 $('toggle').onclick=()=>setConfig({enabled:$('toggle').getAttribute('aria-pressed')!=='true'}).catch(e=>$('status').textContent=e.message);
+$('view').onerror=()=>{showing=false};
 $('camera').onchange=()=>setConfig({view:$('camera').value}).catch(e=>$('status').textContent=e.message);
 async function poll(){try{let r=await fetch('/status',{cache:'no-store'});if(r.ok)display(await r.json())}catch(e){$('status').textContent='Training monitor unavailable.'}}
 setInterval(poll,1000);poll();
@@ -40,6 +42,7 @@ class CameraMonitor:
         self.width=width;self.height=height;self.period=1/fps
         self.enabled=threading.Event();self.stopping=threading.Event()
         self.cv=threading.Condition();self.frame=None;self.seq=0;self.frames=0
+        self.viewers=0;self.frame_sim_time=None;self.viewer_epoch=0
         self.phase="waiting";self.sim_time=0.;self.view="oblique";self.error=None
         self.renderer=None;self.model=None;self.renderer_active=False
         self.last_render=0.;self.last_status=0.;self.render_seconds=0.
@@ -58,8 +61,13 @@ class CameraMonitor:
                 if path=="/stream":
                     self.send_response(200);self.send_header("Content-Type","multipart/x-mixed-replace; boundary=frame")
                     self.send_header("Cache-Control","no-store");self.send_header("Connection","close")
-                    self.end_headers();self.close_connection=True
-                    seq=-1
+                    self.end_headers();self.close_connection=True;self.connection.settimeout(2.)
+                    with monitor.cv:
+                        if not monitor.enabled.is_set():return
+                        monitor.viewers+=1
+                        # A reconnect after zero viewers must wait for fresh physics.
+                        seq=monitor.seq
+                        monitor.cv.notify_all()
                     try:
                         while monitor.enabled.is_set() and not monitor.stopping.is_set():
                             with monitor.cv:
@@ -67,10 +75,17 @@ class CameraMonitor:
                                 if not monitor.enabled.is_set() or monitor.stopping.is_set():break
                                 frame=monitor.frame
                                 if monitor.seq==seq or frame is None:continue
-                                seq=monitor.seq
-                            self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(frame)).encode()+b"\r\n\r\n"+frame+b"\r\n")
+                                seq=monitor.seq;frame_time=monitor.frame_sim_time
+                            self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(frame)).encode()+b"\r\nX-Sim-Time: "+str(frame_time).encode()+b"\r\n\r\n"+frame+b"\r\n")
                             self.wfile.flush()
                     except (ConnectionError,OSError):pass
+                    finally:
+                        with monitor.cv:
+                            monitor.viewers-=1
+                            if not monitor.viewers:
+                                monitor.frame=None;monitor.frame_sim_time=None
+                                monitor.seq+=1;monitor.viewer_epoch+=1
+                            monitor.cv.notify_all()
                     return
                 return self.send_data(b'{"error":"not found"}',404)
             def do_POST(self):
@@ -93,13 +108,14 @@ class CameraMonitor:
         with self.cv:
             return {"enabled":self.enabled.is_set(),"renderer_active":self.renderer_active,
                 "view":self.view,"phase":self.phase,"sim_time":self.sim_time,
-                "frames":self.frames,"render_seconds":self.render_seconds,"error":self.error}
+                "frames":self.frames,"render_seconds":self.render_seconds,"error":self.error,
+                "viewers":self.viewers,"frame_sim_time":self.frame_sim_time}
     def configure(self,enabled=None,view=None):
         with self.cv:
             if view is not None:self.view=view
             if enabled is not None:
                 if enabled:self.error=None;self.enabled.set()
-                else:self.enabled.clear();self.frame=None;self.seq+=1
+                else:self.enabled.clear();self.frame=None;self.frame_sim_time=None;self.seq+=1;self.viewer_epoch+=1
             self.cv.notify_all()
     def _close_renderer(self):
         # Must run in the same thread that opened the GL context.
@@ -111,7 +127,10 @@ class CameraMonitor:
         if now-self.last_status>.20:
             with self.cv:self.phase=str(phase);self.sim_time=float(data.time)
             self.last_status=now
-        if not self.enabled.is_set():
+        with self.cv:
+            demand=self.enabled.is_set() and self.viewers>0
+            viewer_epoch=self.viewer_epoch
+        if not demand:
             if self.renderer is not None:self._close_renderer()
             return
         if now-self.last_render<self.period:return
@@ -135,8 +154,9 @@ class CameraMonitor:
             out=io.BytesIO();Image.fromarray(pixels).save(out,format="JPEG",quality=78)
             with self.cv:
                 # OFF may have been requested while rendering.
-                if self.enabled.is_set():
+                if self.enabled.is_set() and self.viewers>0 and self.viewer_epoch==viewer_epoch:
                     self.frame=out.getvalue();self.frames+=1;self.seq+=1;self.render_seconds+=time.perf_counter()-now
+                    self.frame_sim_time=float(data.time)
                     self.cv.notify_all()
         except Exception as error:
             self._close_renderer()

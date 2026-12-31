@@ -1,0 +1,8 @@
+{
+  "scope": "Cloud Linux EGL actual MuJoCo integration after camera demand guard, not deployed Windows instance. Same frozen digit weights used in T5 validation.",
+  "no_viewer_no_frames": true,
+  "disconnect": {"first_frame_sim_time": 0.024, "reconnect_frame_sim_time": 0.129, "frames_at_disconnect": 3, "frames_after_idle": 3, "sim_time_at_disconnect": 0.074, "sim_time_after_idle": 0.112, "renderer_active_after_idle": false},
+  "pinned_run": {"seed": 20270144, "groups": 4, "events": 12, "presses": 6, "identical_events": true, "identical_timestamps": true, "sim_seconds": 7.975, "off_wall_s": 3.4545, "toggle_wall_s": 5.2132, "rendered_frames": 25, "received_frames": 25},
+  "unit_tests": "2 passed",
+  "note": "Single wall-clock comparison only; rendering increases compute while active. Disconnect releases renderer on next physics observe when HTTP disconnect detected. No new policy training, no changes to physics."
+}
