@@ -49,3 +49,16 @@ def test_delivered_frame_no_hidden_truth_and_bounded_commands():
     assert commands[-1][2][1]==pytest.approx(-.55)
     assert adapter.range_clip_count==1
     with pytest.raises(RuntimeError):adapter.step()
+
+def test_stiffness_estimator_only_uses_measurement_and_gates():
+    from openhand_rl.piano_spool_tendon import CableStiffnessEstimator
+    est=CableStiffnessEstimator(2,2400.)
+    x=np.array([.001,.001]);z=np.zeros(2);t=np.array([2.,2.8]);mask=np.array([True,True])
+    for _ in range(500):est.update(x,z,t,0.,.001,mask)
+    assert np.allclose(est.value,[2000.,2800.],atol=3)
+    assert np.all(est.samples==500)
+    old=est.value.copy()
+    est.update(x,np.array([.01,.01]),t,0.,.001,mask)
+    est.update(x,z,t,.1,.001,mask)
+    est.update(x,z,np.zeros(2),0.,.001,mask)
+    assert np.array_equal(est.value,old)

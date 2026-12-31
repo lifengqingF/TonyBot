@@ -47,6 +47,29 @@ class SpoolParams:
             motor_stall_Nm=float(rng.uniform(.115,.145)),motor_no_load_rads=float(rng.uniform(65,85)),
             joint_friction_Nm=float(rng.uniform(.0005,.0011)),gravity_comp=float(rng.uniform(.85,.95)))
 
+class CableStiffnessEstimator:
+    """Per-cable effective stiffness inferred from measured encoders/tension.
+
+    A known nominal zero-length reference is assumed; machine homing and
+    calibration must establish that reference. Reject dynamic/slack samples
+    and large wrist pitch where uncertain routing biases the estimate.
+    """
+    def __init__(self,count,nominal):
+        self.value=np.full(count,nominal,dtype=float)
+        self.variance=np.zeros(count)
+        self.samples=np.zeros(count,dtype=int)
+    def update(self,extension,rate,tension,pitch,dt,mask,damping=1.8):
+        valid=(np.asarray(mask)&(extension>.00065)&(tension>1.5)&
+               (np.abs(rate)<.003)&(abs(pitch)<.035))
+        observed=np.divide(tension-damping*rate,extension,out=self.value.copy(),where=extension>.00065)
+        valid&=(observed>1450.)&(observed<3600.)&np.isfinite(observed)
+        residual=np.clip(observed-self.value,-600.,600.)
+        a=1.-np.exp(-dt/.085)
+        self.value[valid]=np.clip(self.value[valid]+a*residual[valid],1700.,3200.)
+        self.variance[valid]=(1.-a)*self.variance[valid]+a*residual[valid]**2
+        self.samples[valid]+=1
+        return self.value
+
 def digit_names(d):
     return THUMB_JOINTS if d==0 else ('splay',*JOINTS)
 
@@ -84,8 +107,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.,spool_velocity_ff=0.,thumb_tension_gain=0.):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.spool_velocity_ff=float(spool_velocity_ff);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch);self.thumb_tension_gain=float(thumb_tension_gain);self.max_thumb_tension_correction=0.
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.,payout_compensation=False,payout_gain=1.,pitch_reaction_gain=0.,spool_velocity_ff=0.,thumb_tension_gain=0.,estimate_stiffness=False):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.payout_compensation=bool(payout_compensation);self.payout_gain=float(payout_gain);self.pitch_reaction_gain=float(pitch_reaction_gain);self.spool_velocity_ff=float(spool_velocity_ff);self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch);self.thumb_tension_gain=float(thumb_tension_gain);self.max_thumb_tension_correction=0.;self.estimate_stiffness=bool(estimate_stiffness);self.stiffness_estimator=None
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
         qidx=[int(q) for d in self.driven for q in self.fq[d]]
         vidx=[int(v) for d in self.driven for v in self.fv[d]]
@@ -109,6 +132,7 @@ class SpoolTendonPiano(TendonPiano):
                 moments.append(sign*radius);routes.append(sign*wrist_route(tag,spool,pitch))
         for k in ('tids','pulls','motors','spq','spv'):setattr(self,k,np.array(getattr(self,k),int))
         self.cable_moment=np.array(moments,float);self.wrist_route=np.array(routes,float)
+        self.thumb_cable_mask=np.repeat(np.isin(self.driven_q,self.fq[0]),2) if 0 in self.driven else np.zeros(len(self.spq),dtype=bool)
         self.kp=self.model.actuator_gainprm[self.proxy,0].copy()*spool.joint_kp_scale
         self.kd=-self.model.actuator_biasprm[self.proxy,2].copy()*spool.joint_kd_scale
         if pitch and spool.pitch_kp_scale is not None:self.kp[-1]=self.model.actuator_gainprm[self.pitch_proxy,0]*spool.pitch_kp_scale
@@ -186,13 +210,21 @@ class SpoolTendonPiano(TendonPiano):
         # Cable force acts on BOTH physical hinges through the fixed tendon.
         d.ctrl[self.pulls]=-tension
         payout=self.payout_gain*control_route*obs['pitch'] if self.payout_compensation else 0.
-        desire_spool=(pair/cs.cable_stiffness-self.cable_moment*np.repeat(q,2)-payout)/cs.spool_radius
+        control_stiffness=cs.cable_stiffness
+        if self.estimate_stiffness:
+            if self.stiffness_estimator is None:
+                self.stiffness_estimator=CableStiffnessEstimator(len(self.spq),cs.cable_stiffness)
+            # Only delivered encoder samples, nominal geometry and measured
+            # tension, not d.ten_length, d.ten_velocity, or actual s.
+            extension=cs.spool_radius*obs['spq']+self.cable_moment*np.repeat(q,2)+control_route*obs['pitch']
+            rate=cs.spool_radius*obs['spv']+self.cable_moment*np.repeat(v,2)+control_route*(v[-1] if self.pitch_enabled else 0.)
+            control_stiffness=self.stiffness_estimator.update(extension,rate,obs['tension'],obs['pitch'],self.dt,self.thumb_cable_mask,cs.cable_damping)
+        desire_spool=(pair/control_stiffness-self.cable_moment*np.repeat(q,2)-payout)/cs.spool_radius
         if self.thumb_tension_gain and 0 in self.driven:
             # Correct differences between requested and independently measured
             # cable tension; do not inspect hidden stiffness or actual key
             # state. Clamp additional takeup to 0.6 mm (0.12 rad at 5mm).
-            mask=np.repeat(np.isin(self.driven_q,self.fq[0]),2)
-            correction=np.clip(self.thumb_tension_gain*(pair-obs['tension'])/(cs.cable_stiffness*cs.spool_radius),-.12,.12)*mask
+            correction=np.clip(self.thumb_tension_gain*(pair-obs['tension'])/(control_stiffness*cs.spool_radius),-.12,.12)*self.thumb_cable_mask
             desire_spool+=correction
             self.max_thumb_tension_correction=max(self.max_thumb_tension_correction,float(np.max(np.abs(correction))))
         w=obs['spv'];position=obs['spq']
@@ -223,7 +255,7 @@ class SpoolTendonPiano(TendonPiano):
         return events
 
     def drive_report(self):
-        return dict(params=asdict(self.spool),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,spool_velocity_ff=self.spool_velocity_ff,thumb_tension_gain=self.thumb_tension_gain,max_thumb_tension_correction_rad=self.max_thumb_tension_correction,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
+        return dict(params=asdict(self.spool),estimate_stiffness=self.estimate_stiffness,estimated_thumb_stiffness_N_m=None if self.stiffness_estimator is None else self.stiffness_estimator.value[self.thumb_cable_mask].tolist(),estimated_thumb_stiffness_residual_N_m=None if self.stiffness_estimator is None else np.sqrt(self.stiffness_estimator.variance[self.thumb_cable_mask]).tolist(),stiffness_samples=None if self.stiffness_estimator is None else self.stiffness_estimator.samples[self.thumb_cable_mask].tolist(),driven=self.driven,pitch_enabled=self.pitch_enabled,payout_compensation=self.payout_compensation,payout_gain=self.payout_gain,pitch_reaction_gain=self.pitch_reaction_gain,spool_velocity_ff=self.spool_velocity_ff,thumb_tension_gain=self.thumb_tension_gain,max_thumb_tension_correction_rad=self.max_thumb_tension_correction,max_wrist_route_radius_m=float(np.max(np.abs(self.wrist_route))),physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
             min_tension_N=self.min_tension,max_tension_N=self.max_tension,max_proxy_force=self.max_proxy_force,
             tendon_torque_max_error_Nm=self.torque_mismatch,max_motor_torque_Nm=self.max_motor_torque,
             max_spool_speed_rads=self.max_spool_speed,max_spool_travel_rad=self.max_spool_travel,

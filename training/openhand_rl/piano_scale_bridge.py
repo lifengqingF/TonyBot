@@ -79,7 +79,7 @@ class Bridge:
     def control(self,active):
         p=self.p;ds=list(self.assign);obs=[];targets={};rest={};low={}
         if hasattr(p,"set_active_control"):p.set_active_control(active,self.assign.get(active))
-        measured_force={}
+        measured_force={};measured_depth={};measured_velocity={}
         for d in ds:
             n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004+.001*self.group_hover+(.001*(self.recovery_thumb_lift+self.thumb_hover) if d==0 else 0.)
             low[d]=targets[d][2]-p.contact_depth(n,targets[d][1])*(1.065 if d!=0 else 1.)
@@ -88,7 +88,7 @@ class Bridge:
                 q,v,tip,depth,velocity,force=p.measure(d,n)
             else:
                 q,v,tip,depth,velocity,force=p.data.qpos[p.flex_q[d]],p.data.qvel[p.flex_v[d]],p.data.site_xpos[p.tip[d]][2],p.depth_m(n),p.velocity_m_s(n),p._contact[n]
-            measured_force[d]=force
+            measured_force[d]=force;measured_depth[d]=depth;measured_velocity[d]=velocity
             obs.append([float(d==active),.12/.2,(self.pos[d]-low[d])/.014,(rest[d]-self.pos[d])/.014,(tip-rest[d])/.014,
                 *q,*(v/10),depth/.01,velocity/.25,force/4])
         with torch.no_grad():
@@ -98,6 +98,13 @@ class Bridge:
         for d,a in zip(ds,actions):
             lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
             if d==active and measured_force[d]>3:delta=max(delta,.0003)
+            if d==active and d==0 and getattr(p,'thumb_guard',False):
+                # Slow the last part of the downward command based solely on
+                # delivered key depth, closure velocity and contact load.
+                depth=measured_depth[d];speed=measured_velocity[d];load=measured_force[d]
+                if depth>.0055 and speed>.035:delta=max(delta,-.00025)
+                if depth>.0075 and load>2.2:delta=max(delta,0.)
+                if load>2.8:delta=max(delta,.00018)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
     def coordinate_approach(self,t,cmd_on,n):
         """Phase-gated learned residual over the validated actuator stack.
