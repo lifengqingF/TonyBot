@@ -66,3 +66,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 800ms independent seed20278100 sourcee9622d2, **40/40 strict**, 320 actual on/off, no wrong/nonpad/interdigit/force contact, all rearmed. Measured velocity damping eliminated recovery touchdown without relaxing gate. Same frozen weights; precise command in docs/07-reproduction.md. Next 750ms with these constraints.
 
 750ms with 800ms validated recovery damping (seed20278200), 5/8 strict. Three F prep deadline failures 6–12ms late, no physical contact faults. Actual cross pitch peaks .117–.146rad and delayed settle; try smaller cross pitch reference while retaining robust clearance planner and fixed note clocks. Recovery pitch remains .05.
+
+750ms smaller crossover pitch reference .07, dev seed20278300 7/8 strict, one F preparation deadline missed20ms; no actual contact faults. Actual final residual small but measured pitch velocity settling can delay start. Next permit overlapping F preparation only if bounded measured pose and short nominal CAD prediction prove a collision-free approach; fixed command deadline/note clocks and true contact/force gates remain unchanged.
