@@ -123,3 +123,9 @@ python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --suite nomin
 python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v5 --suite stress
 ```
 训练 seed58101；独立开发 seed58102（12）；预注册新名义 seed20270104（20例全部完整序列，固定轮换正负角，包含90°），压力 seed20004（10）。名义成功门槛≥16/20序列且0掉落或unsafe，后续阶段未执行计入分母失败；成功时间含受控旋转和规定2秒保持。
+
+V5.1 下放稳定性实验：V5名义19/20完整序列，其中一次下降阶段仍有约5.9N接触力但离地过早低于8mm，触发保守失败判据。保留全部物理、安全与成功标准。独立开发 seed58103 的5.5N下放19/20、6.5N + 0–0.5N语义位移自适应补偿20/20、零掉落或超限，作为新教师；不使用首批留出案例训练。新训练 seed58104，重新预注册 nominal seed20270105、stress seed20005，并与旧模型同场景对比。
+```bash
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v51 --train --episodes 80 --epochs 60 --train-seed 58104 --release-force 6.5 --release-compensation .5
+python -m openhand_rl.five_wrist_train --out ../runs/five-wrist-v51 --suite nominal --seed 20270105 --release-force 6.5 --release-compensation .5 --compare ../runs/five-wrist-v5-20261231/policy.pt
+```

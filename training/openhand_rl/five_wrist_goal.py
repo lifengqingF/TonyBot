@@ -185,13 +185,14 @@ class FiveWristEnv(gym.Env):
         return self._obs(),float(reward),self._done,False,self.info(success,failure)
     def close(self):self.plant=None
 
-def teacher_targets(o):
+def teacher_targets(o,release_force=5.5,release_compensation=0.):
     """Target setpoints + normalized wrist rate; no hidden scenario parameters."""
     g=int(np.argmax(o["goal"]));ph=int(np.argmax(o["phase"]))
-    total=(4.5,6.5,6.5,5.5)[g]
+    total=(4.5,6.5,6.5,release_force)[g]
     # Local geometry feedback from two semantic samples: front vertical center.
     sem=o["semantics"];dz=(sem[348+2]-sem[2])*.15
     if g in (1,2):total+=.25*float(np.clip(-dz/.0004,0,1))
+    if g==3 and ph==5:total+=release_compensation*float(np.clip(-dz/.0003,0,1))
     f=np.full(5,total/5/FORCE_TARGET_SCALE,dtype=np.float32)
     d=np.full(5,0. if ph==6 else .014/MAX_DRIVE,dtype=np.float32)
     err=float(o["proprio"][16])*WRIST_RANGE
