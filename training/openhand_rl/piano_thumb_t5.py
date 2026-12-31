@@ -17,8 +17,8 @@ from .piano_p4 import KEY_MIN,KEY_MAX,run_groups
 from .piano_thumb_t4 import fixtures,t4_summary,load
 from .common import json_write,sha256,provenance
 
-DEV_SEED=20270140
-FINAL_SEEDS=(20270141,20270142,20270143)
+DEV_SEED=20270144
+FINAL_SEEDS=(20270145,20270146,20270147)
 FINAL_GROUPS=160
 DEV_GROUPS=30
 

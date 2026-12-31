@@ -233,7 +233,7 @@ def feasible_group_pose(p,group,mixed):
     for reach,offset in [(r,np.array([0.,0.,0.,0.])) for r in options]+(
         [(r,np.array([dx,dy,dz,0.])) for r in options for dx,dy,dz in
          ((0.,-.004,0.),(0.,.004,0.),(-.003,0.,0.),(.003,0.,0.),(0.,0.,-.004),(0.,0.,.004),
-          (0.,-.004,-.003),(0.,.004,-.003),(0.,-.006,.002))] if mixed else []):
+          (0.,-.004,-.003),(0.,.004,-.003),(0.,-.006,.002))] if mixed or any(p.is_thumb(d) for d,_,_,_ in group) else []):
         if mixed:
             roots=[target[d][:2]-[0,reach]-rot(yaw)@p.root_offset(d)[:2] for d,n,_,_ in group]
             goal=np.r_[np.mean(roots,axis=0),np.mean([p.geometry[n].top_z_m+.04-p.root_offset(d)[2] for d,n,_,_ in group]),yaw]
@@ -250,6 +250,14 @@ def feasible_group_pose(p,group,mixed):
             bottom2=bottom.copy();loaded=goal.copy();loaded[2]+=.0017 if len(group)>2 else .0008
             try:
                 qmap[d]=p.inverse(d,rest,goal);p.inverse(d,bottom,goal);p.inverse(d,bottom2,loaded)
+                if p.is_thumb(d):
+                    # Screen the actual deepest commanded tip, not just nominal dip.
+                    # Preserve flex headroom under measured palm deflection.
+                    low=target[d].copy();low[2]-=p.contact_depth(n,rest[1])*(1.065 if mixed else 1.)
+                    dz=.0022 if len(group)>2 else .0012
+                    for dx,dy in ((0.,0.),(.0005,0.),(-.0005,0.),(0.,.0005),(0.,-.0005)):
+                        q=p.inverse(d,low,goal+np.array([dx,dy,dz,0.]))
+                        if q[3]<.075:raise ValueError("thumb flex headroom below planned margin")
             except ValueError:
                 feasible=False;break
         if not feasible:continue
@@ -432,7 +440,9 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
     grouped={}
     for event in score["matches"]:
         if event["type"]=="key_on":grouped.setdefault(round(event["cue_s"],8),[]).append(event["actual_s"])
-    max_skew=max((1000*(max(x)-min(x)) for x in grouped.values() if len(x)>1),default=0.)
+    # Events occur on integer physics ticks; subtract ticks before converting
+    # to milliseconds, avoiding a false 20.0000000001 ms gate rejection.
+    max_skew=max((round(max(x)/p.dt)-round(min(x)/p.dt) for x in grouped.values() if len(x)>1),default=0)*p.dt*1000
     success=bool(max_skew<=20. and failed is None and len(reports)==sum(map(len,groups)) and pose_ok and
         not(score["missing"] or score["extras"] or wrong or nonpad or inter or breach) and rearmed)
     return {"success":success,"failure":failed,"score":score,"events":p.events,"targets":reports,
