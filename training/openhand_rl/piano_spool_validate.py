@@ -33,9 +33,9 @@ def axis_case(plant,axis):
     ok=bool(max(err)<.03 and np.max(abs(returned-q0))<.03 and not(wrong or inter) and report_ok(report))
     return dict(success=ok,axis=axis,goal=goal.tolist(),end=end.tolist(),returned=returned.tolist(),start=q0.tolist(),max_other_axis_error=maxerr,first_within_20mrad_s=settle,wrong=wrong,inter=inter,drive=report,trace=p.tendon_rows)
 
-def key_case(params,spool,yaw,seed,count,lead_on,lead_off):
+def key_case(params,spool,yaw,seed,count,lead_on,lead_off,depth_margin):
     p1,short,thumb,roll=b.NETS
-    factory=lambda pp,rr:SpoolTendonPiano(pp,roll_net=rr,spool=spool,driven=(1,))
+    factory=lambda pp,rr:SpoolTendonPiano(pp,roll_net=rr,spool=spool,driven=(1,),depth_margin_mm=depth_margin)
     r=b.Bridge(p1,short,thumb,roll,params,seed,initial_yaw=yaw,plant_factory=factory);p=r.p
     r.assign={1:62};r.pos={1:r.pos[1]}
     failed=None
@@ -53,10 +53,10 @@ def key_case(params,spool,yaw,seed,count,lead_on,lead_off):
         drive=report,trace=p.tendon_rows,collisions=r.collisions,hand_trace=r.trace)
 
 def worker(args):
-    i,seed,params,spool,yaw,mode,repeat,lead_on,lead_off=args
+    i,seed,params,spool,yaw,mode,repeat,lead_on,lead_off,depth_margin=args
     if mode=='axis':
         r=axis_case(SpoolTendonPiano(params,roll_net=b.NETS[3],spool=spool,driven=(1,)),i%4)
-    else:r=key_case(params,spool,yaw,seed,repeat,lead_on,lead_off)
+    else:r=key_case(params,spool,yaw,seed,repeat,lead_on,lead_off,depth_margin)
     if i:r.pop('trace');r.pop('hand_trace',None)
     return r
 
@@ -64,17 +64,17 @@ def main():
     a=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
     a.add_argument('--seed',type=int,required=True);a.add_argument('--count',type=int,default=4);a.add_argument('--workers',type=int,default=4)
-    a.add_argument('--mode',choices=['axis','key'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true');a.add_argument('--joint-kp',type=float);a.add_argument('--joint-kd',type=float);a.add_argument('--spool-kp',type=float);a.add_argument('--spool-kd',type=float);a.add_argument('--lead-on',type=float,default=.105);a.add_argument('--lead-off',type=float,default=.055)
+    a.add_argument('--mode',choices=['axis','key'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true');a.add_argument('--joint-kp',type=float);a.add_argument('--joint-kd',type=float);a.add_argument('--spool-kp',type=float);a.add_argument('--spool-kd',type=float);a.add_argument('--lead-on',type=float,default=.105);a.add_argument('--lead-off',type=float,default=.055);a.add_argument('--depth-margin',type=float,default=0.)
     cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);jobs=[];rows=[]
     for i in range(cfg.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
         spool=SpoolParams.sample(rng) if cfg.randomize else SpoolParams()
         spool=replace(spool,**{k:v for k,v in [('joint_kp_scale',cfg.joint_kp),('joint_kd_scale',cfg.joint_kd),('spool_kp',cfg.spool_kp),('spool_kd',cfg.spool_kd)] if v is not None})
-        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.mode,cfg.repeat,cfg.lead_on,cfg.lead_off))
+        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.mode,cfg.repeat,cfg.lead_on,cfg.lead_off,cfg.depth_margin))
     paths=(cfg.p1,cfg.short,cfg.thumb,cfg.wrist)
     with ProcessPoolExecutor(max_workers=cfg.workers,initializer=b.init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r.get('failure'),r.get('axis'),r.get('errors_ms'),r.get('max_other_axis_error'),r['wrong'],r['inter'],r['drive']['max_proxy_force'],r['drive']['max_tension_N'],flush=True)
-    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,mode=cfg.mode,count=cfg.count,repeat=cfg.repeat,lead_on=cfg.lead_on,lead_off=cfg.lead_off,randomize=cfg.randomize,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
+    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,mode=cfg.mode,count=cfg.count,repeat=cfg.repeat,lead_on=cfg.lead_on,lead_off=cfg.lead_off,depth_margin_mm=cfg.depth_margin,randomize=cfg.randomize,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
 if __name__=='__main__':main()

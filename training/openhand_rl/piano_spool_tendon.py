@@ -64,8 +64,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams()):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven)
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool))
         self.driven_q=np.concatenate([self.fq[d] for d in self.driven])
         self.driven_v=np.concatenate([self.fv[d] for d in self.driven])
@@ -88,6 +88,9 @@ class SpoolTendonPiano(TendonPiano):
         self.model.dof_frictionloss[self.driven_v]+=spool.joint_friction_Nm
         for d in self.driven:
             for body in self.links[d]:self.model.body_gravcomp[body]=spool.gravity_comp
+
+    def depth_compensation(self,d):
+        return .001*self.depth_margin_mm if d in self.driven else 0.
 
     def reset_metrics(self):
         self.min_tension=float('inf');self.max_tension=0.;self.max_proxy_force=0.;self.torque_mismatch=0.

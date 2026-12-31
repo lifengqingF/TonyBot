@@ -70,6 +70,7 @@ class Bridge:
         for d in ds:
             n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004
             low[d]=targets[d][2]-p.contact_depth(n,targets[d][1])*(1.065 if d!=0 else 1.)
+            if hasattr(p,"depth_compensation"):low[d]-=p.depth_compensation(d)
             if hasattr(p,'measure'):
                 q,v,tip,depth,velocity,force=p.measure(d,n)
             else:
