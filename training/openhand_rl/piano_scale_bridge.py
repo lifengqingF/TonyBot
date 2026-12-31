@@ -67,6 +67,7 @@ class Bridge:
                 events=ev,contacts=[dict(key=n,force=p._contact[n],depth=p.depth_m(n)) for n in p.notes if p._contact[n]>.001]))
     def control(self,active):
         p=self.p;ds=list(self.assign);obs=[];targets={};rest={};low={}
+        if hasattr(p,"set_active_control"):p.set_active_control(active,self.assign.get(active))
         measured_force={}
         for d in ds:
             n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004

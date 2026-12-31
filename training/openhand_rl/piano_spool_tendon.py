@@ -73,8 +73,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.pitch_enabled=bool(pitch)
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None,thumb_force_ff=0.):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.thumb_force_ff=thumb_force_ff;self.active_control=None;self.filtered_key_force=0.;self.pitch_enabled=bool(pitch)
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
         qidx=[int(q) for d in self.driven for q in self.fq[d]]
         vidx=[int(v) for d in self.driven for v in self.fv[d]]
@@ -109,6 +109,9 @@ class SpoolTendonPiano(TendonPiano):
         if not self.pitch_enabled or abs(rad)>.50:raise ValueError("wrist pitch unavailable/out of range")
         self.data.ctrl[self.pitch_proxy]=rad
 
+    def set_active_control(self,d,n):
+        self.active_control=(d,n) if d is not None else None
+
     def depth_compensation(self,d):
         return .001*(self.thumb_margin_mm if d==0 and self.thumb_margin_mm is not None else self.depth_margin_mm) if d in self.driven else 0.
 
@@ -130,7 +133,21 @@ class SpoolTendonPiano(TendonPiano):
         s=self.spool;d=self.data
         q=d.qpos[self.driven_q];v=d.qvel[self.driven_v];target=d.ctrl[self.proxy]
         # Joint-side PD requests a differential tension; it applies no torque.
-        requested=np.clip(self.kp*(target-q)-self.kd*v,-self.tau_cap,self.tau_cap)
+        requested=self.kp*(target-q)-self.kd*v
+        if self.thumb_force_ff and self.active_control is not None and self.active_control[0]==0 and 0 in self.driven:
+            digit,n=self.active_control
+            # Load compensation from actual key force and fingertip Jacobian.
+            # This is a REQUEST for differential cable tension; actual torque
+            # still passes through spool motor, spring and unilateral cable.
+            f=min(.9,max(0.,self._contact[n]))
+            self.filtered_key_force+=(f-self.filtered_key_force)*(1-np.exp(-self.dt/.008))
+            jac=np.zeros((3,self.model.nv));mujoco.mj_jacSite(self.model,d,jac,None,self.tip[digit])
+            load=-jac[2,self.driven_v]*self.filtered_key_force*self.thumb_force_ff
+            mask=np.isin(self.driven_v,self.fv[0])
+            if self.pitch_enabled:mask|=self.driven_v==self.pitch_v
+            requested+=load*mask
+        else:self.filtered_key_force=0.
+        requested=np.clip(requested,-self.tau_cap,self.tau_cap)
         pair=np.column_stack((s.preload_N+np.maximum(0.,-requested/np.abs(self.cable_moment[::2])),
                               s.preload_N+np.maximum(0.,requested/np.abs(self.cable_moment[::2])))).ravel()
         pair=np.clip(pair,0.,s.max_tension_N)
