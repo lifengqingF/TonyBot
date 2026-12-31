@@ -16,7 +16,7 @@ Prototype failures preserved in thumb-t2-dev.
 Final source 0fceec13f9dcf6f0c8fcc2c71a7694c36dbeb61b, 100/100 physical
 teacher episodes, 74000 actual observations/applied gap increments,
 70 epochs, MSE .0009571→.0003741. Separate pinch model SHA256
-. Train seed20270126; fresh dev seed20270127 24/24;
+06d559e49da1877947102a505a3e17a6ccc7ba7a5f4488d18cb17ad77a9346ac. Train seed20270126; fresh dev seed20270127 24/24;
 independent held-out seed20270128 100/100 complete pinch-lift-hold-lower-
 release, actual lift minimum28.546mm, median28.798mm. Hold600/600
 physics samples in every test, max object/palm relative drift1.335mm;
