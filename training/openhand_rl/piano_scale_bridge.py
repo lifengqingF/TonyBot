@@ -115,9 +115,11 @@ class Bridge:
         if not getattr(p,'clearance_guard',False):return
         if not hasattr(self,'_guard_probe'):
             self._guard_probe=mujoco.MjData(p.model)
-            self._guard_pairs=[(p.model.geom(a).id,p.model.geom(b).id) for a,b in (
-                ('finger_0_cmc_flex_link','finger_1_mcp_link'),
-                ('finger_1_mcp_link','finger_2_pip_link')) if p.model.geom(a).id>=0 and p.model.geom(b).id>=0]
+            # Include every index geometry versus *all* other finger
+            # geometry, not just the two interfaces seen in prior failures.
+            # A local correction must not simply trade one collision for another.
+            self._guard_pairs=[(a,b) for a,owner_a in p.owner.items() for b,owner_b in p.owner.items()
+                               if owner_a==1 and owner_b!=1]
             self._guard_offset=0.
         probe=self._guard_probe;ix=p.fq[1][0]
         # Relative hand geometry: forecast flex/splay and pitch from delivered
@@ -136,11 +138,11 @@ class Bridge:
         neutral=clearance(0.)
         candidate=0.
         if min(current,neutral)<.0035:
-            offsets=[-.08,-.04,0.,.04,.08]
+            offsets=[-.05,-.025,0.,.025,.05]
             scored=[(clearance(x)-.002*abs(x),x) for x in offsets]
             candidate=max(scored)[1]
-            if clearance(candidate)<neutral+.00015:candidate=0.
-        self._guard_offset+=float(np.clip(candidate-self._guard_offset,-.025,.025))
+            if clearance(candidate)<neutral+.00025:candidate=0.
+        self._guard_offset+=float(np.clip(candidate-self._guard_offset,-.012,.012))
         command=base.copy();command[0]=np.clip(base[0]+self._guard_offset,*limits)
         p.set_digit(1,command)
         p.clearance_guard_count+=int(abs(self._guard_offset)>1e-6)
