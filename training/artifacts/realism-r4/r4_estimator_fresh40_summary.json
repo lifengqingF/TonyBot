@@ -1,0 +1,48 @@
+{
+  "source": {
+    "git_commit": "4689e4de4da166e010cabde92d34fc8e11fb7078",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "default"
+  },
+  "seed": 20275700,
+  "count": 40,
+  "passed": 40,
+  "actual_on": 320,
+  "actual_off": 320,
+  "hold_min_ms": 145.00000000000014,
+  "hold_max_ms": 179.00000000000017,
+  "max_event_ms": 15.999999999938286,
+  "max_p95_event_ms": 14.500000000692847,
+  "peak_force_N": 1.590889902340311,
+  "wrong": 0,
+  "nonpad": 0,
+  "inter": 0,
+  "breach": 0,
+  "rearmed": 40,
+  "range_clips": 32,
+  "true_stiffness_range_N_m": [
+    1926.2874031999816,
+    2897.357879564748
+  ],
+  "est_abs_error_median_N_m": 2.386890956611751,
+  "est_abs_error_p95_N_m": 8.957889207490824,
+  "est_abs_error_max_N_m": 16.750816713697077,
+  "min_est_samples": 4418,
+  "policy_sha256": [
+    "37eeb2b86cbde1fbef8826588a5af9ceddf7987348a15614a90a96272999a863",
+    "c76853f9400380249f234f47eda942b74de991ba796e160acb0f37fb330276b7",
+    "b816d1ec4230c0f8fd41ecb21271be9c5d510c4f4cc2431fc5f5c5d6e7bb7ba1",
+    "9fc30cf034d1c765e571ddb8fcde15b3b54160e0d234fd0bd6152e1fda361e67"
+  ]
+}

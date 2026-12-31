@@ -45,3 +45,5 @@ R3 的 Bridge 当前还直接读取 plant.data、真实按键开关及 events，
 
 ## 5. R4 初始实现
 `piano_physical_io.py` 实现独立名义模型及 `SensorFrame`；高层 Bridge 的控制执行与 truth evaluate 拆分，实际 plant 通过命令回调及延迟 frame 接口通信。Key switch 由延迟测深阈值估计，控制层不能读取真实 events/真实接触。驱动使用独立名义 spool 预紧、刚度和导向值，roll 输入改为延迟采样编码器及张力，真实 motor/cable 限制留于物理模型。命令口对明确的小范围测量起点越界作记录限幅（角度≤0.003rad，XYZ≤0.3mm），仍只发送范围内命令，较大越界直接拒绝。R4 的 Python 回调为架构边界，不是安全沙箱；当前模拟预置初始位姿、理想 roll 张力和 carriage 仍需要真实执行器实现，拓扑几何仍是名义假设。未来应做跨进程/真实设备传输和端到端时序测试。
+
+R4 estimator baseline passed 40 independent strict samples using explicit measured I/O only for the controller (1250ms). Local per-cable effective stiffness estimation relies on nominal calibrated geometry/reference and simulated local encoder/tension signals, not actual randomized parameters. A real system must verify cable slack length and spool encoder zero, tension sensor calibration, transport delay and route hysteresis. High-level estimated key feedback can disagree with actual physical switches; evaluator alone uses true events.
