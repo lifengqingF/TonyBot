@@ -280,7 +280,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -289,7 +289,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
     p=MovingPiano(params,digits,per_key_params,opposed_thumb);rows=[];cues=[];reports=[];thumb_examples=[]
     peak=total_peak=0.;wrong=nonpad=inter=breach=0;inter_peak=0.
     max_pos_error=0.;max_yaw_error=0.;motion=[];failed=None
-    phase="setup";assign={};beat_targets=[];phrase_windows=[]
+    phase="setup";assign={};beat_targets=[];phrase_windows=[];phase_times=[];deadlines=[]
     def step():
         nonlocal peak,total_peak,wrong,nonpad,inter,breach,inter_peak
         ev=p.step();f=max(p._contact.values());peak=max(peak,f);total_peak=max(total_peak,sum(p._contact.values()))
@@ -304,7 +304,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 "events":ev})
     def move_palm(dst,period):
         nonlocal phase
-        src=p.palm_pose()
+        src=p.palm_pose();phase_start=p.data.time
         if adaptive_motion:
             delta=np.asarray(dst)-src
             # Translation and yaw speeds bounded; distance-aware duration.
@@ -323,8 +323,9 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 good=np.linalg.norm(err[:3])<.00035 and abs(err[3])<.006 and np.linalg.norm(v[:3])<.009 and abs(v[3])<.04
                 stable=stable+1 if good else 0
                 if stable>=10:break
+        phase_times.append(dict(phase=phase,planned=period,actual=p.data.time-phase_start))
     def move_digits(dst,period):
-        src={d:p.data.qpos[p.fq[d]].copy() for d in dst}
+        src={d:p.data.qpos[p.fq[d]].copy() for d in dst};phase_start=p.data.time
         for i in range(round(period/p.dt)):
             if i%round(CONTROL_DT/p.dt)==0:
                 for d,t in dst.items():p.set_digit(d,lerp(src[d],t,(i+1)*p.dt/period))
@@ -337,6 +338,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 good=all(np.max(abs(p.data.qpos[p.fq[d]]-t))<.010 and np.max(abs(p.data.qvel[p.fv[d]]))<.12 for d,t in dst.items())
                 stable=stable+1 if good else 0
                 if stable>=8:break
+        phase_times.append(dict(phase=phase,planned=period,actual=p.data.time-phase_start))
     try:
         for group_index,group in enumerate(groups):
             group_started=p.data.time
@@ -358,23 +360,24 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             # Lift BEFORE changing digit posture. Preposition at clearance,
             # then lower with the intended rest geometry. No near-key sweep.
             phase="lift";loc=p.palm_pose();assign={}
-            move_palm(np.r_[loc[:2],LIFT_Z,loc[3]],.22)
+            lift_z=LIFT_Z-(.010 if fast_transition else 0.)
+            move_palm(np.r_[loc[:2],lift_z,loc[3]],.22)
             phase="park"
             parked={i:p.park_pose(i) for i in digits}
             for q in parked.values():q[0]=-loc[3]
-            move_digits(parked,.14)
-            phase="shift";move_palm(np.r_[goal[:2],LIFT_Z,goal[3]],.43)
+            move_digits(parked,.10 if fast_transition else .14)
+            phase="shift";move_palm(np.r_[goal[:2],lift_z,goal[3]],.43)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
             rest={d:v+np.array([0.,0.,.004]) for d,v in target.items()}
             zrest={d:v[2] for d,v in rest.items()};ztarget={d:target[d][2]-p.contact_depth(n,target[d][1])*(1.065 if short_net is not None and ((planned_reach<=.049 and not p.is_thumb(d)) or (mixed and p.is_thumb(d))) else 1.) for d,n,_,_ in group};pos=zrest.copy()
             pre={i:p.park_pose(i) for i in digits}
             for q in pre.values():q[0]=-yaw
             for d,r in rest.items():pre[d]=p.inverse(d,r,goal)
-            phase="prealign";move_digits(pre,.20)
+            phase="prealign";move_digits(pre,.13 if fast_transition else .20)
             phase="lower";move_palm(goal,.26)
             err=p.palm_pose()-goal;poserr=float(np.linalg.norm(err[:3])*1000)
             yawerr=abs(float(err[3])*180/math.pi);max_pos_error=max(max_pos_error,poserr);max_yaw_error=max(max_yaw_error,yawerr)
-            phase="align";move_digits({d:p.inverse(d,r) for d,r in rest.items()},.05)
+            phase="align";move_digits({d:p.inverse(d,r) for d,r in rest.items()},.04 if fast_transition else .05)
             ready_error={d:float(np.linalg.norm(p.data.site_xpos[p.tip[d]]-r)*1000) for d,r in rest.items()}
             # Vary command onset relative to a continuous 5 ms controller clock.
             # Target cue is after spatial preparation, not a reaction-time claim.
@@ -392,7 +395,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             else:
                 # Rhythm targets are frozen before pressing; preview only uses
                 # known future cues, never actual future key events.
-                rhythm_start=start+.160
+                rhythm_start=start+.160 if global_starts is None else float(global_starts[group_index])
                 for offset,hold,selected in timed_phrases[group_index]:
                     beat_on=rhythm_start+offset;beat_off=beat_on+hold
                     cmd_on=beat_on-.105;cmd_off=beat_off-.055
@@ -402,10 +405,16 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                         beat_targets.append(dict(midi=n,on=beat_on,off=beat_off,phrase=group_index,
                             command_on=cmd_on,command_off=cmd_off))
                 off=max(b for seq in commands.values() for _,b in seq)
+                earliest=min(a for seq in commands.values() for a,_ in seq)
+                if global_starts is not None:
+                    deadlines.append(dict(index=group_index,ready_s=start,command_deadline_s=earliest,
+                        slack_s=earliest-start,planned_first_on=rhythm_start))
+                    if start>earliest+p.dt:raise ValueError("missed immutable onset preparation deadline")
                 on=rhythm_start
                 phrase_windows.append(dict(index=group_index,start=on,end=off+.055,
                     prepare_s=on-group_started,planned_pose=goal.tolist()))
             on_poses={d:None for d,n,_,_ in group};on_q={};on_spans={};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
+            release_stable=0
             for i in range(round((end-start)/p.dt)):
                 active_by={d:any(a<=p.data.time<b for a,b in commands[d]) for d in assign}
                 phase="press" if p.data.time<off else "release"
@@ -438,6 +447,12 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                         on_q[d]=p.data.qpos[p.fq[d]].tolist()
                         xs=[float((rot(-p.palm_pose()[3])@(p.data.site_xpos[p.tip[k]][:2]-p.palm_pose()[:2]))[0]) for k in digits]
                         on_spans[d]=1000*(max(xs)-min(xs))
+                if fast_transition and p.data.time>=off+.055:
+                    safe=all(not p._pressed[n] and p.depth_m(n)<.001 and
+                        abs(pos[d]-zrest[d])<.0001 and p._contact[n]<.01 and
+                        abs(p.data.site_xpos[p.tip[d]][2]-zrest[d])<.001 for d,n,_,_ in group)
+                    release_stable=release_stable+1 if safe else 0
+                    if release_stable>=10:break
             for d,n,_,_ in group:
                 on_pose=on_poses[d];on_yaw=float(on_pose[3]*180/math.pi) if on_pose else None
                 on_error=np.array(on_pose)-goal if on_pose else None
@@ -471,7 +486,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         "wrong_contacts":wrong,"nonpad_contacts":nonpad,"inter_finger_contacts":inter,
         "inter_finger_peak_N":inter_peak,"force_breach_samples":breach,"rearmed":bool(rearmed),
         "max_pose_error_mm":max_pos_error,"max_yaw_error_deg":max_yaw_error,
-        "motion":motion,"beat_targets":beat_targets,"phrase_windows":phrase_windows,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
+        "motion":motion,"phase_times":phase_times,"deadlines":deadlines,"beat_targets":beat_targets,"phrase_windows":phrase_windows,"max_group_sync_ms":float(max_skew),"sim_duration_s":float(p.data.time),"trace":rows,"thumb_examples":thumb_examples}
 
 MODES=("cross_single","white_five","black_pair","mixed_pair")
 
