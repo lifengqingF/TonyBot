@@ -272,7 +272,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -286,6 +286,7 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
         nonlocal peak,total_peak,wrong,nonpad,inter,breach,inter_peak
         ev=p.step();f=max(p._contact.values());peak=max(peak,f);total_peak=max(total_peak,sum(p._contact.values()))
         breach+=int(f>CONTACT_CAP_N);w,b,c,k=p.contacts(assign);wrong+=w;nonpad+=b;inter+=c;inter_peak=max(inter_peak,k)
+        if camera_monitor is not None:camera_monitor.observe(p.model,p.data,phase)
         if trace and (round(p.data.time/p.dt)%trace_every==0 or ev):
             rows.append({"t":p.data.time,"phase":phase,"palm":p.palm_pose().tolist(),
                 "fingers":[{"id":d,"q":p.data.qpos[p.fq[d]].tolist(),"ctrl":p.data.ctrl[p.fa[d]].tolist(),
