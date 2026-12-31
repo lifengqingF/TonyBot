@@ -15,3 +15,13 @@ normal-digit timing/thresholds at shortened fixed-palm reach, not force
 or collision: max skew43ms and 10 missing events. P1 model trained at
 different reach requires deeper physical target and adaptation/preview.
 Do not discard soft cases or tune on final seed.
+
+First adapted independent hold-out seed20270130: 122/125 complete
+(97.6%, below 98% episode gate), all 2850 presses+releases and all
+5700/5700 events correct, zero collision/force/missed/extra, max
+simultaneous skew17ms. 25/25 actual adjacent undercrossings and event
+sets, but three violated predeclared <=25ms irregular onset interval
+error (26–28ms) due slower thumb home press vs crossed/normal press.
+Preserve actual failure. Use a 10ms preview for known home-thumb cue only,
+preserve original cue timestamps and thresholds, then fresh development
+and independent held-out seed; no test cherry-picking.
