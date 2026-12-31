@@ -102,3 +102,10 @@ python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --suite nominal
 python -m openhand_rl.goal_hybrid --out ../runs/goal-v4 --suite stress
 ```
 最终新 nominal seed20270102 和 stress seed20002 分别独立报告；固定、原力规则、新教师以及学习网络同场景评估。名义20例，各动作及完整序列至少16/20且0掉落/unsafe，才算名义成功。阶段升降时间和2秒保持均计入动作完成时间。
+
+V4.1 速度实验：独立开发 seed8442 中，降低下降阶段的目标总法向力至5.5N，仍等真实地面支持后才开指，未改变电机上限、抬升速度或成功条件。教师释放中位2.1s vs 2.2s，序列6.475s vs 6.55s（各12/12，无掉落）；须另训网络并在新留出名义 seed20270103、压力 seed20003 上与保存V4模型对比，若安全/成功变差则保留V4。
+```bash
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --train --episodes 30 --epochs 60 --release-force 5.5 --train-seed 8402
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --suite nominal --seed 20270103 --release-force 5.5 --compare ../runs/goal-v4-20261231/policy.pt
+python -m openhand_rl.goal_hybrid --out ../runs/goal-v41 --suite stress --seed 20003 --release-force 5.5 --compare ../runs/goal-v4-20261231/policy.pt
+```

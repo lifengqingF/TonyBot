@@ -38,7 +38,7 @@ def servo_numpy(o,target):
     return np.array([np.clip((float(target[1])*.020-d)/MAX_DELTA if phase==4 or (phase==0 and f<1.)
                               else GAIN*(float(target[0])*12.-f),-1.,1.)],np.float32)
 
-def teacher_target(o):
+def teacher_target(o,release_force=6.5):
     g=int(np.argmax(o["goal"])); phase=int(np.argmax(o["phase"]))
     # Dev sweep indicated 4.5 N while grasping, 6.5 N in long hold/lowering.
     # Semantic downward motion feeds a bounded corrective target during HOLD.
@@ -46,7 +46,7 @@ def teacher_target(o):
     # history contains two frames with default 6x49 layout.
     sem=o["semantics"]; dz=float((sem[294+2]-sem[2])*.15)
     correction=.25*float(np.clip(-dz/.0004,0,1)) if g==1 else 0.
-    force=4.5 if g==0 else 6.5+correction if g==1 else 6.5
+    force=4.5 if g==0 else 6.5+correction if g==1 else release_force
     return np.array([force/12.,0. if phase==4 else .016/.020],dtype=np.float32)
 
 class TargetNet(nn.Module):
@@ -82,12 +82,12 @@ def sample_easy(rng):
         radius=float(rng.uniform(.029,.031)),offset_x=float(rng.uniform(-.001,.001)),
         offset_y=float(rng.uniform(-.001,.001)),force_noise=.015)
 
-def gather(out,episodes_per_goal=30):
+def gather(out,episodes_per_goal=30,train_seed=TRAIN_SEED,release_force=6.5):
     """Demonstrate all goals/sequences and collect recovery-state teacher labels.
     A small exploratory perturbation is used on some rollouts. Failed rollouts
     provide corrective targets only at actually observed states (no fake poses).
     """
-    rng=np.random.default_rng(TRAIN_SEED); observations=[];labels=[];action_labels=[];runs=[]
+    rng=np.random.default_rng(train_seed); observations=[];labels=[];action_labels=[];runs=[]
     for name in (*GOALS,"SEQUENCE"):
         e=GoalEnv(sequence=name=="SEQUENCE",default_goal=None if name=="SEQUENCE" else name)
         for i in range(episodes_per_goal):
@@ -98,7 +98,7 @@ def gather(out,episodes_per_goal=30):
                 runs.append({"goal":name,"success":False,"reason":"invalid_start","transitions":0});continue
             steps=0;done=False
             while not done:
-                target=teacher_target(o);a=servo_numpy(o,target)
+                target=teacher_target(o,release_force);a=servo_numpy(o,target)
                 observations.append(o);labels.append(target);action_labels.append(a)
                 # DAgger-like perturbed states, labeled with feedback teacher.
                 # Never perturb supported open gate into a different phase.
@@ -110,12 +110,12 @@ def gather(out,episodes_per_goal=30):
     arr={k:np.stack([o[k] for o in observations]).astype(np.float32) for k in INPUT_KEYS}
     arr["target"]=np.stack(labels);arr["action"]=np.stack(action_labels)
     np.savez_compressed(out/"demonstrations.npz",**arr)
-    json_write(out/"demonstrations.json",{"seed":TRAIN_SEED,"rollouts":runs,"transitions":len(labels),
+    json_write(out/"demonstrations.json",{"seed":train_seed,"release_force_N":release_force,"rollouts":runs,"transitions":len(labels),
                "sha256":sha256(out/"demonstrations.npz")})
     return arr
 
-def train(out,data,epochs=60):
-    rng=np.random.default_rng(TRAIN_SEED);torch.manual_seed(TRAIN_SEED);torch.set_num_threads(2)
+def train(out,data,epochs=60,train_seed=TRAIN_SEED,release_force=6.5):
+    rng=np.random.default_rng(train_seed);torch.manual_seed(train_seed);torch.set_num_threads(2)
     m=TargetNet();opt=torch.optim.Adam(m.parameters(),lr=.002)
     n=len(data["action"]);history=[]
     # Stratification via permutation of all samples; train target loss as well
@@ -132,16 +132,19 @@ def train(out,data,epochs=60):
         history.append(float(np.mean(mse)))
     # Save state_dict only, load with weights_only.
     torch.save(m.state_dict(),out/"policy.pt")
-    json_write(out/"training.json",{"seed":TRAIN_SEED,"epochs":epochs,"transitions":n,"first_loss":history[0],
+    json_write(out/"training.json",{"seed":train_seed,"release_force_N":release_force,"epochs":epochs,"transitions":n,"first_loss":history[0],
         "last_loss":history[-1],"loss_history":history,"model_sha256":sha256(out/"policy.pt"),"provenance":provenance()})
     return m
 
 def eval_shard(args):
     import torch
     torch.set_num_threads(1)
-    cases,seed,policy_path,methods=args
+    cases,seed,policy_path,methods,release_force,compare_path=args
     m=TargetNet();m.load_state_dict(torch.load(policy_path,map_location="cpu",weights_only=True));m.eval()
     policy=HybridPolicy(m)
+    compare=None
+    if compare_path is not None:
+        b=TargetNet();b.load_state_dict(torch.load(compare_path,map_location="cpu",weights_only=True));b.eval();compare=HybridPolicy(b)
     rows=[]
     for method in methods:
         for name in (*GOALS,"SEQUENCE"):
@@ -154,7 +157,8 @@ def eval_shard(args):
                 done=False
                 while not done:
                     if method=="hybrid":a=policy.predict(o)[0]
-                    elif method=="teacher":a=servo_numpy(o,teacher_target(o))
+                    elif method=="prior_hybrid":a=compare.predict(o)[0]
+                    elif method=="teacher":a=servo_numpy(o,teacher_target(o,release_force))
                     else:a=expert(e,o,method)
                     o,r,done,_,info=e.step(a)
                 cmds=info["completed_goals"];ok=bool(info["is_success"] and (name!="SEQUENCE" or len(cmds)==3))
@@ -167,14 +171,14 @@ def eval_shard(args):
             e.close()
     return rows
 
-def assess(out,model_path,suite,seed,workers=4):
+def assess(out,model_path,suite,seed,workers=4,release_force=6.5,compare_path=None):
     if suite=="nominal":cases=nominal_cases(seed)
     elif suite=="stress":cases=fixture_scenarios(seed,6)
     else:
         rng=np.random.default_rng(seed)
         cases=[(f"dev_{i:03d}",sample_easy(rng)) for i in range(12)]
-    methods=("fixed","force","teacher","hybrid")
-    args=[(cases[i:i+5],seed+i,model_path,methods) for i in range(0,len(cases),5)]
+    methods=("fixed","force","teacher","hybrid")+("prior_hybrid",) if compare_path is not None else ("fixed","force","teacher","hybrid")
+    args=[(cases[i:i+5],seed+i,model_path,methods,release_force,compare_path) for i in range(0,len(cases),5)]
     with ProcessPoolExecutor(max_workers=workers) as pool:
         results=[r for shard in pool.map(eval_shard,args) for r in shard]
     summary=[]
@@ -190,7 +194,7 @@ def assess(out,model_path,suite,seed,workers=4):
                  "median_peak_force_N":float(np.median(forces)) if forces else None,
                  "drops":sum(r["drop"] for r in rows),"unsafe":sum(r["unsafe"] for r in rows),"reasons":reasons})
     gates={m:all(r["wins"]>=.8*r["n"] and r["drops"]==0 and r["unsafe"]==0 for r in summary if r["method"]==m) for m in methods}
-    report={"suite":suite,"seed":seed,"model_sha256":sha256(model_path),"summary":summary,"gates":gates,
+    report={"suite":suite,"seed":seed,"model_sha256":sha256(model_path),"compare_sha256":sha256(compare_path) if compare_path else None,"release_force_N":release_force,"summary":summary,"gates":gates,
             "scenarios":[{"id":n,"scenario":s.json()} for n,s in cases],"results":results}
     json_write(out,report);print(json.dumps({"summary":summary,"gates":gates}),flush=True)
     return report
@@ -200,18 +204,21 @@ def main():
     p.add_argument("--train",action="store_true");p.add_argument("--suite",choices=["dev","nominal","stress"])
     p.add_argument("--episodes",type=int,default=30);p.add_argument("--epochs",type=int,default=60)
     p.add_argument("--workers",type=int,default=4);p.add_argument("--smoke",action="store_true")
+    p.add_argument("--release-force",type=float,default=6.5);p.add_argument("--train-seed",type=int,default=TRAIN_SEED)
+    p.add_argument("--seed",type=int);p.add_argument("--compare",type=Path)
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    if not 4.5<=a.release_force<=6.5:raise ValueError("release target outside validated development interval")
     if a.train:
         if (a.out/"policy.pt").exists():raise FileExistsError("preserve existing policy")
         if provenance()["git_dirty"] and not a.smoke:raise RuntimeError("commit source before training")
         start=time.monotonic()
         if (a.out/"demonstrations.npz").exists():
             with np.load(a.out/"demonstrations.npz",allow_pickle=False) as z:data=dict(z)
-        else:data=gather(a.out,a.episodes)
-        train(a.out,data,a.epochs)
+        else:data=gather(a.out,a.episodes,a.train_seed,a.release_force)
+        train(a.out,data,a.epochs,a.train_seed,a.release_force)
         print("trained",len(data["action"]),"transitions",round(time.monotonic()-start,2),"s",flush=True)
     if a.suite:
         out=a.out/f"{a.suite}_evaluation.json"
         if out.exists():raise FileExistsError(out)
-        assess(out,a.out/"policy.pt",a.suite,{"dev":DEV_SEED,"nominal":FINAL_NOMINAL_SEED,"stress":FINAL_STRESS_SEED}[a.suite],a.workers)
+        assess(out,a.out/"policy.pt",a.suite,a.seed if a.seed is not None else {"dev":DEV_SEED,"nominal":FINAL_NOMINAL_SEED,"stress":FINAL_STRESS_SEED}[a.suite],a.workers,a.release_force,a.compare)
 if __name__=="__main__":main()
