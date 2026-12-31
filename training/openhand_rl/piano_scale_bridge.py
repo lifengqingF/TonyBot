@@ -445,14 +445,15 @@ class Bridge:
         p.recovery_palm_brake_max_m=max(p.recovery_palm_brake_max_m,dz)
         return command
 
-    def recovery_brake_command(self,d,base):
+    def recovery_brake_command(self,d,base,phase="recovery"):
         """Bounded virtual vertical damping on an inactive recovering finger.
 
         Estimate future pad approach using delivered encoder velocities and
         nominal CAD Jacobian. Request only existing joint-position inputs;
         never read actual simulator contact or directly alter physical state.
         """
-        p=self.p;gain=float(getattr(p,'recovery_brake',0.))
+        p=self.p;channel="cross_thumb_brake" if phase=="cross" else "recovery_brake"
+        gain=float(getattr(p,channel,0.))
         if not gain:return base
         n=(65,67,69,71,72)[d];tip=p.data.site_xpos[p.tip[d]]
         jac=np.zeros((3,p.model.nv));mujoco.mj_jacSite(p.model,p.data,jac,None,p.tip[d])
@@ -464,7 +465,8 @@ class Bridge:
         j=jac[2,p.fv[d]];delta=np.clip(dz*j/(float(j@j)+1.e-6),-.075,.075)
         limits=p.model.actuator_ctrlrange[p.fa[d]]
         command=np.clip(np.asarray(base)+delta,limits[:,0],limits[:,1])
-        p.recovery_brake_count+=1;p.recovery_brake_max_m=max(p.recovery_brake_max_m,dz)
+        setattr(p,channel+"_count",getattr(p,channel+"_count",0)+1)
+        setattr(p,channel+"_max_m",max(getattr(p,channel+"_max_m",0.),dz))
         return command
 
     def move(self,goal,goalq,arch,seconds,phase,handoff_deadline=None):
@@ -479,6 +481,7 @@ class Bridge:
                 for d in FINGERS:
                     q=self.transition_q(d,sq[d],goalq[d],u,phase)
                     if phase=="recovery" and u>.55:q=self.recovery_brake_command(d,q)
+                    if phase=="cross" and d==0 and u>.35:q=self.recovery_brake_command(d,q,"cross")
                     p.set_digit(d,q)
                 if phase=="cross":self.guarded_index(self.transition_q(1,sq[1],goalq[1],u,phase))
             self.step()
@@ -492,7 +495,9 @@ class Bridge:
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_palm_brake",0.):p.set_palm(self.recovery_palm_command(goal,goal))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
                 for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
-            if phase=="cross" and i%5==0:self.guarded_index(goalq[1])
+            if phase=="cross" and i%5==0:
+                self.guarded_index(goalq[1])
+                if getattr(p,"cross_thumb_brake",0.):p.set_digit(0,self.recovery_brake_command(0,goalq[0],"cross"))
             if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
                 # Anticipate the approach collision while still tracking the
                 # statically screened cross goal. A bounded opposition
