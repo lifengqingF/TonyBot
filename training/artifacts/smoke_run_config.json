@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "mode": "vision_force",
+    "views": [
+      "front",
+      "back",
+      "left",
+      "right",
+      "top",
+      "bottom"
+    ],
+    "image_size": 64,
+    "image_history": 2,
+    "dt": 0.002,
+    "control_dt": 0.05,
+    "randomize": true
+  },
+  "sac": {
+    "learning_rate": 0.0003,
+    "buffer_size": 256,
+    "learning_starts": 16,
+    "batch_size": 8,
+    "gamma": 0.99,
+    "tau": 0.005,
+    "train_freq": 4,
+    "gradient_steps": 1,
+    "ent_coef": "auto"
+  },
+  "run": {
+    "steps": 128,
+    "seed": 42,
+    "device": "cpu",
+    "torch_threads": 2,
+    "checkpoint_freq": 5000,
+    "tensorboard": false
+  },
+  "provenance": {
+    "git_commit": "7f99303291e97c18f9df60cea017e33bf7d55c06",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "egl"
+  }
+}

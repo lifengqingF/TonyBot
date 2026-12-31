@@ -1,0 +1,25 @@
+{
+  "status": "finished",
+  "steps": 128,
+  "optimizer_updates": 28,
+  "seconds": 14.188,
+  "model_sha256": "363c292490153b0c09051f2d6ef666dc808547da0a2c6f96349e39f487957fd4",
+  "checkpoint_file": "model.zip",
+  "device": "cpu",
+  "provenance": {
+    "git_commit": "7f99303291e97c18f9df60cea017e33bf7d55c06",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "egl"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "method": "sac",
+  "cases": 4,
+  "successes": 0,
+  "success_rate": 0.0,
+  "seed": 10001,
+  "mean_reward": -5.131189890056159,
+  "checkpoint_sha256": "363c292490153b0c09051f2d6ef666dc808547da0a2c6f96349e39f487957fd4",
+  "provenance": {
+    "git_commit": "7f99303291e97c18f9df60cea017e33bf7d55c06",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "egl"
+  },
+  "results": [
+    {
+      "case": "v2_low",
+      "scenario": {
+        "friction": 0.08,
+        "mass": 0.1,
+        "radius": 0.03,
+        "offset_x": 0,
+        "offset_y": 0,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.0,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      },
+      "success": false,
+      "reward": -5.1311898900561586,
+      "clearance_m": -1.3923082899686134e-05,
+      "min_hold_clearance_m": -1.392308290072003e-05,
+      "hold_max_shift_m": 1.1448061887353589e-08,
+      "total_shift_m": 0.07999999999837656,
+      "peak_normal_N": 0.0,
+      "max_branch_spread_mm": 0.0,
+      "hold_floor": true
+    },
+    {
+      "case": "v2_high",
+      "scenario": {
+        "friction": 0.8,
+        "mass": 0.1,
+        "radius": 0.03,
+        "offset_x": 0,
+        "offset_y": 0,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.0,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      },
+      "success": false,
+      "reward": -5.1311898900561586,
+      "clearance_m": -1.3923082899686134e-05,
+      "min_hold_clearance_m": -1.392308290072003e-05,
+      "hold_max_shift_m": 1.1448061887353589e-08,
+      "total_shift_m": 0.07999999999837656,
+      "peak_normal_N": 0.0,
+      "max_branch_spread_mm": 0.0,
+      "hold_floor": true
+    },
+    {
+      "case": "v2_offset",
+      "scenario": {
+        "friction": 0.8,
+        "mass": 0.1,
+        "radius": 0.03,
+        "offset_x": 0.008,
+        "offset_y": 0.004,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.0,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      },
+      "success": false,
+      "reward": -5.1311898900561586,
+      "clearance_m": -1.3923082899686134e-05,
+      "min_hold_clearance_m": -1.392308290072003e-05,
+      "hold_max_shift_m": 1.1448061887353589e-08,
+      "total_shift_m": 0.07999999999837656,
+      "peak_normal_N": 0.0,
+      "max_branch_spread_mm": 0.0,
+      "hold_floor": true
+    },
+    {
+      "case": "heavy",
+      "scenario": {
+        "friction": 0.5,
+        "mass": 0.25,
+        "radius": 0.032,
+        "offset_x": -0.004,
+        "offset_y": 0,
+        "stiffness_scale": 1.0,
+        "force_noise": 0.0,
+        "force_dropout": 0.0,
+        "vision_noise": 0.0,
+        "no_object": false
+      },
+      "success": false,
+      "reward": -5.131189890056161,
+      "clearance_m": -1.3923082900033079e-05,
+      "min_hold_clearance_m": -1.392308290072003e-05,
+      "hold_max_shift_m": 1.1448061859598013e-08,
+      "total_shift_m": 0.079999999998377,
+      "peak_normal_N": 0.0,
+      "max_branch_spread_mm": 0.0,
+      "hold_floor": true
+    }
+  ]
+}
