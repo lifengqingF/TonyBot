@@ -82,3 +82,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms independent seed20278900: 39/40 strict, only one G prep deadline 2ms late, no actual contact faults. G lead median dev error +0.5ms, so no target or lead manipulation to hide deadline. Lower recovery pitch reference to .035 to reduce physical settling while retaining measured brake and prediction; development seed20279000.
 
 750ms recovery pitch .035, dev seed20279000 8/8 strict all64 on/off, no actual fault, max9ms; fresh independent40 seed20279100 reserved.
+
+750ms lower recovery pitch .035 independent seed20279100: 39/40 strict, all320 note events, all deadlines and interdigit/force passed. One index G pad briefly touched during recovery (two samples 0.145/0.064N); not a released strict milestone. Complement measured fingertip brake with recovery carriage vertical approach damping to suppress small wrist-Z overshoot, preserving finger targets and physical constraints.
