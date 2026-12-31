@@ -1,6 +1,7 @@
 import loadMujoco from './vendor/mujoco.js';
 import {createSim,xml} from './physics.mjs';
 import {views,sixViews,projector} from './views.mjs';
+import {fromFrame,SCHEMA} from './semantic.mjs';
 const $=id=>document.getElementById(id), mm=x=>x==null?"—":Math.max(0,x*1000).toFixed(1), num=(x,k=1)=>Number.isFinite(x)?x.toFixed(k):"—", clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const duration=5.4, rate=50, colors={A:"#f7b675",B:"#5de1c7"},phaseNames={settle:"准备",close:"闭合 · 腱绳收紧",lift:"提起 · 外部升降台",stabilize:"稳定阶段",hold:"保持 · 2 秒检验",complete:"实验完成"};
 let engine=null,frames={A:[],B:[]},cases={},pairIndex=0,computing=false,playing=false,raf=0,lastClock=0,playStart=0,playPosition=0,noObject=false,dirty=false,generation=0,yaw=-.45,elev=.24,viewMode="iso",ghostBase=true;
@@ -100,7 +101,7 @@ function chart(){const [ctx,W,H]=setupCanvas($("chart"));if(W<1||H<1)return;cons
  path(frames.A,r=>(r.palm[2]-.12)*1000,"#baccd5",[4,4]);path(frames.A,r=>r.clearance==null?null:r.clearance*1000,colors.A);path(frames.B,r=>r.clearance==null?null:r.clearance*1000,colors.B);
  const r=frames.A[pairIndex];if(r){let t=r.t;ctx.strokeStyle="#b2bec6";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx(t),top);ctx.lineTo(xx(t),bottom);ctx.stroke()}
 }
-function draw(i){pairIndex=clamp(i,0,Math.max(0,frames.A.length-1));$("scrub").value=Math.round(pairIndex*100/rate);const a=frames.A[pairIndex],b=frames.B[pairIndex];if(a){$("time").textContent=Math.min(duration,a.t).toFixed(2)+" s";updateSide("A",a);updateSide("B",b)}chart()}
+function draw(i){pairIndex=clamp(i,0,Math.max(0,frames.A.length-1));$("scrub").value=Math.round(pairIndex*100/rate);const a=frames.A[pairIndex],b=frames.B[pairIndex];if(a){$("time").textContent=Math.min(duration,a.t).toFixed(2)+" s";updateSide("A",a);updateSide("B",b);renderSemantic()}chart()}
 function play(){if(!frames.A.length||computing||dirty)return;if(pairIndex>=frames.A.length-1)draw(0);playing=true;$("play").textContent="暂停";playPosition=pairIndex;playStart=performance.now();function tick(now){if(!playing)return;let elapsed=(now-playStart)/1000*rate*Number($("speed").value),idx=Math.floor(playPosition+elapsed);if(idx!==pairIndex)draw(idx);if(pairIndex>=frames.A.length-1){stop();return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)}
 function waitFrame(){return new Promise(resolve=>requestAnimationFrame(resolve))}
 async function run(autoPlay=true){if(!engine||computing)return;let token=++generation;computing=true;dirty=false;stop();$("error").hidden=true;$("run").disabled=true;setButtons(false);for(let k of controls)$(k).disabled=true;for(let k of ["preset","offset","empty"])$(k).disabled=true;
@@ -121,6 +122,32 @@ for(let k of controls)$(k).addEventListener("input",()=>{uiValues();if(computing
 function preset(mode){const values={a:.08,b:.8,mass:100,radius:30,x:0,y:0,drive:16,dt:.002};if(mode==="offset"){values.x=8;values.y=4}noObject=mode==="empty";for(let k of controls)$(k).value=values[k];uiValues();$("paramnote").textContent=mode==="empty"?"空抓实验：移除物体，观察无接触时的手指运动。":mode==="offset"?"偏心实验：移动圆柱中心，观察各指不同的关节角、接触与支路行程。":"默认：相同的物体、质量和收绳量，仅摩擦系数不同。";run()}
 $("preset").onclick=()=>preset("default");$("offset").onclick=()=>preset("offset");$("empty").onclick=()=>preset("empty");
 $("export").onclick=()=>{const lines=["case,time_s,phase,friction,mass_kg,radius_m,offset_x_m,offset_y_m,drive_m,dt_s,stage_z_m,object_x_m,object_y_m,object_z_m,bottom_clearance_m,relative_slip_m,normal_sum_N,floor_force_N,tendon_branch_N,finger,prox_deg,dist_deg,branch_travel_mm,contact_normal_N,verdict"];for(let id of ["A","B"]){let p=cases[id];for(let r of frames[id])for(let i=0;i<4;i++){let f=r.fingers[i];lines.push([id,r.t,r.phase,p.friction,p.mass,p.radius,p.offsetX,p.offsetY,r.drive,p.dt,r.palm[2],...(r.object??["","",""]),r.clearance??"",r.slip??"",r.contact.normal,r.contact.floorForce,r.tension,i+1,...f.q.map(x=>x*180/Math.PI),f.travel,r.contact.cs.filter(c=>c.finger===i).reduce((a,c)=>a+c.normal,0),r.verdict].join(","))}}const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="openhand-v2-lift-experiment.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+let semLast=0;
+const semFmt=xs=>xs.map(x=>(Math.abs(x)<.00005?0:x*1000).toFixed(1)).join(", ");
+function renderSemantic(force=false){
+ if(!frames.A.length)return;
+ if(playing&&!force&&pairIndex<frames.A.length-1&&performance.now()-semLast<90)return;
+ semLast=performance.now();
+ let id=$("semCase").value,r=frames[id][pairIndex],p=cases[id];if(!r||!p)return;
+ let scene=fromFrame(r,p);
+ $("semExport").disabled=false;$("semTrace").disabled=false;
+ $("semanticGrid").innerHTML=scene.views.map(v=>'<article class="semcard"><div class="semhead"><b>'+v.label+' · '+v.name.toUpperCase()+'</b><span>'+r.t.toFixed(2)+' s</span></div>'+
+ '<div class="semunits">+u '+v.right+' | +v '+v.up+' | 单位 mm（显示）</div>'+
+ (v.object?'<div><b>圆柱</b> 中心 ('+semFmt(v.object.center_uvd_m)+')</div><div>包围框 ['+semFmt(v.object.bbox_uv_m)+']</div>':'<div>无物体</div>')+
+ '<div class="semfingers">'+v.fingers.map((f,i)=>'<div><span class="'+(f.contact?'semcontact':'')+'">'+f.id+(f.contact?' ●':' ○')+'</span><small>指尖 '+semFmt(f.tip_uvd_m)+'</small><small>'+scene.sensors.fingers[i].normal_N.toFixed(2)+' N</small></div>').join("")+'</div></article>').join("");
+ if($("semanticDetails").open){
+  let chosen=scene.views.find(v=>v.name===$("semView").value);
+  let out={schema:scene.schema,time_s:scene.time_s,source:scene.source,visibility:scene.visibility,units:scene.units,feature_order:scene.feature_order,position_scale_m:scene.position_scale_m,size_scale_m:scene.size_scale_m,world:scene.world,sensors:scene.sensors,motion:scene.motion,view:chosen};
+  $("semJSON").textContent=JSON.stringify(out,(k,v)=>typeof v==="number"?Math.round(v*1e6)/1e6:v,2);
+ }
+}
+function saveSemantic(text,name,mime){
+ const url=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("semCase").onchange=()=>renderSemantic(true);$("semView").onchange=()=>renderSemantic(true);
+$("semanticDetails").addEventListener("toggle",()=>renderSemantic(true));
+$("semExport").onclick=()=>{if(!frames.A.length)return;const scenes=Object.fromEntries(["A","B"].map(id=>[id,fromFrame(frames[id][pairIndex],cases[id])]));saveSemantic(JSON.stringify({schema:SCHEMA,experiments:scenes},null,2),"openhand-sixview-semantic-frame.json","application/json")};
+$("semTrace").onclick=()=>{if(!frames.A.length)return;const rows=[];for(let id of ["A","B"])for(let r of frames[id])rows.push(JSON.stringify({experiment:id,...fromFrame(r,cases[id])}));saveSemantic(rows.join("\n")+"\n","openhand-sixview-semantic-trajectory.jsonl","application/x-ndjson")};
 function updateViewControls(){
  document.querySelectorAll("[data-view]").forEach(b=>{const selected=b.dataset.view===viewMode;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});
  document.querySelectorAll(".scene").forEach(el=>el.classList.toggle("overview",viewMode==="all"));

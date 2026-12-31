@@ -4,7 +4,7 @@ import argparse,json,os,subprocess,sys,time,zipfile
 from pathlib import Path
 from .common import json_write,provenance,sha256
 
-MODALITIES=("vision_force","force","vision")
+MODALITIES=("vision_force","force","vision","semantic_force","semantic")
 BASE_SEED=42
 EVAL_SEED=10001
 CONFIG=Path(__file__).resolve().parents[1]/"configs/sac.toml"
@@ -50,7 +50,7 @@ def main(argv=None):
     p.add_argument("--segment-steps",type=int,default=2500)
     p.add_argument("--target",type=int,default=50000)
     p.add_argument("--device",default="cpu")
-    p.add_argument("--modes",default=",".join(MODALITIES),help="Mode order; cannot change on resume")
+    p.add_argument("--modes",default="vision_force,force,vision",help="Mode order; cannot change on resume")
     a=p.parse_args(argv);root=a.state_dir.resolve();root.mkdir(parents=True,exist_ok=True)
     state_path=root/"state.json"
     modes=a.modes.split(",")

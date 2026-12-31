@@ -62,3 +62,16 @@ python -m openhand_rl.evaluate --method sac --run-dir ../runs/sac-camera-force-s
 ## 6. 正式对照实验（可恢复分段）
 `python -m openhand_rl.formal --state-dir ../runs/formal --snapshot ../runs/OpenHand_Formal_Training_Checkpoint.zip --segment-steps 2500 --target 50000 --device cpu`
 每次执行一段，顺序 vision_force、force、vision，每种 50,000 控制步。阶段间保留 SAC 策略、优化器和 replay buffer；从新 episode 和递增的 segment seed 继续，不声称与无中断训练逐位相同。首次冻结相同固定/力觉启发式/无动作基线，完成各模式后用相同 seed 10001 的 10 案例评价，不用这批数据调参。状态、模型、replay 和小型报告可以通过快照恢复到新机器，快照中仅保留最新所需的 replay。每次运行需同一干净源码 commit 和配置 SHA。
+
+## 7. V2.2 结构化六视图语义训练（优先路径）
+网页保持六视图画面，并在同一时间帧提供 Scene Graph 展示和 JSON / 全轨迹 JSONL 下载，schema 为 `openhand.scene.v1`。语义直接来自 MuJoCo 的几何状态（包括遮挡关键点），**不是**实际视觉检测器输出。每个视角以手掌为原点，u 向右、v 向上、d 远离相机，原始位置单位 m。侧向/上下坐标遵循 V2.1 同一坐标系。
+- 每视图物体存在标记 1、相对中心 3、圆柱轴向 3、投影 bbox 4、半径/半高 2、F1–F4 各 3 关键点 u/v/d 共 36 = 49 个几何值。位置按 0.15 m、尺寸按 0.10 m 归一化并裁剪；形状为本模型唯一圆柱/空载。无物体时物体字段置零，手指仍保留。
+- 6 视图 × 2 帧 × 49 个 float32 = 588 维、2352 字节，与像素 uint8 [36,64,64] 的 147456 字节相比，几何观察本身约小 62.7 倍。力历史和电机输入不变。实际速度需测量。
+- `semantic_force` 输入结构化几何及模拟力传感器；`semantic` 排除力反馈。几何向量不含接触力、摩擦/质量、奖励、成功标签或真值滑移。力数据在单独的有噪传感器历史里。语义＋力觉模式不初始化相机或 CNN；可选显示另行使用渲染。
+- JS/Python 同一数值布局，用固定场景测试跨语言一致性。实物部署需独立的相机检测/关键点估计、多视角重建和传感器校准；用仿真语义真值训练只验证控制器。
+```bash
+# 使用语义＋力觉而不是像素。
+python -m openhand_rl.train --mode semantic_force --steps 50000 --device cpu --out ../runs/semantic-first
+# 或可恢复正式训练
+python -m openhand_rl.formal --state-dir ../runs/formal-semantic --snapshot ../runs/OpenHand_Semantic_Training_Checkpoint.zip --segment-steps 5000 --target 50000 --modes semantic_force --device cpu
+```

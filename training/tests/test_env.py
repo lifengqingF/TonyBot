@@ -14,6 +14,8 @@ def test_observation_step_contract(mode):
         assert e.observation_space.contains(obs)
         assert set(obs)==({"proprio","force_history","images"} if mode=="vision_force" else
             {"proprio","images"} if mode=="vision" else
+            {"proprio","force_history","semantics"} if mode=="semantic_force" else
+            {"proprio","semantics"} if mode=="semantic" else
             {"proprio","force_history","privileged"} if mode=="state" else
             {"proprio","force_history"} if mode=="force" else {"proprio"})
         if "images" in obs:

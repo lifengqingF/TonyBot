@@ -10,7 +10,9 @@ import mujoco
 from .model import (Plant, Scenario, sample_scenario, CAMERAS, DURATION, HOLD_START,
                     LIFT_START, LIFT_GOAL, MAX_DRIVE, TENSION_CAP, stage_command, drive_motor)
 
-MODES=("vision_force","vision","force","proprio","state")
+from .semantic import plant_features, FEATURES_PER_VIEW
+
+MODES=("vision_force","vision","semantic_force","semantic","force","proprio","state")
 DEFAULT_CONTROL_DT=.05
 MAX_DELTA=.00125 # 25 mm/s assumed command slew limit, not a hardware limit
 HISTORY=4
@@ -33,16 +35,17 @@ class OpenHandEnv(gym.Env):
         self.mode=mode;self.views=views;self.image_size=image_size;self.image_history=image_history
         self.dt=dt;self.control_dt=control_dt;self.substeps=round(control_dt/dt)
         self.max_steps=round(DURATION/control_dt);self.randomize=randomize;self.render_mode=render_mode
-        self.has_vision=mode in ("vision_force","vision");self.has_force=mode in ("vision_force","force","state")
+        self.has_vision=mode in ("vision_force","vision");self.has_semantics=mode in ("semantic_force","semantic");self.has_force=mode in ("vision_force","semantic_force","force","state")
         self.action_space=spaces.Box(-1.,1.,(1,),dtype=np.float32)
         d={"proprio":spaces.Box(-1.,1.,shape=(5,),dtype=np.float32)}
         if self.has_force:d["force_history"]=spaces.Box(0.,1.,shape=(HISTORY*9,),dtype=np.float32)
         if self.has_vision:
             d["images"]=spaces.Box(0,255,shape=(len(views)*3*image_history,image_size,image_size),dtype=np.uint8)
+        if self.has_semantics:d["semantics"]=spaces.Box(-1.,1.,shape=(len(views)*FEATURES_PER_VIEW*image_history,),dtype=np.float32)
         if mode=="state":d["privileged"]=spaces.Box(-1.,1.,shape=(15,),dtype=np.float32)
         self.observation_space=spaces.Dict(d)
         self.plant=None;self.renderer=None;self._done=True
-        self._forces=deque(maxlen=HISTORY);self._images=deque(maxlen=image_history)
+        self._forces=deque(maxlen=HISTORY);self._images=deque(maxlen=image_history);self._semantics=deque(maxlen=image_history)
         self._latest_rgb=None
     @property
     def elapsed(self):return self.steps*self.control_dt
@@ -86,6 +89,11 @@ class OpenHandEnv(gym.Env):
             if reset:self._images.extend(im.copy() for _ in range(self.image_history))
             else:self._images.append(im)
             obs["images"]=np.ascontiguousarray(np.concatenate(tuple(self._images),axis=0))
+        if self.has_semantics:
+            sem=plant_features(self.plant,self.views)
+            if reset:self._semantics.extend(sem.copy() for _ in range(self.image_history))
+            else:self._semantics.append(sem)
+            obs["semantics"]=np.ascontiguousarray(np.concatenate(tuple(self._semantics)),dtype=np.float32)
         if self.mode=="state":
             obj,palm,clear=p.pose()
             rel=np.zeros(3) if obj is None else (obj-palm)/.15
@@ -119,7 +127,7 @@ class OpenHandEnv(gym.Env):
             self.renderer=mujoco.Renderer(self.plant.model,height=self.image_size,width=self.image_size)
         self.steps=0;self.command=0.;self.tension=0.;self.prev_action=0.;self._done=False
         self.base_rel=None;self.hold_rel=None;self.hold_max=0.;self.min_hold_clear=np.inf;self.hold_floor=False
-        self.peak_normal=0.;self.max_branch_spread=0.;self._forces.clear();self._images.clear();self._latest_rgb=None
+        self.peak_normal=0.;self.max_branch_spread=0.;self._forces.clear();self._images.clear();self._semantics.clear();self._latest_rgb=None
         _,_,clear=self.plant.pose();self.prev_clear=0. if clear is None else max(0.,clear)
         obs=self._obs(reset=True)
         return obs,self._info()
