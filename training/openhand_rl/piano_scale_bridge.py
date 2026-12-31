@@ -197,6 +197,33 @@ class Bridge:
         kick=(1.-smooth(u))*float(np.clip(-v*.012*self.coord[4],0.,.075))
         q[0]=float(np.clip(q[0]+kick,-.95,.95));p.set_digit(0,q)
         if self.coord_trace:self.coord_trace[-1]['thumb_brake_rad']=kick
+    def screened_inactive_recovery(self,reference):
+        """Pre-position only ring/pinky while F thumb holds its key.
+
+        Screen delayed nominal CAD geometry over a short position-command
+        segment. The active thumb's intended pad contact may persist; no
+        other nominal finger/key or interdigit penetration is accepted.
+        """
+        p=self.p;digits=(3,4);probe=mujoco.MjData(p.model)
+        for a in (0.,.33,.67,1.):
+            probe.qpos[:]=p.data.qpos
+            for i in digits:
+                probe.qpos[p.fq[i]]=(1.-a)*p.data.qpos[p.fq[i]]+a*reference[i]
+            mujoco.mj_forward(p.model,probe)
+            if any(probe.site_xpos[p.tip[i],2]<p.target(n)[2]+.005 for i,n in ((3,71),(4,72))):
+                p.inactive_prep_rejects+=1;return
+            for c in probe.contact:
+                x,y=int(c.geom1),int(c.geom2)
+                if c.dist>=-.00005:continue
+                if x in p.owner and y in p.owner and p.owner[x]!=p.owner[y]:
+                    p.inactive_prep_rejects+=1;return
+                k=p.key_geoms.get(x,p.key_geoms.get(y))
+                owner=p.owner.get(x,p.owner.get(y))
+                if k is not None and owner is not None and not (owner==0 and k==65 and p.pad[0] in (x,y)):
+                    p.inactive_prep_rejects+=1;return
+        for i in digits:p.set_digit(i,reference[i])
+        p.inactive_prep_accepts+=1
+
     def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None,lead_on=.105,lead_off=.055):
         p=self.p;lead_on,lead_off=self.note_leads.get(n,(lead_on,lead_off));cmd_on=on-lead_on;cmd_off=on+hold-lead_off
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
@@ -229,9 +256,12 @@ class Bridge:
                     # physical strike/release remains the same feedback law.
                     goal,gq,fraction=recovery_prep
                     a=fraction*smooth((t-on-.020)/.110)
-                    p.set_palm(prep_start+(goal-prep_start)*a)
-                    for i in FINGERS:
-                        if i!=d:p.set_digit(i,prep_q[i]+(gq[i]-prep_q[i])*a)
+                    if getattr(p,"inactive_prep",False):
+                        self.screened_inactive_recovery({i:prep_q[i]+(gq[i]-prep_q[i])*a for i in (3,4)})
+                    else:
+                        p.set_palm(prep_start+(goal-prep_start)*a)
+                        for i in FINGERS:
+                            if i!=d:p.set_digit(i,prep_q[i]+(gq[i]-prep_q[i])*a)
                 if self.release_boost and t>=cmd_off and not p._pressed[n] and any(e['type']=='key_off' and e['midi']==n for e in p.events):
                     # No release shortcut before the recorded physical event.
                     # Increase the world-space rest target increment only
