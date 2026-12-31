@@ -64,3 +64,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 800ms measured Jacobian recovery velocity governor gain .015s, development seed20278000: 8/8 strict all64 notes, no contacts/force faults, max13ms. Reserve independent40 seed20278100. No oracle, physical key and note gates unchanged.
 
 800ms independent seed20278100 sourcee9622d2, **40/40 strict**, 320 actual on/off, no wrong/nonpad/interdigit/force contact, all rearmed. Measured velocity damping eliminated recovery touchdown without relaxing gate. Same frozen weights; precise command in docs/07-reproduction.md. Next 750ms with these constraints.
+
+750ms with 800ms validated recovery damping (seed20278200), 5/8 strict. Three F prep deadline failures 6–12ms late, no physical contact faults. Actual cross pitch peaks .117–.146rad and delayed settle; try smaller cross pitch reference while retaining robust clearance planner and fixed note clocks. Recovery pitch remains .05.
