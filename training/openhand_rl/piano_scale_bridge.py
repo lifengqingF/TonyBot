@@ -101,7 +101,8 @@ class Bridge:
             if t>=cmd_off+.055:
                 good=all(not p._pressed[k] and p.depth_m(k)<.001 and p._contact[k]<.01 for k in self.assign.values())
                 stable=stable+1 if good else 0
-                if stable>=(1 if quick_release else 10):break
+                if quick_release and good and p.data.site_xpos[p.tip[d]][2]>p.target(n)[2]+.0008:break
+                if stable>=10:break
         if p._pressed[n] or p.depth_m(n)>=.001:raise ValueError('failed to release')
     def park_index(self,seconds=.10):
         """Lift/retract the released D index before E is pressed.
