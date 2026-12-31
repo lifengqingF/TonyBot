@@ -48,3 +48,5 @@ R3 高层包含未隔离的真值读取，roll 的策略也读取实际 q/v 和�
 
 ## 5. R4 初始接口实施
 `PhysicalPlant.sensor_frame()` 是显式传感器端口；`EstimatedPiano` 拥有独立名义 MJCF/MjData，供 FK/IK/静态路径规划使用；`StrictBridge` 只能通过 advance/command 回调接收延迟帧并发送有界目标。外部 runner 持有实际 plant、contacts、event list 和 true trace，episode 结束时通过 `Bridge.evaluate()` 评分。旧 R3 入口仍可运行，`--strict-io --stress --local-feedback` 选择新路径。独立名义控制器参数与 plant 随机扰动分开。
+
+R4 补偿实验：根据本地已测腱索张力与控制器差分目标的残差，针对拇指各腱增加/减少有界卷线器目标（最多0.12 rad或0.6mm），不读取真实刚度、不直接施加关节力；需要独立能耗/时序/碰撞验证。参数默认关闭，保持原历史基线可复现。
