@@ -48,7 +48,7 @@ class RealisticSpoolPiano(SpoolTendonPiano):
         self.kinematic_probe=mujoco.MjData(m);self.snapshot_number=0;self.probe_number=-1
         self.temperature=np.full(len(self.motors),supply.ambient_C)
         self.max_bus_request=0.;self.max_bus_command=0.;self.max_bus_measured_est=0.;self.bus_limited_ticks=0;self.total_electrical_J=0.
-        self.max_phase_current=0.;self.max_temp=supply.ambient_C;self.max_carriage_speed_ratio=0.;self.carriage_slew_samples=0
+        self.max_phase_current=0.;self.max_temp=supply.ambient_C;self.max_carriage_speed_ratio=0.;self.carriage_slew_samples=0;self.ik_projection_count=0;self.ik_projection_max_mm=0.
         mujoco.mj_setConst(m,self.data)
 
     def _snapshot(self):
@@ -98,12 +98,24 @@ class RealisticSpoolPiano(SpoolTendonPiano):
     def inverse(self,d,target,pose=None):
         if not self.transport_active or pose is not None:return super().inverse(d,target,pose)
         _,k=self._estimate();R=k.xmat[self.palm_body].reshape(3,3);root=k.xpos[self.roots[d]]
-        local=R.T@(np.asarray(target)-root);angle=math.atan2(-local[0],local[1]);distance=float(np.linalg.norm(local[:2]))
-        if self.is_thumb(d):
-            if abs(angle)>THUMB_OPPOSITION_LIMIT:raise ValueError('estimated thumb opposition unreachable')
-            q=thumb_ik(distance,float(local[2]),0.);return np.r_[angle,q[0],0.,q[1:]]
-        if abs(angle)>SPLAY_LIMIT:raise ValueError('estimated splay unreachable')
-        return np.r_[angle,ik(distance,float(local[2]),base_y=0.,base_z=0.)]
+        last=None
+        # An estimated noisy root near a reach limit may make the requested
+        # physical depth slightly infeasible. Project upward ONLY (same key
+        # x/y) within a small bounded range; retain actual note acceptance.
+        for dz in (0.,.0003,.0006,.0009,.0012,.0015):
+            local=R.T@(np.asarray(target)+np.array([0.,0.,dz])-root)
+            angle=math.atan2(-local[0],local[1]);distance=float(np.linalg.norm(local[:2]))
+            try:
+                if self.is_thumb(d):
+                    if abs(angle)>THUMB_OPPOSITION_LIMIT:raise ValueError('estimated thumb opposition unreachable')
+                    q=thumb_ik(distance,float(local[2]),0.);result=np.r_[angle,q[0],0.,q[1:]]
+                else:
+                    if abs(angle)>SPLAY_LIMIT:raise ValueError('estimated splay unreachable')
+                    result=np.r_[angle,ik(distance,float(local[2]),base_y=0.,base_z=0.)]
+                if dz:self.ik_projection_count+=1;self.ik_projection_max_mm=max(self.ik_projection_max_mm,dz*1000)
+                return result
+            except ValueError as e:last=e
+        raise last
 
     def _electrical(self,torque,velocity):
         s=self.supply;current=np.abs(torque)/s.torque_constant_Nm_A
@@ -155,7 +167,7 @@ class RealisticSpoolPiano(SpoolTendonPiano):
         result=super().drive_report();result['realism']=dict(profile=asdict(self.profile),supply=asdict(self.supply),local_drive_encoder_feedback=self.local_feedback,
              bus_requested_peak_W=self.max_bus_request,bus_command_peak_W=self.max_bus_command,bus_estimated_actual_peak_W=self.max_bus_measured_est,
              bus_limited_ticks=self.bus_limited_ticks,electrical_estimated_energy_J=self.total_electrical_J,max_estimated_phase_current_A=self.max_phase_current,
-             max_estimated_motor_temperature_C=self.max_temp,max_carriage_speed_ratio=self.max_carriage_speed_ratio,carriage_slew_samples=self.carriage_slew_samples,
+             max_estimated_motor_temperature_C=self.max_temp,max_carriage_speed_ratio=self.max_carriage_speed_ratio,carriage_slew_samples=self.carriage_slew_samples,ik_projection_count=self.ik_projection_count,ik_projection_max_mm=self.ik_projection_max_mm,
              limitations=['hypothetical parameters','fixed wrist routing moment arms','estimated DC equivalent power/temperature, not calibrated motor or electrical model',
                           'bus model covers the new spool motors, not axial roll/carriage', 'trajectory planner still has nominal geometry and physical safety evaluation privileged state'])
         return result
