@@ -81,7 +81,7 @@ class SpoolTendonPiano(TendonPiano):
                     self.spq.append(int(self.model.joint(sp).qposadr[0]))
                     self.spv.append(int(self.model.joint(sp).dofadr[0]))
         for k in ('tids','pulls','motors','spq','spv'):setattr(self,k,np.array(getattr(self,k),int))
-        self.moment=np.tile(np.array([spool.joint_radius,-spool.joint_radius]),len(self.driven_q))
+        self.cable_moment=np.tile(np.array([spool.joint_radius,-spool.joint_radius]),len(self.driven_q))
         self.kp=self.model.actuator_gainprm[self.proxy,0].copy()*spool.joint_kp_scale
         self.kd=-self.model.actuator_biasprm[self.proxy,2].copy()*spool.joint_kd_scale
         self.tau_cap=self.model.actuator_forcerange[self.proxy,1].copy()
@@ -98,7 +98,7 @@ class SpoolTendonPiano(TendonPiano):
         """Enable as new plant after kinematic initialization, no state resets thereafter."""
         s=self.spool;d=self.data
         self.model.actuator_gainprm[self.proxy,:]=0;self.model.actuator_biasprm[self.proxy,:]=0
-        d.qpos[self.spq]=(s.preload_N/s.cable_stiffness-self.moment*np.repeat(d.qpos[self.driven_q],2))/s.spool_radius
+        d.qpos[self.spq]=(s.preload_N/s.cable_stiffness-self.cable_moment*np.repeat(d.qpos[self.driven_q],2))/s.spool_radius
         d.qvel[self.spv]=0.;d.ctrl[self.pulls]=-s.preload_N;d.ctrl[self.motors]=s.preload_N*s.spool_radius
         mujoco.mj_forward(self.model,d);self.reset_metrics();self.drive_enabled=True
 
@@ -116,7 +116,7 @@ class SpoolTendonPiano(TendonPiano):
         tension=np.clip(unclipped,0.,s.max_tension_N)
         # Cable force acts on BOTH physical hinges through the fixed tendon.
         d.ctrl[self.pulls]=-tension
-        desire_spool=(pair/s.cable_stiffness-self.moment*np.repeat(q,2))/s.spool_radius
+        desire_spool=(pair/s.cable_stiffness-self.cable_moment*np.repeat(q,2))/s.spool_radius
         w=d.qvel[self.spv];position=d.qpos[self.spq]
         motor=s.spool_radius*pair+s.spool_kp*(desire_spool-position)-s.spool_kd*w
         # Motor torque-speed envelope, full opposite-direction braking torque.
@@ -126,7 +126,7 @@ class SpoolTendonPiano(TendonPiano):
         self.slack_samples+=int(np.count_nonzero(tension<=1e-7));self.saturation_samples+=int(np.count_nonzero(unclipped>s.max_tension_N))
         events=super().step(*args,**kwargs)
         actual=-d.actuator_force[self.pulls]
-        predicted=(-self.moment*actual).reshape(-1,2).sum(axis=1)
+        predicted=(-self.cable_moment*actual).reshape(-1,2).sum(axis=1)
         self.torque_mismatch=max(self.torque_mismatch,float(np.max(np.abs(predicted-d.qfrc_actuator[self.driven_v]))))
         self.max_proxy_force=max(self.max_proxy_force,float(np.max(np.abs(d.actuator_force[self.proxy]))))
         self.min_tension=min(self.min_tension,float(np.min(actual)));self.max_tension=max(self.max_tension,float(np.max(actual)))
