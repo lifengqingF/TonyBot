@@ -1,1 +1,1 @@
-{"name":"openhand-physics","private":true,"type":"module","version":"2.0.0","scripts":{"test":"node test.mjs"}}
+{"name":"openhand-physics","private":true,"type":"module","version":"2.1.0","scripts":{"test":"node test.mjs"}}

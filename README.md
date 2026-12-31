@@ -6,10 +6,14 @@ Unzip the folder, open a terminal in it and run:
 python3 -m http.server 8000 --directory dist
 ```
 Open http://localhost:8000/ in a modern browser. MuJoCo WASM and all JavaScript/CSS assets are included; no package installation or internet is required. A server is needed (do not double-click index.html because browsers restrict local ES modules/WASM).
+## Views (V2.1)
+Select front, back, left, right, top, or bottom orthographic projection, or a simultaneous six-view overview for both experiments. The cameras share the same world coordinate definitions and time cursor. The optional translucent base on top/bottom renders the underlying fingers more clearly; this is display-only.
+
 ## Run regression checks
 With Node.js 24:
 ```sh
 node test.mjs
+node test-views.mjs
 ```
 Results for the checked release are included in tests.jsonl.
 ## Engine and model

@@ -1,8 +1,9 @@
 import loadMujoco from './vendor/mujoco.js';
 import {createSim,xml} from './physics.mjs';
+import {views,sixViews,projector} from './views.mjs';
 const $=id=>document.getElementById(id), mm=x=>x==null?"—":Math.max(0,x*1000).toFixed(1), num=(x,k=1)=>Number.isFinite(x)?x.toFixed(k):"—", clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const duration=5.4, rate=50, colors={A:"#f7b675",B:"#5de1c7"},phaseNames={settle:"准备",close:"闭合 · 腱绳收紧",lift:"提起 · 外部升降台",stabilize:"稳定阶段",hold:"保持 · 2 秒检验",complete:"实验完成"};
-let engine=null,frames={A:[],B:[]},cases={},pairIndex=0,computing=false,playing=false,raf=0,lastClock=0,playStart=0,playPosition=0,noObject=false,dirty=false,generation=0,yaw=-.45,elev=.24;
+let engine=null,frames={A:[],B:[]},cases={},pairIndex=0,computing=false,playing=false,raf=0,lastClock=0,playStart=0,playPosition=0,noObject=false,dirty=false,generation=0,yaw=-.45,elev=.24,viewMode="iso",ghostBase=true;
 const controls=["a","b","mass","radius","x","y","drive","dt"];
 function uiValues(){for(const k of controls){if(k==="dt")continue;const n=Number($(k).value);$(k+"v").textContent=k==="a"||k==="b"?n.toFixed(2):n+(k==="mass"?" g":" mm")}}
 function params(){let p={mass:+$("mass").value/1000,radius:+$("radius").value/1000,offsetX:+$("x").value/1000,offsetY:+$("y").value/1000,drive:+$("drive").value/1000,dt:+$("dt").value,noObject};return {A:{...p,friction:+$("a").value},B:{...p,friction:+$("b").value}}}
@@ -11,8 +12,22 @@ function setButtons(enabled){for(let k of ["play","rewind","step","scrub","expor
 function stop(){playing=false;cancelAnimationFrame(raf);$("play").textContent="播放"}
 function status(id,text,type=""){const el=$("status"+id);el.textContent=text;el.className="status "+type}
 function setupCanvas(c){const size=c.getBoundingClientRect(),w=size.width,h=size.height,dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return [ctx,w,h]}
-function renderScene(id,r,p){const canvas=$("canvas"+id);const [ctx,W,H]=setupCanvas(canvas);if(!r||!p||W===0||H===0)return;
- const sc=Math.min(W/.245,H/.325),project=pos=>{let a=pos[0]*Math.cos(yaw)-pos[1]*Math.sin(yaw),b=pos[0]*Math.sin(yaw)+pos[1]*Math.cos(yaw);return [W/2+a*sc,H*.88+(-b*Math.sin(elev)-pos[2]*Math.cos(elev))*sc,b*Math.cos(elev)-pos[2]*Math.sin(elev)]};
+function renderScene(id,r,p){
+ const canvas=$("canvas"+id),[ctx,W,H]=setupCanvas(canvas);
+ if(!r||!p||W===0||H===0)return;
+ if(viewMode!=="all"){const camera=viewMode==="custom"?{yaw,elev,label:"自定义立体"}:views[viewMode];drawScene(ctx,W,H,id,r,p,camera,false);return}
+ const cols=2,rows=3,cw=W/cols,ch=H/rows;
+ sixViews.forEach((name,i)=>{
+  const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;
+  ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.rect(0,0,cw,ch);ctx.clip();
+  drawScene(ctx,cw,ch,id,r,p,views[name],true);
+  ctx.strokeStyle="#2c4554";ctx.lineWidth=1;ctx.strokeRect(.5,.5,cw-1,ch-1);ctx.restore();
+ });
+}
+function drawScene(ctx,W,H,id,r,p,camera,small){
+ const {yaw,elev}=camera,vertical=Math.abs(Math.cos(elev))<1e-8;
+ const sc=Math.min((W-(small?12:10))/.245,(H-(small?25:10))/.325);
+ const project=projector(W,H,sc,camera,vertical?0:.137);
  let jobs=[];
  function queue(ps,fn){jobs.push({z:ps.reduce((a,v)=>a+project(v)[2],0)/ps.length,fn})}
  function line(a,b,col,w=1,dash=[]){a=project(a);b=project(b);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.lineCap="round";ctx.stroke();ctx.setLineDash([])}
@@ -25,29 +40,44 @@ function renderScene(id,r,p){const canvas=$("canvas"+id);const [ctx,W,H]=setupCa
   let a=Array.from({length:segments},(_,i)=>point(i,zlo)),b=Array.from({length:segments},(_,i)=>point(i,zhi));Face(a,fill,stroke);Face(b,fill,stroke);
   for(let i=0;i<segments;i++){let j=(i+1)%segments;Face([a[i],a[j],b[j],b[i]],fill,stroke)}
  }
- function label(p,text,fill="#d5e6eb"){let a=project(p);ctx.font="600 11px system-ui";ctx.fillStyle=fill;ctx.textAlign="center";ctx.fillText(text,a[0],a[1])}
- const ext=.108;
- for(let j=-5;j<=5;j++){let k=j*.02;line([-ext,k,0],[ext,k,0],"#344858",.7);line([k,-ext,0],[k,ext,0],"#344858",.7)}
+ function label(p,text,fill="#d5e6eb"){let a=project(p);ctx.font=(small?"600 9px":"600 11px")+" system-ui";ctx.fillStyle=fill;ctx.textAlign="center";ctx.fillText(text,a[0],a[1])}
+ const ext=small?.087:.108;
+ for(let j=small?-4:-5;j<=(small?4:5);j++){let k=j*.02;line([-ext,k,0],[ext,k,0],"#344858",.7);line([k,-ext,0],[k,ext,0],"#344858",.7)}
  line([-ext,0,0],[ext,0,0],"#647786",1.1);
  const palm=r.palm;
  // External stage rails and simplified chassis, with engine-driven palm position.
- for(let x of [-.035,.035])for(let y of [-.025,.025]){let a=vec(palm,[x,y,.023]),b=vec(palm,[x,y,.060]);queue([a,b],()=>line(a,b,"#658692",sc*.005))}
- cylinder(.051,.002,.022,palm,null,"#385966","#70909a");cylinder(.051,.060,.072,palm,null,"#365663","#6a8994");
- cylinder(.014,.022,.060,palm,null,"#243b48","#78929a",16);
+ const transparent=vertical&&ghostBase,plateFill=transparent?"rgba(70,109,122,.10)":"#385966",plateEdge=transparent?"rgba(122,161,170,.30)":"#70909a";
+ for(let x of [-.035,.035])for(let y of [-.025,.025]){let a=vec(palm,[x,y,.023]),b=vec(palm,[x,y,.060]);queue([a,b],()=>line(a,b,transparent?"#65869255":"#658692",sc*.005))}
+ cylinder(.051,.002,.022,palm,null,plateFill,plateEdge);cylinder(.051,.060,.072,palm,null,plateFill,plateEdge);
+ cylinder(.014,.022,.060,palm,null,transparent?"#243b4830":"#243b48",transparent?"#78929a66":"#78929a",16);
  if(r.object)cylinder(p.radius,-.037,.037,r.object,r.rotation,id==="A"?"rgba(226,151,80,.60)":"rgba(63,162,193,.60)",id==="A"?"#e7b47a90":"#a4dbec90");
  for(let i=0;i<r.fingers.length;i++){let f=r.fingers[i],pps=f.points,side=i<2?-1:1;
   for(let j=0;j<2;j++){let a=pps[j],b=pps[j+1],m=lerp(a,b,.5);queue([a,b],()=>{line(a,b,"#172c37",sc*.014);line(a,b,"#b3cbd0",sc*.0106);line(a,b,"#d9e8e8",sc*.0026);const o=[side*.003,.0015,0];line(vec(a,o),vec(b,o),"#edb76c",Math.max(1.2,sc*.0015));})}
   for(let p of pps)queue([p],()=>{circle(p,sc*.0055,"#385b66","#b7d4d7");circle(p,sc*.0017,"#c6d9dd")});
   queue([pps[0]],()=>label(vec(pps[0],[side*.011,0,.002]),"F"+(i+1)));
  }
- for(let c of r.contact.cs){queue([c.pos],()=>{circle(c.pos,3+Math.min(6,c.normal*3), "#3dd8b6aa","#d5fff3");circle(c.pos,2,"#e3fff8")})}
+ for(let c of r.contact.cs){queue([c.pos],()=>{circle(c.pos,(small?1.6:3)+Math.min(small?3:6,c.normal*(small?1.4:3)), "#3dd8b6aa","#d5fff3");circle(c.pos,2,"#e3fff8")})}
  jobs.sort((a,b)=>b.z-a.z).forEach(j=>j.fn());
- // A scaled floor-height ruler drawn in the same projection, anchored to ground.
- let x=.105, y=.025;line([x,y,0],[x,y,.25],"#79929c",1.1);
- for(let h=0;h<=.25;h+=.05){line([x-.007,y,h],[x+.001,y,h],"#79929c",1);label([x+.016,y,h],Math.round(h*1000),"#9ab3bf")}
- label([x+.015,y,.268],"mm","#9ab3bf");
- if(r.object){let h=Math.max(0,r.clearance||0);line([r.object[0],r.object[1],0],[r.object[0],r.object[1],h],colors[id],1.7,[3,3]);}
- let p0=project([0,0,0]);ctx.fillStyle="#9ab1bc";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText("固定支撑面",p0[0],p0[1]+23);
+ // The ruler follows every side camera without changing scale.
+ if(!vertical&&!small){
+  const cx=.097*Math.cos(yaw),cy=-.097*Math.sin(yaw),dx=.007*Math.cos(yaw),dy=-.007*Math.sin(yaw);
+  line([cx,cy,0],[cx,cy,.25],"#79929c",1);
+  for(let h=0;h<=.25;h+=.05){line([cx-dx,cy-dy,h],[cx,cy,h],"#79929c",1);label([cx+dx*2,cy+dy*2,h],Math.round(h*1000),"#9ab3bf")}
+  label([cx+dx*2,cy+dy*2,.268],"mm","#9ab3bf");
+  if(r.object){let h=Math.max(0,r.clearance||0);line([r.object[0],r.object[1],0],[r.object[0],r.object[1],h],colors[id],1.6,[3,3]);}
+  let p0=project([0,0,0]);ctx.fillStyle="#9ab1bc";ctx.font="10px system-ui";ctx.textAlign="center";ctx.fillText("固定支撑面",p0[0],Math.min(H-6,p0[1]+14));
+ }
+ // Label explicit view and axis orientations: no mirror ambiguity.
+ const heading=camera.en?camera.label+" · "+camera.en:camera.label;
+ ctx.font=(small?"600 11px":"600 13px")+" system-ui";ctx.fillStyle="#cfe2e7";ctx.textAlign="left";
+ if(small)ctx.fillText(heading,8,15);else ctx.fillText(heading,12,H-16);
+ if(camera.right){
+   const ax=W-(small?46:55),ay=H-14,l=small?17:22;
+   ctx.strokeStyle="#7aaea9";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+l,ay);ctx.moveTo(ax,ay);ctx.lineTo(ax,ay-l);ctx.stroke();
+   ctx.fillStyle="#aad4cf";ctx.font=(small?"9":"11")+"px system-ui";ctx.textAlign="left";ctx.fillText(camera.right,ax+l+2,ay+3);ctx.fillText(camera.up,ax-4,ay-l-3);
+ }
+ if(vertical&&!small){ctx.font="11px system-ui";ctx.fillStyle="#93aab6";ctx.textAlign="left";ctx.fillText(transparent?"底座半透明 · 地面线框":"底座不透明 · 地面线框",12,H-36);}
+
 }
 function updateSide(id,r){if(!r)return;const p=cases[id],verdict=r.verdict;
  const v=(x,suffix)=>Number.isFinite(x)?num(x)+suffix:"—";
@@ -91,6 +121,32 @@ for(let k of controls)$(k).addEventListener("input",()=>{uiValues();if(computing
 function preset(mode){const values={a:.08,b:.8,mass:100,radius:30,x:0,y:0,drive:16,dt:.002};if(mode==="offset"){values.x=8;values.y=4}noObject=mode==="empty";for(let k of controls)$(k).value=values[k];uiValues();$("paramnote").textContent=mode==="empty"?"空抓实验：移除物体，观察无接触时的手指运动。":mode==="offset"?"偏心实验：移动圆柱中心，观察各指不同的关节角、接触与支路行程。":"默认：相同的物体、质量和收绳量，仅摩擦系数不同。";run()}
 $("preset").onclick=()=>preset("default");$("offset").onclick=()=>preset("offset");$("empty").onclick=()=>preset("empty");
 $("export").onclick=()=>{const lines=["case,time_s,phase,friction,mass_kg,radius_m,offset_x_m,offset_y_m,drive_m,dt_s,stage_z_m,object_x_m,object_y_m,object_z_m,bottom_clearance_m,relative_slip_m,normal_sum_N,floor_force_N,tendon_branch_N,finger,prox_deg,dist_deg,branch_travel_mm,contact_normal_N,verdict"];for(let id of ["A","B"]){let p=cases[id];for(let r of frames[id])for(let i=0;i<4;i++){let f=r.fingers[i];lines.push([id,r.t,r.phase,p.friction,p.mass,p.radius,p.offsetX,p.offsetY,r.drive,p.dt,r.palm[2],...(r.object??["","",""]),r.clearance??"",r.slip??"",r.contact.normal,r.contact.floorForce,r.tension,i+1,...f.q.map(x=>x*180/Math.PI),f.travel,r.contact.cs.filter(c=>c.finger===i).reduce((a,c)=>a+c.normal,0),r.verdict].join(","))}}const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="openhand-v2-lift-experiment.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-let drag=null;for(let id of ["A","B"]){let c=$("canvas"+id);c.addEventListener("pointerdown",e=>{drag={id,x:e.clientX};c.setPointerCapture(e.pointerId)});c.addEventListener("pointermove",e=>{if(!drag||drag.id!==id)return;yaw+=(e.clientX-drag.x)*.009;drag.x=e.clientX;draw(pairIndex)});c.addEventListener("pointerup",()=>drag=null);c.addEventListener("pointercancel",()=>drag=null)}
+function updateViewControls(){
+ document.querySelectorAll("[data-view]").forEach(b=>{const selected=b.dataset.view===viewMode;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});
+ document.querySelectorAll(".scene").forEach(el=>el.classList.toggle("overview",viewMode==="all"));
+ if(viewMode==="all")$("viewinfo").textContent="六视图总览 · 每个实验同时显示六个等比例正交投影，跟随同一时间轴。";
+ else if(viewMode==="iso"||viewMode==="custom")$("viewinfo").textContent="立体 · 拖动画面旋转，两实验同步；点击六视图切换到标准正交投影。";
+ else {const v=views[viewMode];$("viewinfo").textContent=v.label+" · 从 "+v.eye+" 方向看向原点 · 屏幕向右 "+v.right+"，向上 "+v.up+" · 正交投影";}
+}
+function selectView(name){
+ viewMode=name;if(views[name]){yaw=views[name].yaw;elev=views[name].elev;}
+ updateViewControls();if(!computing)draw(pairIndex);
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>selectView(b.dataset.view)));
+$("ghostBase").addEventListener("change",()=>{ghostBase=$("ghostBase").checked;if(!computing)draw(pairIndex)});
+let drag=null;
+for(let id of ["A","B"]){
+ let c=$("canvas"+id);
+ c.addEventListener("pointerdown",e=>{if(viewMode==="all")return;drag={id,x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
+ c.addEventListener("pointermove",e=>{
+  if(!drag||drag.id!==id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(viewMode!=="custom"&&(Math.abs(dx)+Math.abs(dy)<3))return;
+  yaw+=dx*.009;elev=clamp(elev+dy*.009,-Math.PI/2,Math.PI/2);
+  viewMode="custom";drag.x=e.clientX;drag.y=e.clientY;updateViewControls();if(!computing)draw(pairIndex);
+ });
+ c.addEventListener("pointerup",()=>drag=null);c.addEventListener("pointercancel",()=>drag=null);
+}
+updateViewControls();
+
 const ro=new ResizeObserver(()=>draw(pairIndex));ro.observe($("canvasA"));ro.observe($("canvasB"));ro.observe($("chart"));uiValues();
 try{engine=await loadMujoco();$("engine").textContent="MuJoCo 4.2.0 WASM";$("run").disabled=false;$("progress").textContent="引擎已就绪";run()}catch(e){$("engine").textContent="引擎载入失败";error(e)}
