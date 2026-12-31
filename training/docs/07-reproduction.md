@@ -33,3 +33,5 @@ Use clean source 930f5a3 or the later containing the exact same runtime implemen
 ```
 
 For the 1150ms pinned benchmark (source 5d5a2b8, seed20275900), change output, gap1.15, cross.40, recover.35, remove --cross-robust --cross-search 32 --approach-guard. For 1050ms (source7c9244a seed20276100), gap1.05, cross.35, recover.31, same removals. For 1250ms (source4689e4d seed20275700), gap1.25, cross.45, recover.40, same removals. Rerunning a released seed is regression only, not fresh validation. Preserve actual independent score with strict gates; no privileged input allowed.
+
+For the faster 850ms milestone (source9641305, seed20277200) use the 950ms command with gap .85, cross .26, recover .23, retreat6, and append --quick --f-release-clearance 3 --release-extra 1.5. Unchanged weights and strict actual event, force, hold and contact gates.
