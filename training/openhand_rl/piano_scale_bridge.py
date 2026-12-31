@@ -31,7 +31,7 @@ class Bridge:
     def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
         self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
-        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.;self.coord=None;self.coord_trace=[];self.coord_last=None;self.transition_goal=None
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
         pose,reach=feasible_group_pose(p,g,False)
@@ -78,6 +78,40 @@ class Bridge:
             lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
             if d==active and p._contact[self.assign[d]]>3:delta=max(delta,.0003)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
+    def coordinate_approach(self,t,cmd_on,n):
+        """Phase-gated learned residual over the validated actuator stack.
+
+        Observe actual clearance, its closing rate, joint velocity, key force
+        and carriage velocity. Correct index splay, horizontal braking and Z
+        lift during early F approach, before the original key target is due.
+        No direct writes to the plant state or acceptance thresholds.
+        """
+        if self.coord is None or n!=65 or self.transition_goal is None:return
+        p=self.p;u=(t-cmd_on)/.050
+        if u<-.02:return
+        if u>=1.:
+            if self.coord_last is not None:
+                p.set_palm(self.transition_goal);q=p.park_pose(1);q[0]=self.index_splay;q[1]=self.index_lift;p.set_digit(1,q)
+                self.coord_last=None;self.transition_goal=None
+            return
+        a=p.model.geom('finger_0_cmc_flex_link').id;b=p.model.geom('finger_1_mcp_link').id
+        dist=float(mujoco.mj_geomDistance(p.model,p.data,a,b,.1,None))
+        rate=0. if self.coord_last is None else (dist-self.coord_last[1])/max(.001,t-self.coord_last[0])
+        self.coord_last=(t,dist)
+        opposition=float(p.data.qpos[p.fq[0][0]]);opv=float(p.data.qvel[p.fv[0][0]])
+        risk=float(np.clip((.003-dist)/.003+max(0.,-rate)*.012/.003+max(0.,-opv)*.012,0.,1.))
+        # Fade out smoothly before note-on, never modify original press clock.
+        envelope=1.-smooth((u-.55)/.45)
+        force=float(p._contact[n]);envelope*=max(0.,1.-force/.5)
+        bias,gain,brake,lift=self.coord
+        q=p.park_pose(1);q[0]=self.index_splay-envelope*(.07*bias+.09*gain*risk);q[1]=self.index_lift
+        p.set_digit(1,q)
+        pose=self.transition_goal.copy()
+        vx=float(p.data.qvel[p.pv[0]])
+        pose[0]-=envelope*float(np.clip(.006*brake*vx,-.003,.003))
+        pose[2]+=envelope*.003*lift*risk
+        p.set_palm(pose)
+        self.coord_trace.append(dict(t=t,phase=u,clearance_mm=1000*dist,clearance_rate=rate,thumb_opposition=opposition,thumb_speed=opv,palm_vx=vx,key_force=force,risk=risk,index_splay=float(q[0]),palm_x=float(pose[0]),palm_z=float(pose[2])))
     def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None):
         p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
@@ -117,6 +151,7 @@ class Bridge:
                     # Increase the world-space rest target increment only
                     # after key-off; physical depth/force/tip gates still apply.
                     self.pos[d]=min(p.target(n)[2]+.004,self.pos[d]+.001*self.release_boost)
+                self.coordinate_approach(t,cmd_on,n)
                 self.control(d if cmd_on<=t<cmd_off else None)
                 if self.release_extra and quick_release and t>=cmd_off and not p._pressed[n] and any(e['type']=='key_off' and e['midi']==n for e in p.events):
                     # Only after confirmed real key-off, target additional
@@ -276,6 +311,7 @@ class Bridge:
                 if np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085:
                     early_handoff=True;break
         p.set_palm(goal)
+        if phase=="cross":self.transition_goal=goal.copy()
         self.moves.append(dict(ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
@@ -288,8 +324,8 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.):
-        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None):
+        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra;self.coord=coord
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
@@ -321,7 +357,7 @@ class Bridge:
         return dict(success=ok,failure=self.failed,expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
             p95_abs_ms=float(np.percentile(np.abs(errors),95)) if errors else None,max_abs_ms=max(map(abs,errors),default=None),
             actual_crossing=cross_ok,min_cross_separation_mm=min((1000*x[2] for x in crossing),default=None),cross_start_x_mm=1000*self.cross[0][1] if self.cross else None,cross_end_x_mm=1000*self.cross[-1][1] if self.cross else None,
-            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions)
+            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions,coord_trace=self.coord_trace)
 NETS=None
 def init_worker(p1,short,thumb,wrist):
     global NETS
