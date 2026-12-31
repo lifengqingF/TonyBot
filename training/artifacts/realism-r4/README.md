@@ -36,3 +36,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 950ms robust nominal waypoint search + measured pre-contact approach speed limit, seed20276600 8/8 strict, no collision/overforce, 64 true on/off, max event15ms. Previous collision-free but excessive-impact waypoint now constrained through measured fingertip depth feedback. New independent40 reserved seed20276700; do not declare a release before it passes.
 
 950ms independent seed20276700 source930f5a3: 40/40 strictly passed, 320/320 physical on and 320/320 off, zero contact/force violations, all rearmed. Robust nominal waypoint clearance search + measured approach guard overcame both interdigit collision and excessive F impact; the older dynamic index clearance guard remains disabled. Same hold/force/event/cross/rearm acceptance; first subsecond strict baseline. Full raw and summary here. Exact repeat command and frozen weight hashes in training/docs/07-reproduction.md.
+
+850ms development seed20276800 cross .26/recovery .23, robust waypoint and measured approach guard unchanged: 8/8 strict all64 real on/off, no contact faults, max14ms. Independent candidate test seed20276900.
