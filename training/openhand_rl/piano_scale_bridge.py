@@ -167,7 +167,7 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None):
         p=self.p
         try:
             first=.30 if not sequence else .30+2*gap
@@ -175,7 +175,7 @@ class Bridge:
                 self.press(0,60,.30);self.press(1,62,.30+gap)
             self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep)
             pose,q,arch,m=self.cross_goal()
-            self.move(pose,q,arch,.20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross')
+            self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross')
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
             f_on=first+gap;self.press(0,65,f_on)
             goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,.24 if fast else .36,'recovery')
@@ -204,23 +204,23 @@ def init_worker(p1,short,thumb,wrist):
     w=policy_model();w.load_state_dict(torch.load(wrist,weights_only=True,map_location='cpu'));w.eval()
     NETS=(*nets,w)
 def worker(args):
-    i,seed,params,yaw,gap,follow,sequence,fast,early,prep=args
-    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep)
+    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time=args
+    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time)
     if i:r.pop('trace')
     return r
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);a=ap.parse_args()
     rng=np.random.default_rng(a.seed);jobs=[];rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep))
+        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time))
     paths=(a.p1,a.short,a.thumb,a.wrist)
     with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
             if (i+1)%5==0 or i+1==len(jobs):
-                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,rows=rows))
+                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,rows=rows))
 if __name__=='__main__':main()
