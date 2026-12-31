@@ -73,8 +73,8 @@ def augment_spools(xml,keys,digits,opposed,driven,params,pitch=False):
     return ET.tostring(r,encoding='unicode')
 
 class SpoolTendonPiano(TendonPiano):
-    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False):
-        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.pitch_enabled=bool(pitch)
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams(),depth_margin_mm=0.,pitch=False,thumb_margin_mm=None):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven);self.depth_margin_mm=depth_margin_mm;self.thumb_margin_mm=thumb_margin_mm;self.pitch_enabled=bool(pitch)
         super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool,pitch))
         qidx=[int(q) for d in self.driven for q in self.fq[d]]
         vidx=[int(v) for d in self.driven for v in self.fv[d]]
@@ -110,7 +110,7 @@ class SpoolTendonPiano(TendonPiano):
         self.data.ctrl[self.pitch_proxy]=rad
 
     def depth_compensation(self,d):
-        return .001*self.depth_margin_mm if d in self.driven else 0.
+        return .001*(self.thumb_margin_mm if d==0 and self.thumb_margin_mm is not None else self.depth_margin_mm) if d in self.driven else 0.
 
     def reset_metrics(self):
         self.min_tension=float('inf');self.max_tension=0.;self.max_proxy_force=0.;self.torque_mismatch=0.
