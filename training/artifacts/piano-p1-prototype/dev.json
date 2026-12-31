@@ -1,0 +1,3968 @@
+{
+  "schema": "openhand.piano.p1.v1",
+  "kind": "dev",
+  "seed": 20270108,
+  "policy_sha256": "37eeb2b86cbde1fbef8826588a5af9ceddf7987348a15614a90a96272999a863",
+  "summary": {
+    "trials": 48,
+    "correct_event_trials": 48,
+    "full_success": 21,
+    "expected_events": 96,
+    "matched_events": 96,
+    "missing_events": 0,
+    "extra_events": 0,
+    "peak_contact_N": 1.7408213385076894,
+    "force_breach_samples": 0,
+    "wrong_contact_samples": 0,
+    "non_pad_samples": 0,
+    "all_rearmed": true,
+    "on_median_ms": 108.17739779248558,
+    "on_p95_ms": 166.78096586052138,
+    "off_median_ms": 52.50313544366097,
+    "off_p95_ms": 54.91834337610035
+  },
+  "levels": {
+    "0": {
+      "count": 16,
+      "physical_success": 16,
+      "band_pass": 0,
+      "band": [
+        50.0,
+        85.0
+      ],
+      "velocity_min": 87.56218639115262,
+      "velocity_max": 102.92239537523731,
+      "velocity_median": 96.42079190313399
+    },
+    "1": {
+      "count": 16,
+      "physical_success": 16,
+      "band_pass": 5,
+      "band": [
+        88.0,
+        135.0
+      ],
+      "velocity_min": 131.32731736012238,
+      "velocity_max": 148.58675095314192,
+      "velocity_median": 140.1181437944408
+    },
+    "2": {
+      "count": 16,
+      "physical_success": 16,
+      "band_pass": 16,
+      "band": [
+        135.0,
+        195.0
+      ],
+      "velocity_min": 160.9225508645938,
+      "velocity_max": 189.7422770057555,
+      "velocity_median": 179.12060202387
+    }
+  },
+  "provenance": {
+    "git_commit": "3a07ac47c6eba8cc626ed2dac2626b2ef00c5714",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "default"
+  },
+  "trials": [
+    {
+      "level": 0,
+      "index": 0,
+      "settings": {
+        "speed": 0.0652382619661259,
+        "on": 0.21383859269865346,
+        "hold": 0.49311578879213913,
+        "base_y": -0.03972361859838363,
+        "base_z": 0.08021980284442386,
+        "params": {
+          "downweight_g": 48.66188571102158,
+          "upweight_g": 25.61239524225062,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.21383859269865346,
+            "actual_s": 0.3760000000000003,
+            "latency_ms": 162.16140730134683
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.7069543814907926,
+            "actual_s": 0.7590000000000006,
+            "latency_ms": 52.04561850920797
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 107.1035129052774,
+        "p95_abs_latency_ms": 156.65561786173987
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3760000000000003,
+          "depth_mm": 7.569167675109143,
+          "velocity_mm_s": 95.62986532622702,
+          "velocity_0_127": 24
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7590000000000006,
+          "depth_mm": 2.929510005907672,
+          "velocity_mm_s": -243.07125548790057,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9466854486644141,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        95.62986532622702
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999994372675,
+        0.047915934401570194
+      ],
+      "depth_mm": -0.0007067084008338387
+    },
+    {
+      "level": 0,
+      "index": 1,
+      "settings": {
+        "speed": 0.06563316345252906,
+        "on": 0.13655660258384222,
+        "hold": 0.4279936721263338,
+        "base_y": -0.04050617259001797,
+        "base_z": 0.08063091244753638,
+        "params": {
+          "downweight_g": 47.570669225128164,
+          "upweight_g": 24.59817260029571,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.13655660258384222,
+            "actual_s": 0.2950000000000002,
+            "latency_ms": 158.44339741615798
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.564550274710176,
+            "actual_s": 0.6150000000000004,
+            "latency_ms": 50.449725289824386
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 104.44656135299118,
+        "p95_abs_latency_ms": 153.0437138098413
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2950000000000002,
+          "depth_mm": 7.561893138584201,
+          "velocity_mm_s": 99.64692551368603,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6150000000000004,
+          "depth_mm": 2.8779591703020917,
+          "velocity_mm_s": -240.58809685099055,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9494452779537862,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        99.64692551368603
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000007484416,
+        0.04791654434384207
+      ],
+      "depth_mm": -0.0006936367151764704
+    },
+    {
+      "level": 0,
+      "index": 2,
+      "settings": {
+        "speed": 0.0661929026958273,
+        "on": 0.19240497765805786,
+        "hold": 0.4551100424943064,
+        "base_y": -0.0398753916996436,
+        "base_z": 0.08003776130327116,
+        "params": {
+          "downweight_g": 50.47693957702448,
+          "upweight_g": 25.123811581702952,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19240497765805786,
+            "actual_s": 0.35500000000000026,
+            "latency_ms": 162.5950223419424
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6475150201523643,
+            "actual_s": 0.7000000000000005,
+            "latency_ms": 52.484979847636225
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 107.54000109478932,
+        "p95_abs_latency_ms": 157.0895202172271
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.35500000000000026,
+          "depth_mm": 7.571941122588273,
+          "velocity_mm_s": 92.03102985397841,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7000000000000005,
+          "depth_mm": 2.8364274710633457,
+          "velocity_mm_s": -241.24929384790394,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9662301591902135,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        92.03102985397841
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999996998002,
+        0.04790932561088801
+      ],
+      "depth_mm": -0.0007149201146802724
+    },
+    {
+      "level": 0,
+      "index": 3,
+      "settings": {
+        "speed": 0.06391340646966544,
+        "on": 0.19843265824740758,
+        "hold": 0.4422897276155552,
+        "base_y": -0.03956211978204102,
+        "base_z": 0.07953986416075946,
+        "params": {
+          "downweight_g": 51.661619851019005,
+          "upweight_g": 25.689682311119668,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19843265824740758,
+            "actual_s": 0.36900000000000027,
+            "latency_ms": 170.56734175259268
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6407223858629627,
+            "actual_s": 0.6940000000000005,
+            "latency_ms": 53.2776141370378
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 111.92247794481524,
+        "p95_abs_latency_ms": 164.70285537181493
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.36900000000000027,
+          "depth_mm": 7.558808651504601,
+          "velocity_mm_s": 87.56218639115262,
+          "velocity_0_127": 22
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6940000000000005,
+          "depth_mm": 2.9828453204451675,
+          "velocity_mm_s": -239.6509421406461,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9602553621585983,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        87.56218639115262
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000129598,
+        0.04790634893065567
+      ],
+      "depth_mm": -0.0007251640153226473
+    },
+    {
+      "level": 0,
+      "index": 4,
+      "settings": {
+        "speed": 0.06670635601399419,
+        "on": 0.22276157969701685,
+        "hold": 0.4949455671486407,
+        "base_y": -0.04054583524554462,
+        "base_z": 0.08051771568737892,
+        "params": {
+          "downweight_g": 49.99299217811648,
+          "upweight_g": 23.86730016602375,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.22276157969701685,
+            "actual_s": 0.3790000000000003,
+            "latency_ms": 156.23842030298343
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.7177071468456575,
+            "actual_s": 0.7710000000000006,
+            "latency_ms": 53.292853154343064
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 104.76563672866325,
+        "p95_abs_latency_ms": 151.0911419455514
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3790000000000003,
+          "depth_mm": 7.57176435527687,
+          "velocity_mm_s": 102.92239537523731,
+          "velocity_0_127": 26
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7710000000000006,
+          "depth_mm": 2.876546372082396,
+          "velocity_mm_s": -235.47368672125629,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9958760112470514,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        102.92239537523731
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.01999999999731732,
+        0.04791198727533291
+      ],
+      "depth_mm": -0.0007047353391147906
+    },
+    {
+      "level": 0,
+      "index": 5,
+      "settings": {
+        "speed": 0.06303386179403568,
+        "on": 0.2032712436625538,
+        "hold": 0.5179391849615177,
+        "base_y": -0.03984580784098639,
+        "base_z": 0.08059546119257943,
+        "params": {
+          "downweight_g": 47.76300243511009,
+          "upweight_g": 24.306686529746628,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.2032712436625538,
+            "actual_s": 0.36800000000000027,
+            "latency_ms": 164.72875633744647
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.7212104286240715,
+            "actual_s": 0.7750000000000006,
+            "latency_ms": 53.7895713759291
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 109.25916385668779,
+        "p95_abs_latency_ms": 159.1817970893706
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.36800000000000027,
+          "depth_mm": 7.5907863745405715,
+          "velocity_mm_s": 97.9338968417562,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7750000000000006,
+          "depth_mm": 2.9457734155968516,
+          "velocity_mm_s": -237.96003451710382,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9280599791471839,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        97.9338968417562
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000006803475,
+        0.04792645188944447
+      ],
+      "depth_mm": -0.0006934717899946011
+    },
+    {
+      "level": 0,
+      "index": 6,
+      "settings": {
+        "speed": 0.06642614128105141,
+        "on": 0.21560496670563065,
+        "hold": 0.4267403464781574,
+        "base_y": -0.04033899160620608,
+        "base_z": 0.07999698084971259,
+        "params": {
+          "downweight_g": 51.215257186154325,
+          "upweight_g": 25.574321071960945,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.21560496670563065,
+            "actual_s": 0.3780000000000003,
+            "latency_ms": 162.39503329436963
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6423453131837881,
+            "actual_s": 0.6950000000000005,
+            "latency_ms": 52.65468681621244
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 107.52486005529103,
+        "p95_abs_latency_ms": 156.90801597046175
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3780000000000003,
+          "depth_mm": 7.531479581989731,
+          "velocity_mm_s": 99.78253605031486,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6950000000000005,
+          "depth_mm": 2.7672093096034316,
+          "velocity_mm_s": -243.8367610872597,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9865082234895289,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        99.78253605031486
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999990528566,
+        0.04790420036557015
+      ],
+      "depth_mm": -0.0007220172373861884
+    },
+    {
+      "level": 0,
+      "index": 7,
+      "settings": {
+        "speed": 0.06657415072694266,
+        "on": 0.19441675128101057,
+        "hold": 0.426309357721233,
+        "base_y": -0.039349045941187974,
+        "base_z": 0.07958983388556816,
+        "params": {
+          "downweight_g": 48.292929372751594,
+          "upweight_g": 26.13410209737223,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19441675128101057,
+            "actual_s": 0.35800000000000026,
+            "latency_ms": 163.5832487189897
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6207261090022436,
+            "actual_s": 0.6740000000000005,
+            "latency_ms": 53.27389099775692
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 108.42856985837331,
+        "p95_abs_latency_ms": 158.06778083292804
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.35800000000000026,
+          "depth_mm": 7.575428069922457,
+          "velocity_mm_s": 92.15766228010519,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6740000000000005,
+          "depth_mm": 2.7968011606714787,
+          "velocity_mm_s": -247.9948772012727,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9344158729798808,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        92.15766228010519
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999998650427,
+        0.047904203624347316
+      ],
+      "depth_mm": -0.0007072128084623007
+    },
+    {
+      "level": 0,
+      "index": 8,
+      "settings": {
+        "speed": 0.06358067264436086,
+        "on": 0.13468581796654694,
+        "hold": 0.3960057129949315,
+        "base_y": -0.039329210240320656,
+        "base_z": 0.08013266258935851,
+        "params": {
+          "downweight_g": 50.74327791440611,
+          "upweight_g": 25.85318292661411,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.13468581796654694,
+            "actual_s": 0.3020000000000002,
+            "latency_ms": 167.31418203345328
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5306915309614784,
+            "actual_s": 0.5840000000000004,
+            "latency_ms": 53.30846903852204
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 110.31132553598766,
+        "p95_abs_latency_ms": 161.6138963837067
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3020000000000002,
+          "depth_mm": 7.582263154581441,
+          "velocity_mm_s": 91.93680833582337,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.5840000000000004,
+          "depth_mm": 2.918660021220571,
+          "velocity_mm_s": -242.62534661713445,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9502892871827772,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        91.93680833582337
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000003951576,
+        0.047920606659637106
+      ],
+      "depth_mm": -0.0007205761154943984
+    },
+    {
+      "level": 0,
+      "index": 9,
+      "settings": {
+        "speed": 0.06690130382243435,
+        "on": 0.18672081903143045,
+        "hold": 0.4667204145000697,
+        "base_y": -0.04039761697672928,
+        "base_z": 0.07984450682260479,
+        "params": {
+          "downweight_g": 49.67076351822656,
+          "upweight_g": 24.695529065531776,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18672081903143045,
+            "actual_s": 0.34800000000000025,
+            "latency_ms": 161.2791809685698
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6534412335315001,
+            "actual_s": 0.7050000000000005,
+            "latency_ms": 51.55876646850044
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 106.41897371853511,
+        "p95_abs_latency_ms": 155.79316024356632
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.34800000000000025,
+          "depth_mm": 7.592684012640592,
+          "velocity_mm_s": 98.95317057917742,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7050000000000005,
+          "depth_mm": 2.913510227283783,
+          "velocity_mm_s": -238.39287701415878,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9679450405941462,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        98.95317057917742
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.01999999999502499,
+        0.04789984694263092
+      ],
+      "depth_mm": -0.0007075524479065378
+    },
+    {
+      "level": 0,
+      "index": 10,
+      "settings": {
+        "speed": 0.06566111002039367,
+        "on": 0.20214728486595449,
+        "hold": 0.4188919601800591,
+        "base_y": -0.039883669989663015,
+        "base_z": 0.08034431560114669,
+        "params": {
+          "downweight_g": 49.67422667469459,
+          "upweight_g": 24.98309160425061,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.20214728486595449,
+            "actual_s": 0.36400000000000027,
+            "latency_ms": 161.85271513404578
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6210392450460136,
+            "actual_s": 0.6750000000000005,
+            "latency_ms": 53.96075495398689
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 107.90673504401633,
+        "p95_abs_latency_ms": 156.45811712504283
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.36400000000000027,
+          "depth_mm": 7.564507092209209,
+          "velocity_mm_s": 97.21171848004094,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6750000000000005,
+          "depth_mm": 2.8412549312737645,
+          "velocity_mm_s": -241.32189753319454,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9580311738022559,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        97.21171848004094
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999988906798,
+        0.047916233240014795
+      ],
+      "depth_mm": -0.0007093362299682272
+    },
+    {
+      "level": 0,
+      "index": 11,
+      "settings": {
+        "speed": 0.06757319627459088,
+        "on": 0.15979488288361524,
+        "hold": 0.41264547187982076,
+        "base_y": -0.04022489057879595,
+        "base_z": 0.07935496382585154,
+        "params": {
+          "downweight_g": 50.86569020328903,
+          "upweight_g": 24.15223677201095,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.15979488288361524,
+            "actual_s": 0.32000000000000023,
+            "latency_ms": 160.205117116385
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.572440354763436,
+            "actual_s": 0.6260000000000004,
+            "latency_ms": 53.55964523656442
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 106.88238117647471,
+        "p95_abs_latency_ms": 154.87284352239396
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.32000000000000023,
+          "depth_mm": 7.567290688902329,
+          "velocity_mm_s": 90.49642904614544,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6260000000000004,
+          "depth_mm": 2.81385172262986,
+          "velocity_mm_s": -236.82779051925849,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9741483038726215,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        90.49642904614544
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999998548904,
+        0.047890453746938996
+      ],
+      "depth_mm": -0.0007119573500273341
+    },
+    {
+      "level": 0,
+      "index": 12,
+      "settings": {
+        "speed": 0.06545621496607004,
+        "on": 0.193768523090197,
+        "hold": 0.4744656200197568,
+        "base_y": -0.03977150755926127,
+        "base_z": 0.07954037928235634,
+        "params": {
+          "downweight_g": 49.516544977992105,
+          "upweight_g": 23.94082375362986,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.193768523090197,
+            "actual_s": 0.35900000000000026,
+            "latency_ms": 165.23147690980326
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6682341431099538,
+            "actual_s": 0.7210000000000005,
+            "latency_ms": 52.765856890046756
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 108.99866689992501,
+        "p95_abs_latency_ms": 159.60819590881545
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.35900000000000026,
+          "depth_mm": 7.53138656001932,
+          "velocity_mm_s": 91.3244463636306,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7210000000000005,
+          "depth_mm": 2.825352833103862,
+          "velocity_mm_s": -236.85319742926404,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9398810214173267,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        91.3244463636306
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000002418465,
+        0.04790175178837503
+      ],
+      "depth_mm": -0.000702339639028052
+    },
+    {
+      "level": 0,
+      "index": 13,
+      "settings": {
+        "speed": 0.06368179466074882,
+        "on": 0.1472092927463524,
+        "hold": 0.5006140076730723,
+        "base_y": -0.04066069767091477,
+        "base_z": 0.07992663096117904,
+        "params": {
+          "downweight_g": 49.70829908628401,
+          "upweight_g": 25.614014759612836,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1472092927463524,
+            "actual_s": 0.3130000000000002,
+            "latency_ms": 165.79070725364784
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6478233004194247,
+            "actual_s": 0.6990000000000005,
+            "latency_ms": 51.1766995805758
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 108.48370341711183,
+        "p95_abs_latency_ms": 160.06000686999423
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3130000000000002,
+          "depth_mm": 7.566753446100942,
+          "velocity_mm_s": 97.84182565106352,
+          "velocity_0_127": 25
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6990000000000005,
+          "depth_mm": 2.9748644533577497,
+          "velocity_mm_s": -240.90625684075718,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9582381770723153,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        97.84182565106352
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999992688887,
+        0.04790557366251418
+      ],
+      "depth_mm": -0.0007130487617577613
+    },
+    {
+      "level": 0,
+      "index": 14,
+      "settings": {
+        "speed": 0.0646736559402041,
+        "on": 0.19158228775377914,
+        "hold": 0.39762455398445046,
+        "base_y": -0.03933282775007996,
+        "base_z": 0.0794023775107315,
+        "params": {
+          "downweight_g": 48.42997000481747,
+          "upweight_g": 24.309192625465986,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19158228775377914,
+            "actual_s": 0.36300000000000027,
+            "latency_ms": 171.41771224622113
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5892068417382296,
+            "actual_s": 0.6400000000000005,
+            "latency_ms": 50.793158261770884
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 111.105435253996,
+        "p95_abs_latency_ms": 165.38648454699862
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.36300000000000027,
+          "depth_mm": 7.556916582295695,
+          "velocity_mm_s": 89.07396938219028,
+          "velocity_0_127": 23
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6400000000000005,
+          "depth_mm": 2.93508223875354,
+          "velocity_mm_s": -237.25067582749784,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9139231487399573,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        89.07396938219028
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.01999999999546011,
+        0.04790403055910859
+      ],
+      "depth_mm": -0.0006976629461023902
+    },
+    {
+      "level": 0,
+      "index": 15,
+      "settings": {
+        "speed": 0.06758875878802083,
+        "on": 0.1871016944116851,
+        "hold": 0.3823560473150962,
+        "base_y": -0.04025642183858302,
+        "base_z": 0.08025839537931836,
+        "params": {
+          "downweight_g": 48.68213563883865,
+          "upweight_g": 24.592374591741585,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1871016944116851,
+            "actual_s": 0.34400000000000025,
+            "latency_ms": 156.89830558831517
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5694577417267813,
+            "actual_s": 0.6200000000000004,
+            "latency_ms": 50.54225827321912
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 103.72028193076714,
+        "p95_abs_latency_ms": 151.58050322256037
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.34400000000000025,
+          "depth_mm": 7.532470858509631,
+          "velocity_mm_s": 101.41810738996874,
+          "velocity_0_127": 26
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6200000000000004,
+          "depth_mm": 2.8964518735377913,
+          "velocity_mm_s": -239.29804068049407,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 0.9783858389403506,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        101.41810738996874
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000672373,
+        0.04790783001539014
+      ],
+      "depth_mm": -0.0007007790791742919
+    },
+    {
+      "level": 1,
+      "index": 0,
+      "settings": {
+        "speed": 0.10690421016666697,
+        "on": 0.20850812285685066,
+        "hold": 0.4355485635080215,
+        "base_y": -0.04002726196720583,
+        "base_z": 0.07985403533532211,
+        "params": {
+          "downweight_g": 50.10424020508426,
+          "upweight_g": 24.333112351019317,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.20850812285685066,
+            "actual_s": 0.3170000000000002,
+            "latency_ms": 108.49187714314957
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6440566863648722,
+            "actual_s": 0.6960000000000005,
+            "latency_ms": 51.94331363512828
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.21759538913892,
+        "p95_abs_latency_ms": 105.6644489677485
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3170000000000002,
+          "depth_mm": 7.570285806490632,
+          "velocity_mm_s": 138.823612982495,
+          "velocity_0_127": 35
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6960000000000005,
+          "depth_mm": 2.7632255545564175,
+          "velocity_mm_s": -240.8993177565046,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2361916352213336,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        138.823612982495
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000378262,
+        0.04786166394757073
+      ],
+      "depth_mm": -0.0007081086206803054
+    },
+    {
+      "level": 1,
+      "index": 1,
+      "settings": {
+        "speed": 0.10709775542564799,
+        "on": 0.16048434413020596,
+        "hold": 0.4901566316309568,
+        "base_y": -0.040105030800454154,
+        "base_z": 0.07976111192362846,
+        "params": {
+          "downweight_g": 48.32245601705984,
+          "upweight_g": 24.73386563259477,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.16048434413020596,
+            "actual_s": 0.2720000000000002,
+            "latency_ms": 111.51565586979423
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6506409757611628,
+            "actual_s": 0.7050000000000005,
+            "latency_ms": 54.35902423883776
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 82.937340054316,
+        "p95_abs_latency_ms": 108.6578242882464
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2720000000000002,
+          "depth_mm": 7.600036752040703,
+          "velocity_mm_s": 138.32531167557192,
+          "velocity_0_127": 35
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7050000000000005,
+          "depth_mm": 2.8701794358518686,
+          "velocity_mm_s": -242.15296113229712,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2181091210400907,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        138.32531167557192
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000002641717,
+        0.04785875918199768
+      ],
+      "depth_mm": -0.0006994463358364725
+    },
+    {
+      "level": 1,
+      "index": 2,
+      "settings": {
+        "speed": 0.11304175201328419,
+        "on": 0.1734077812904773,
+        "hold": 0.5125102940689609,
+        "base_y": -0.03942871941386646,
+        "base_z": 0.08057077817661132,
+        "params": {
+          "downweight_g": 49.4170228841543,
+          "upweight_g": 25.562106953791773,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1734077812904773,
+            "actual_s": 0.2760000000000002,
+            "latency_ms": 102.5922187095229
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6859180753594382,
+            "actual_s": 0.7390000000000005,
+            "latency_ms": 53.081924640562384
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 77.83707167504264,
+        "p95_abs_latency_ms": 100.11670400607487
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2760000000000002,
+          "depth_mm": 7.561397303905586,
+          "velocity_mm_s": 143.66924775429328,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7390000000000005,
+          "depth_mm": 2.970149782212025,
+          "velocity_mm_s": -243.92422681165576,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.3378292352188257,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        143.66924775429328
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000001742357,
+        0.04788277926883658
+      ],
+      "depth_mm": -0.0007111063644842464
+    },
+    {
+      "level": 1,
+      "index": 3,
+      "settings": {
+        "speed": 0.10593198996644085,
+        "on": 0.1424319403565139,
+        "hold": 0.39076747245035465,
+        "base_y": -0.0394715982277974,
+        "base_z": 0.07981716125850227,
+        "params": {
+          "downweight_g": 49.63873846125595,
+          "upweight_g": 24.56334643600636,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1424319403565139,
+            "actual_s": 0.25400000000000017,
+            "latency_ms": 111.56805964348627
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5331994128068686,
+            "actual_s": 0.5850000000000004,
+            "latency_ms": 51.800587193131854
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 81.68432341830906,
+        "p95_abs_latency_ms": 108.57968602096854
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.25400000000000017,
+          "depth_mm": 7.582930042480897,
+          "velocity_mm_s": 132.64200541827043,
+          "velocity_0_127": 34
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.5850000000000004,
+          "depth_mm": 2.929777346424643,
+          "velocity_mm_s": -239.34859503062734,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2213756251536572,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        132.64200541827043
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000009861237,
+        0.047867999079897014
+      ],
+      "depth_mm": -0.0007065818690457612
+    },
+    {
+      "level": 1,
+      "index": 4,
+      "settings": {
+        "speed": 0.10711438486514263,
+        "on": 0.16920572921391341,
+        "hold": 0.4600196596964262,
+        "base_y": -0.03954545924351412,
+        "base_z": 0.07948484039205181,
+        "params": {
+          "downweight_g": 50.570038138718054,
+          "upweight_g": 24.174860115390295,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.16920572921391341,
+            "actual_s": 0.2790000000000002,
+            "latency_ms": 109.79427078608678
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6292253889103396,
+            "actual_s": 0.6810000000000005,
+            "latency_ms": 51.77461108966086
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.78444093787382,
+        "p95_abs_latency_ms": 106.89328780126549
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2790000000000002,
+          "depth_mm": 7.5786616955005774,
+          "velocity_mm_s": 131.32731736012238,
+          "velocity_0_127": 33
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6810000000000005,
+          "depth_mm": 2.8061014290425685,
+          "velocity_mm_s": -239.03378825319163,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2367634447932885,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        131.32731736012238
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999999748136,
+        0.047859918778127675
+      ],
+      "depth_mm": -0.0007101499570105476
+    },
+    {
+      "level": 1,
+      "index": 5,
+      "settings": {
+        "speed": 0.11347025697186969,
+        "on": 0.19298262516475334,
+        "hold": 0.4713551689960604,
+        "base_y": -0.040570722282563795,
+        "base_z": 0.07996925124943689,
+        "params": {
+          "downweight_g": 49.49257723279795,
+          "upweight_g": 24.104538411335866,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19298262516475334,
+            "actual_s": 0.2960000000000002,
+            "latency_ms": 103.01737483524687
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6643377941608137,
+            "actual_s": 0.7160000000000005,
+            "latency_ms": 51.66220583918679
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 77.33979033721683,
+        "p95_abs_latency_ms": 100.44961638544386
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2960000000000002,
+          "depth_mm": 7.641493033868034,
+          "velocity_mm_s": 142.51195945210492,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7160000000000005,
+          "depth_mm": 2.8021330442453016,
+          "velocity_mm_s": -240.79676605860797,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.3185967654100252,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        142.51195945210492
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999994734993,
+        0.04785578213367614
+      ],
+      "depth_mm": -0.000702934109102586
+    },
+    {
+      "level": 1,
+      "index": 6,
+      "settings": {
+        "speed": 0.10867795915776546,
+        "on": 0.18600051708883295,
+        "hold": 0.4101945611099932,
+        "base_y": -0.03947717774870905,
+        "base_z": 0.08027993173863561,
+        "params": {
+          "downweight_g": 51.62132404382493,
+          "upweight_g": 25.168019759480035,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18600051708883295,
+            "actual_s": 0.2950000000000002,
+            "latency_ms": 108.99948291116726
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5961950781988261,
+            "actual_s": 0.6500000000000005,
+            "latency_ms": 53.80492180117435
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 81.4022023561708,
+        "p95_abs_latency_ms": 106.23975485566761
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2950000000000002,
+          "depth_mm": 7.509736257937239,
+          "velocity_mm_s": 134.82945898528814,
+          "velocity_0_127": 34
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6500000000000005,
+          "depth_mm": 2.8600735122126175,
+          "velocity_mm_s": -242.1065826873355,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.286534120304768,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        134.82945898528814
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000004041323,
+        0.04787674117814046
+      ],
+      "depth_mm": -0.0007222152871948021
+    },
+    {
+      "level": 1,
+      "index": 7,
+      "settings": {
+        "speed": 0.11067244197728841,
+        "on": 0.13138631896042324,
+        "hold": 0.3883479787546161,
+        "base_y": -0.03962225925265133,
+        "base_z": 0.08063091156117645,
+        "params": {
+          "downweight_g": 48.274534930487995,
+          "upweight_g": 25.685956186701432,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.13138631896042324,
+            "actual_s": 0.23700000000000018,
+            "latency_ms": 105.61368103957695
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5197342977150393,
+            "actual_s": 0.5690000000000004,
+            "latency_ms": 49.26570228496108
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 77.43969166226901,
+        "p95_abs_latency_ms": 102.79628210184615
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.23700000000000018,
+          "depth_mm": 7.547714323246726,
+          "velocity_mm_s": 146.37534747544214,
+          "velocity_0_127": 37
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.5690000000000004,
+          "depth_mm": 2.906859689190053,
+          "velocity_mm_s": -246.442104411351,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.298062280932224,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        146.37534747544214
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000171732,
+        0.04788171620715603
+      ],
+      "depth_mm": -0.0007044242248482597
+    },
+    {
+      "level": 1,
+      "index": 8,
+      "settings": {
+        "speed": 0.10596397676911969,
+        "on": 0.14945087152657022,
+        "hold": 0.38739976192837666,
+        "base_y": -0.03999048558341368,
+        "base_z": 0.08003191583095368,
+        "params": {
+          "downweight_g": 50.02851385620713,
+          "upweight_g": 24.222684666720895,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14945087152657022,
+            "actual_s": 0.2570000000000002,
+            "latency_ms": 107.54912847342996
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5368506334549469,
+            "actual_s": 0.5910000000000004,
+            "latency_ms": 54.14936654505353
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.84924750924175,
+        "p95_abs_latency_ms": 104.87914037701114
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2570000000000002,
+          "depth_mm": 7.519143450607183,
+          "velocity_mm_s": 140.09060668587944,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.5910000000000004,
+          "depth_mm": 2.7823633664465017,
+          "velocity_mm_s": -240.18386549070397,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.246703429720323,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        140.09060668587944
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000754263,
+        0.04786602866644561
+      ],
+      "depth_mm": -0.0007071205603236666
+    },
+    {
+      "level": 1,
+      "index": 9,
+      "settings": {
+        "speed": 0.11090136656897885,
+        "on": 0.17226320978276594,
+        "hold": 0.49772146965452935,
+        "base_y": -0.039720441068812055,
+        "base_z": 0.07944832245462326,
+        "params": {
+          "downweight_g": 51.371496972630894,
+          "upweight_g": 24.807819644116755,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.17226320978276594,
+            "actual_s": 0.2810000000000002,
+            "latency_ms": 108.73679021723426
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6699846794372952,
+            "actual_s": 0.7200000000000005,
+            "latency_ms": 50.0153205627053
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 79.37605538996978,
+        "p95_abs_latency_ms": 105.8007167345078
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2810000000000002,
+          "depth_mm": 7.603779237746907,
+          "velocity_mm_s": 134.03273120551157,
+          "velocity_0_127": 34
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7200000000000005,
+          "depth_mm": 2.9345203250706082,
+          "velocity_mm_s": -238.63210723994823,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2851438570535758,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        134.03273120551157
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000000384793,
+        0.04785619336734119
+      ],
+      "depth_mm": -0.0007185819708388183
+    },
+    {
+      "level": 1,
+      "index": 10,
+      "settings": {
+        "speed": 0.10848779780335575,
+        "on": 0.14504445851406683,
+        "hold": 0.44027174342287817,
+        "base_y": -0.039375537638723083,
+        "base_z": 0.07958588221634069,
+        "params": {
+          "downweight_g": 51.286634706039834,
+          "upweight_g": 26.133052497612038,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14504445851406683,
+            "actual_s": 0.2580000000000002,
+            "latency_ms": 112.95554148593334
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.585316201936945,
+            "actual_s": 0.6390000000000005,
+            "latency_ms": 53.683798063055455
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 83.3196697744944,
+        "p95_abs_latency_ms": 109.99195431478944
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2580000000000002,
+          "depth_mm": 7.598197816717611,
+          "velocity_mm_s": 133.92582942335613,
+          "velocity_0_127": 34
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6390000000000005,
+          "depth_mm": 2.8931319027760183,
+          "velocity_mm_s": -245.06457142980605,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2498751131810713,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        133.92582942335613
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000003043486,
+        0.04786376571602808
+      ],
+      "depth_mm": -0.0007254947882733046
+    },
+    {
+      "level": 1,
+      "index": 11,
+      "settings": {
+        "speed": 0.10908961901186284,
+        "on": 0.13113708155817858,
+        "hold": 0.3908730125603439,
+        "base_y": -0.04042852380951666,
+        "base_z": 0.07995645110395966,
+        "params": {
+          "downweight_g": 51.54466839296935,
+          "upweight_g": 23.892889469142094,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.13113708155817858,
+            "actual_s": 0.23900000000000018,
+            "latency_ms": 107.8629184418216
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5220100941185225,
+            "actual_s": 0.5760000000000004,
+            "latency_ms": 53.989905881477895
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.92641216164975,
+        "p95_abs_latency_ms": 105.16926781380442
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.23900000000000018,
+          "depth_mm": 7.509929557673106,
+          "velocity_mm_s": 141.48927437732223,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.5760000000000004,
+          "depth_mm": 2.9030201735850865,
+          "velocity_mm_s": -235.49409825784377,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.3071068658723655,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        141.48927437732223
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999997046505,
+        0.047858172894015574
+      ],
+      "depth_mm": -0.0007148932386069346
+    },
+    {
+      "level": 1,
+      "index": 12,
+      "settings": {
+        "speed": 0.11396647840699858,
+        "on": 0.2104698784144234,
+        "hold": 0.4645953015209197,
+        "base_y": -0.040306022677048636,
+        "base_z": 0.08058135419880057,
+        "params": {
+          "downweight_g": 48.62013915336071,
+          "upweight_g": 25.139765569801153,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.2104698784144234,
+            "actual_s": 0.3140000000000002,
+            "latency_ms": 103.53012158557681
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6750651799353431,
+            "actual_s": 0.7300000000000005,
+            "latency_ms": 54.934820064657444
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 79.23247082511713,
+        "p95_abs_latency_ms": 101.10035650953084
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3140000000000002,
+          "depth_mm": 7.606568581887926,
+          "velocity_mm_s": 147.96638069983726,
+          "velocity_0_127": 38
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7300000000000005,
+          "depth_mm": 2.795871361616879,
+          "velocity_mm_s": -246.3825776193352,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.3375079020116918,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        147.96638069983726
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999997357895,
+        0.04787151730452052
+      ],
+      "depth_mm": -0.0007037209852960334
+    },
+    {
+      "level": 1,
+      "index": 13,
+      "settings": {
+        "speed": 0.10613332595000675,
+        "on": 0.22084747913319386,
+        "hold": 0.38329082676089077,
+        "base_y": -0.040169522720082625,
+        "base_z": 0.08002375289765146,
+        "params": {
+          "downweight_g": 52.162961911175856,
+          "upweight_g": 25.77833763644287,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.22084747913319386,
+            "actual_s": 0.33200000000000024,
+            "latency_ms": 111.15252086680638
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6041383058940846,
+            "actual_s": 0.6540000000000005,
+            "latency_ms": 49.8616941059159
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.50710748636115,
+        "p95_abs_latency_ms": 108.08797952876186
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.33200000000000024,
+          "depth_mm": 7.541396607681276,
+          "velocity_mm_s": 140.1456809030022,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6540000000000005,
+          "depth_mm": 2.9925561400719722,
+          "velocity_mm_s": -241.0912131958784,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2861716302101753,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        140.1456809030022
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000130785,
+        0.04786361967875123
+      ],
+      "depth_mm": -0.0007287039605048629
+    },
+    {
+      "level": 1,
+      "index": 14,
+      "settings": {
+        "speed": 0.1057179341872172,
+        "on": 0.14431785891658433,
+        "hold": 0.49816085004373045,
+        "base_y": -0.04050919943800851,
+        "base_z": 0.08006762612382677,
+        "params": {
+          "downweight_g": 50.90612320209416,
+          "upweight_g": 25.448425907131785,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14431785891658433,
+            "actual_s": 0.25200000000000017,
+            "latency_ms": 107.68214108341584
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6424787089603148,
+            "actual_s": 0.6950000000000005,
+            "latency_ms": 52.52129103968572
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 80.10171606155077,
+        "p95_abs_latency_ms": 104.92409858122933
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.25200000000000017,
+          "depth_mm": 7.6311623997440545,
+          "velocity_mm_s": 140.45803689742584,
+          "velocity_0_127": 36
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6950000000000005,
+          "depth_mm": 2.792939264648594,
+          "velocity_mm_s": -244.9506545143873,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.2556321226423623,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        140.45803689742584
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000428446,
+        0.04786050444056614
+      ],
+      "depth_mm": -0.0007193922465322918
+    },
+    {
+      "level": 1,
+      "index": 15,
+      "settings": {
+        "speed": 0.11365336161133767,
+        "on": 0.14937721747480465,
+        "hold": 0.48225981700613807,
+        "base_y": -0.04038940251451603,
+        "base_z": 0.08039479059423295,
+        "params": {
+          "downweight_g": 48.78272756870825,
+          "upweight_g": 23.85938550843497,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": false,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14937721747480465,
+            "actual_s": 0.2490000000000002,
+            "latency_ms": 99.62278252519555
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6316370344809428,
+            "actual_s": 0.6860000000000005,
+            "latency_ms": 54.362965519057724
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 76.99287402212664,
+        "p95_abs_latency_ms": 97.35979167488865
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2490000000000002,
+          "depth_mm": 7.517196890038939,
+          "velocity_mm_s": 148.58675095314192,
+          "velocity_0_127": 38
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6860000000000005,
+          "depth_mm": 2.8401080139043753,
+          "velocity_mm_s": -239.5969757946426,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.3256003804068839,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        148.58675095314192
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999997591784,
+        0.04786669778199466
+      ],
+      "depth_mm": -0.0006975276778614199
+    },
+    {
+      "level": 2,
+      "index": 0,
+      "settings": {
+        "speed": 0.16467639200493558,
+        "on": 0.22871945490460455,
+        "hold": 0.4518101322508624,
+        "base_y": -0.03977994020316674,
+        "base_z": 0.08006881757340173,
+        "params": {
+          "downweight_g": 48.53269799437418,
+          "upweight_g": 24.7318371017803,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.22871945490460455,
+            "actual_s": 0.3060000000000002,
+            "latency_ms": 77.28054509539567
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.680529587155467,
+            "actual_s": 0.7350000000000005,
+            "latency_ms": 54.47041284453358
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 65.87547896996462,
+        "p95_abs_latency_ms": 76.14003848285256
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3060000000000002,
+          "depth_mm": 7.619083880770754,
+          "velocity_mm_s": 178.08117162192255,
+          "velocity_0_127": 45
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7350000000000005,
+          "depth_mm": 2.8569584074035954,
+          "velocity_mm_s": -245.86547063897672,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.687941343111279,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        178.08117162192255
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000003453207,
+        0.04789931033670167
+      ],
+      "depth_mm": -0.000700688142954436
+    },
+    {
+      "level": 2,
+      "index": 1,
+      "settings": {
+        "speed": 0.15488452784317894,
+        "on": 0.19656268951542083,
+        "hold": 0.3903454031021212,
+        "base_y": -0.040487830762788966,
+        "base_z": 0.07977086723894651,
+        "params": {
+          "downweight_g": 49.485362830737884,
+          "upweight_g": 25.916231252381742,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.19656268951542083,
+            "actual_s": 0.2790000000000002,
+            "latency_ms": 82.43731048457936
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5869080926175421,
+            "actual_s": 0.6390000000000005,
+            "latency_ms": 52.09190738245839
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 67.26460893351887,
+        "p95_abs_latency_ms": 80.92004032947331
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2790000000000002,
+          "depth_mm": 7.550658325244192,
+          "velocity_mm_s": 173.70034025427523,
+          "velocity_0_127": 44
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6390000000000005,
+          "depth_mm": 2.8956182600143086,
+          "velocity_mm_s": -238.34135110663448,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.622537801635144,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        173.70034025427523
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000006113287,
+        0.047871629186700335
+      ],
+      "depth_mm": -0.0007135364685523193
+    },
+    {
+      "level": 2,
+      "index": 2,
+      "settings": {
+        "speed": 0.15970772590942756,
+        "on": 0.18800576638526972,
+        "hold": 0.3827421591675464,
+        "base_y": -0.0405287368963748,
+        "base_z": 0.07976847822036474,
+        "params": {
+          "downweight_g": 48.737085186600396,
+          "upweight_g": 24.854104315411917,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18800576638526972,
+            "actual_s": 0.2670000000000002,
+            "latency_ms": 78.99423361473046
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5707479255528161,
+            "actual_s": 0.6250000000000004,
+            "latency_ms": 54.252074447184384
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 66.62315403095742,
+        "p95_abs_latency_ms": 77.75712565635315
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2670000000000002,
+          "depth_mm": 7.519325845230654,
+          "velocity_mm_s": 182.1910207510913,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6250000000000004,
+          "depth_mm": 2.830022053235514,
+          "velocity_mm_s": -246.8003370291396,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6711334392579018,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        182.1910207510913
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000002838147,
+        0.04787579559340324
+      ],
+      "depth_mm": -0.0007026843632942695
+    },
+    {
+      "level": 2,
+      "index": 3,
+      "settings": {
+        "speed": 0.16186738893277472,
+        "on": 0.18676406190096592,
+        "hold": 0.4882209140548912,
+        "base_y": -0.039860254254008805,
+        "base_z": 0.07966707218675163,
+        "params": {
+          "downweight_g": 48.835144828420944,
+          "upweight_g": 25.30803290928085,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18676406190096592,
+            "actual_s": 0.2670000000000002,
+            "latency_ms": 80.23593809903426
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6749849759558572,
+            "actual_s": 0.7240000000000005,
+            "latency_ms": 49.015024044143374
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 64.62548107158881,
+        "p95_abs_latency_ms": 78.6748923962897
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2670000000000002,
+          "depth_mm": 7.503655429654176,
+          "velocity_mm_s": 180.85137400863687,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7240000000000005,
+          "depth_mm": 2.9931531801858275,
+          "velocity_mm_s": -245.24562810524068,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6674056613337325,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        180.85137400863687
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000000702275,
+        0.0478861338761733
+      ],
+      "depth_mm": -0.0007057696704243413
+    },
+    {
+      "level": 2,
+      "index": 4,
+      "settings": {
+        "speed": 0.1583551324943496,
+        "on": 0.1848829426865,
+        "hold": 0.38485789330631015,
+        "base_y": -0.040058607640924,
+        "base_z": 0.07988469258567016,
+        "params": {
+          "downweight_g": 50.48861957661718,
+          "upweight_g": 25.69850950612064,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1848829426865,
+            "actual_s": 0.2630000000000002,
+            "latency_ms": 78.11705731350018
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5697408359928101,
+            "actual_s": 0.6190000000000004,
+            "latency_ms": 49.25916400719033
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 63.68811066034526,
+        "p95_abs_latency_ms": 76.67416264818469
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2630000000000002,
+          "depth_mm": 7.542499371282978,
+          "velocity_mm_s": 177.6134933786594,
+          "velocity_0_127": 45
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6190000000000004,
+          "depth_mm": 2.9518423197434362,
+          "velocity_mm_s": -246.81533159705947,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6686050637931502,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        177.6134933786594
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000006965467,
+        0.047884033494515005
+      ],
+      "depth_mm": -0.0007180053608807369
+    },
+    {
+      "level": 2,
+      "index": 5,
+      "settings": {
+        "speed": 0.15724262338560596,
+        "on": 0.1835870845890304,
+        "hold": 0.485366441836423,
+        "base_y": -0.04062573916333683,
+        "base_z": 0.07969724071149387,
+        "params": {
+          "downweight_g": 51.65795899530388,
+          "upweight_g": 25.016745888492427,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1835870845890304,
+            "actual_s": 0.2630000000000002,
+            "latency_ms": 79.41291541096979
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6689535264254534,
+            "actual_s": 0.7200000000000005,
+            "latency_ms": 51.04647357454717
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 65.22969449275848,
+        "p95_abs_latency_ms": 77.99459331914865
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2630000000000002,
+          "depth_mm": 7.500574666044072,
+          "velocity_mm_s": 179.24495012920644,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7200000000000005,
+          "depth_mm": 2.896262971040922,
+          "velocity_mm_s": -243.9899042212504,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6791130870082593,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        179.24495012920644
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000406408,
+        0.047870284852774794
+      ],
+      "depth_mm": -0.0007215815208243982
+    },
+    {
+      "level": 2,
+      "index": 6,
+      "settings": {
+        "speed": 0.16461225607295063,
+        "on": 0.14011440428818844,
+        "hold": 0.4087093440118577,
+        "base_y": -0.04030897431046721,
+        "base_z": 0.07961905231994634,
+        "params": {
+          "downweight_g": 48.183034065687345,
+          "upweight_g": 24.273260120559254,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14011440428818844,
+            "actual_s": 0.22100000000000017,
+            "latency_ms": 80.88559571181173
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5488237483000462,
+            "actual_s": 0.6000000000000004,
+            "latency_ms": 51.176251699954214
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 66.03092370588297,
+        "p95_abs_latency_ms": 79.40012851121885
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.22100000000000017,
+          "depth_mm": 7.578184517765206,
+          "velocity_mm_s": 178.99625391853354,
+          "velocity_0_127": 45
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6000000000000004,
+          "depth_mm": 2.9425689156082284,
+          "velocity_mm_s": -242.56990775813048,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6753552682956574,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        178.99625391853354
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000009620725,
+        0.04788129893972625
+      ],
+      "depth_mm": -0.0006959318743697148
+    },
+    {
+      "level": 2,
+      "index": 7,
+      "settings": {
+        "speed": 0.15454674852851719,
+        "on": 0.1491426286155634,
+        "hold": 0.4614778817909369,
+        "base_y": -0.039929403583694324,
+        "base_z": 0.08022633545874458,
+        "params": {
+          "downweight_g": 52.27581037222254,
+          "upweight_g": 24.33509448411266,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1491426286155634,
+            "actual_s": 0.22900000000000018,
+            "latency_ms": 79.85737138443677
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6106205104065003,
+            "actual_s": 0.6660000000000005,
+            "latency_ms": 55.37948959350014
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 67.61843048896846,
+        "p95_abs_latency_ms": 78.63347729488994
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.22900000000000018,
+          "depth_mm": 7.535189372765876,
+          "velocity_mm_s": 173.20493386012376,
+          "velocity_0_127": 44
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6660000000000005,
+          "depth_mm": 2.823874426693019,
+          "velocity_mm_s": -241.84004411380874,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6537874728024307,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        173.20493386012376
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.01999999999839725,
+        0.04788947065098595
+      ],
+      "depth_mm": -0.0007214967285934113
+    },
+    {
+      "level": 2,
+      "index": 8,
+      "settings": {
+        "speed": 0.16168242694218546,
+        "on": 0.14630822419508396,
+        "hold": 0.44159714424317775,
+        "base_y": -0.03970451728877489,
+        "base_z": 0.08064800774409818,
+        "params": {
+          "downweight_g": 52.34161999731284,
+          "upweight_g": 25.658969973460643,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14630822419508396,
+            "actual_s": 0.22600000000000017,
+            "latency_ms": 79.6917758049162
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5879053684382617,
+            "actual_s": 0.6400000000000005,
+            "latency_ms": 52.094631561738765
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 65.89320368332749,
+        "p95_abs_latency_ms": 78.31191859275734
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.22600000000000017,
+          "depth_mm": 7.553188761408852,
+          "velocity_mm_s": 180.2111189142456,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6400000000000005,
+          "depth_mm": 2.769897046338564,
+          "velocity_mm_s": -249.06698856850247,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.7408213385076894,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        180.2111189142456
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000002104498,
+        0.04790953628563969
+      ],
+      "depth_mm": -0.0007291456617522249
+    },
+    {
+      "level": 2,
+      "index": 9,
+      "settings": {
+        "speed": 0.16259702350164865,
+        "on": 0.18683199795436056,
+        "hold": 0.4937008500157923,
+        "base_y": -0.040553730856567334,
+        "base_z": 0.08023338042610458,
+        "params": {
+          "downweight_g": 47.9546805407284,
+          "upweight_g": 25.07442543373267,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18683199795436056,
+            "actual_s": 0.2650000000000002,
+            "latency_ms": 78.16800204563961
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6805328479701529,
+            "actual_s": 0.7350000000000005,
+            "latency_ms": 54.46715202984764
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 66.31757703774363,
+        "p95_abs_latency_ms": 76.98295954485
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2650000000000002,
+          "depth_mm": 7.516597288184656,
+          "velocity_mm_s": 188.29130262664987,
+          "velocity_0_127": 48
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7350000000000005,
+          "depth_mm": 2.778203743505262,
+          "velocity_mm_s": -248.78546608891142,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6969306869331724,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        188.29130262664987
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000002040812,
+        0.04788848232248134
+      ],
+      "depth_mm": -0.0006991523213940192
+    },
+    {
+      "level": 2,
+      "index": 10,
+      "settings": {
+        "speed": 0.15361393660634165,
+        "on": 0.216126522440959,
+        "hold": 0.4377453965163375,
+        "base_y": -0.04024731093743651,
+        "base_z": 0.07964017507198529,
+        "params": {
+          "downweight_g": 47.977523710221604,
+          "upweight_g": 25.771640071130843,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.216126522440959,
+            "actual_s": 0.3000000000000002,
+            "latency_ms": 83.8734775590412
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6538719189572965,
+            "actual_s": 0.7040000000000005,
+            "latency_ms": 50.12808104270405
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 67.00077930087264,
+        "p95_abs_latency_ms": 82.18620773322435
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.3000000000000002,
+          "depth_mm": 7.55305412765348,
+          "velocity_mm_s": 166.98232679134276,
+          "velocity_0_127": 42
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7040000000000005,
+          "depth_mm": 2.8863795821359766,
+          "velocity_mm_s": -238.6722137889446,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.5726237472037334,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        166.98232679134276
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.02000000000361805,
+        0.04787122600816501
+      ],
+      "depth_mm": -0.0007029613501128986
+    },
+    {
+      "level": 2,
+      "index": 11,
+      "settings": {
+        "speed": 0.16220958721089637,
+        "on": 0.14369354960311898,
+        "hold": 0.5149524240490586,
+        "base_y": -0.03994645697782584,
+        "base_z": 0.08054130082175384,
+        "params": {
+          "downweight_g": 51.07297863305268,
+          "upweight_g": 25.987999465120147,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.14369354960311898,
+            "actual_s": 0.22100000000000017,
+            "latency_ms": 77.30645039688119
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6586459736521776,
+            "actual_s": 0.7090000000000005,
+            "latency_ms": 50.35402634782293
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 63.830238372352056,
+        "p95_abs_latency_ms": 75.95882919442828
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.22100000000000017,
+          "depth_mm": 7.610196495817777,
+          "velocity_mm_s": 179.50120264466815,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7090000000000005,
+          "depth_mm": 2.924891706707456,
+          "velocity_mm_s": -247.8729369282959,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.73432420781285,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        179.50120264466815
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000006238236,
+        0.047904064879022296
+      ],
+      "depth_mm": -0.0007232597024788496
+    },
+    {
+      "level": 2,
+      "index": 12,
+      "settings": {
+        "speed": 0.15531657164855955,
+        "on": 0.1370028978531273,
+        "hold": 0.4127836308878695,
+        "base_y": -0.03942047630636598,
+        "base_z": 0.0794953091212408,
+        "params": {
+          "downweight_g": 50.17101801063583,
+          "upweight_g": 24.16766659777812,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1370028978531273,
+            "actual_s": 0.22100000000000017,
+            "latency_ms": 83.99710214687286
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.5497865287409969,
+            "actual_s": 0.6010000000000004,
+            "latency_ms": 51.213471259003555
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 67.6052867029382,
+        "p95_abs_latency_ms": 82.3579206024794
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.22100000000000017,
+          "depth_mm": 7.606964236339805,
+          "velocity_mm_s": 160.9225508645938,
+          "velocity_0_127": 41
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6010000000000004,
+          "depth_mm": 2.7910849646419784,
+          "velocity_mm_s": -242.43136273957185,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.5755080257562641,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        160.9225508645938
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999998373277,
+        0.04788214300998929
+      ],
+      "depth_mm": -0.0007074776071930955
+    },
+    {
+      "level": 2,
+      "index": 13,
+      "settings": {
+        "speed": 0.15903954751258664,
+        "on": 0.1957112333728132,
+        "hold": 0.5062155483301193,
+        "base_y": -0.040115977582057906,
+        "base_z": 0.08019817910125364,
+        "params": {
+          "downweight_g": 48.506454389987056,
+          "upweight_g": 25.32675912117939,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1957112333728132,
+            "actual_s": 0.2770000000000002,
+            "latency_ms": 81.28876662718699
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.7019267817029324,
+            "actual_s": 0.7540000000000006,
+            "latency_ms": 52.073218297068124
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 66.68099246212756,
+        "p95_abs_latency_ms": 79.82798921068104
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2770000000000002,
+          "depth_mm": 7.540153128444569,
+          "velocity_mm_s": 182.54640604168642,
+          "velocity_0_127": 46
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7540000000000006,
+          "depth_mm": 2.986742285128587,
+          "velocity_mm_s": -245.54874514577202,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6710014189472109,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        182.54640604168642
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.01999999999677229,
+        0.04789060866865095
+      ],
+      "depth_mm": -0.000704043118636033
+    },
+    {
+      "level": 2,
+      "index": 14,
+      "settings": {
+        "speed": 0.16063037362130295,
+        "on": 0.18639733341218326,
+        "hold": 0.4987149227761801,
+        "base_y": -0.04052641777259966,
+        "base_z": 0.08069872770250772,
+        "params": {
+          "downweight_g": 49.25069443015786,
+          "upweight_g": 25.085497815632202,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.18639733341218326,
+            "actual_s": 0.2650000000000002,
+            "latency_ms": 78.60266658781693
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.6851122561883634,
+            "actual_s": 0.7400000000000005,
+            "latency_ms": 54.88774381163719
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 66.74520519972705,
+        "p95_abs_latency_ms": 77.41692044900793
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.2650000000000002,
+          "depth_mm": 7.518245710645765,
+          "velocity_mm_s": 189.7422770057555,
+          "velocity_0_127": 48
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.7400000000000005,
+          "depth_mm": 2.8160277291995444,
+          "velocity_mm_s": -247.37399407446327,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.7194088227250153,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        189.7422770057555
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.020000000004030793,
+        0.04789663048373424
+      ],
+      "depth_mm": -0.0007072893552447347
+    },
+    {
+      "level": 2,
+      "index": 15,
+      "settings": {
+        "speed": 0.154445568620393,
+        "on": 0.1590274328987681,
+        "hold": 0.4416282581281359,
+        "base_y": -0.040108182532329,
+        "base_z": 0.08001833490500317,
+        "params": {
+          "downweight_g": 51.651342277231194,
+          "upweight_g": 23.95439780825185,
+          "dip_mm": 10.0,
+          "press_mm": 7.5,
+          "release_mm": 3.0,
+          "white_key_mass_kg": 0.035,
+          "black_key_mass_kg": 0.022,
+          "damping_Nm_s_per_rad": 0.0015,
+          "spring_Nm_per_rad": 0.005
+        }
+      },
+      "band_pass": true,
+      "success": true,
+      "score": {
+        "expected": 2,
+        "observed": 2,
+        "matches": [
+          {
+            "midi": 62,
+            "type": "key_on",
+            "cue_s": 0.1590274328987681,
+            "actual_s": 0.23900000000000018,
+            "latency_ms": 79.97256710123207
+          },
+          {
+            "midi": 62,
+            "type": "key_off",
+            "cue_s": 0.600655691026904,
+            "actual_s": 0.6560000000000005,
+            "latency_ms": 55.3443089730965
+          }
+        ],
+        "missing": [],
+        "extras": [],
+        "wrong_keys": [],
+        "median_latency_ms": 67.65843803716429,
+        "p95_abs_latency_ms": 78.7411541948253
+      },
+      "events": [
+        {
+          "type": "key_on",
+          "midi": 62,
+          "time_s": 0.23900000000000018,
+          "depth_mm": 7.503610863755416,
+          "velocity_mm_s": 173.53265873572025,
+          "velocity_0_127": 44
+        },
+        {
+          "type": "key_off",
+          "midi": 62,
+          "time_s": 0.6560000000000005,
+          "depth_mm": 2.8911683090603186,
+          "velocity_mm_s": -239.2870267872213,
+          "velocity_0_127": 0
+        }
+      ],
+      "peak_N": 1.6380282169080083,
+      "force_breach_samples": 0,
+      "wrong_samples": 0,
+      "nonpad_samples": 0,
+      "rearmed": true,
+      "key_on_velocity_mm_s": [
+        173.53265873572025
+      ],
+      "final_tip": [
+        -6.9388939e-18,
+        0.019999999997962786,
+        0.04788221377484814
+      ],
+      "depth_mm": -0.0007156161232488764
+    }
+  ]
+}
