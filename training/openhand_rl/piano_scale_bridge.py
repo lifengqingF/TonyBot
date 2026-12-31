@@ -31,7 +31,7 @@ class Bridge:
     def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
         self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
         self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
-        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
         pose,reach=feasible_group_pose(p,g,False)
@@ -170,7 +170,7 @@ class Bridge:
                             if qbottom[3]<.08:raise ValueError('thumb flex margin')
                 finally:p.roll_target=original
             except ValueError:continue
-            for arch in (.018,.028,.04,.055):
+            for arch in (self.cross_arch,.018,.028,.04,.055):
                 if self.path(pose,q,arch,phase="cross"):
                     good.append((pose,q,arch,m));break
             if good:break
@@ -214,8 +214,8 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.):
-        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018):
+        p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
@@ -256,23 +256,23 @@ def init_worker(p1,short,thumb,wrist):
     w=policy_model();w.load_state_dict(torch.load(wrist,weights_only=True,map_location='cpu'));w.eval()
     NETS=(*nets,w)
 def worker(args):
-    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw=args
-    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw)
+    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch=args
+    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw,recovery_prep,index_splay,index_lift,cross_phase,cross_dx,cross_dyaw,cross_arch)
     if i:r.pop('trace')
     return r
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');ap.add_argument('--early-yaw',type=float,default=0.);ap.add_argument('--recovery-prep',type=float,default=0.);ap.add_argument('--index-splay',type=float,default=0.);ap.add_argument("--index-lift",type=float,default=-.50);ap.add_argument("--cross-phase",type=float,default=0.);ap.add_argument("--cross-dx",type=float,default=0.);ap.add_argument("--cross-dyaw",type=float,default=0.);a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');ap.add_argument('--early-yaw',type=float,default=0.);ap.add_argument('--recovery-prep',type=float,default=0.);ap.add_argument('--index-splay',type=float,default=0.);ap.add_argument("--index-lift",type=float,default=-.50);ap.add_argument("--cross-phase",type=float,default=0.);ap.add_argument("--cross-dx",type=float,default=0.);ap.add_argument("--cross-dyaw",type=float,default=0.);ap.add_argument("--cross-arch",type=float,default=.018);a=ap.parse_args()
     rng=np.random.default_rng(a.seed);jobs=[];rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release,a.early_yaw,a.recovery_prep,a.index_splay,a.index_lift,a.cross_phase,a.cross_dx,a.cross_dyaw))
+        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release,a.early_yaw,a.recovery_prep,a.index_splay,a.index_lift,a.cross_phase,a.cross_dx,a.cross_dyaw,a.cross_arch))
     paths=(a.p1,a.short,a.thumb,a.wrist)
     with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
             if (i+1)%5==0 or i+1==len(jobs):
-                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,early_yaw=a.early_yaw,recovery_prep=a.recovery_prep,index_splay=a.index_splay,index_lift=a.index_lift,cross_phase=a.cross_phase,cross_dx=a.cross_dx,cross_dyaw=a.cross_dyaw,rows=rows))
+                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,early_yaw=a.early_yaw,recovery_prep=a.recovery_prep,index_splay=a.index_splay,index_lift=a.index_lift,cross_phase=a.cross_phase,cross_dx=a.cross_dx,cross_dyaw=a.cross_dyaw,cross_arch=a.cross_arch,rows=rows))
 if __name__=='__main__':main()
