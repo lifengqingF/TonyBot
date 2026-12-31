@@ -1,0 +1,46 @@
+{
+  "source": {
+    "git_commit": "c6fc5f571090bd5c2a0f6870617be4a1fbee58ef",
+    "git_dirty": false,
+    "model_sha256": "4e57d397096025690a28beeed62823977ae846a5110afea3f00b3d75953ac3b1",
+    "python": "3.12.16",
+    "libraries": {
+      "mujoco": "4.2.0",
+      "gymnasium": "1.2.3",
+      "stable-baselines3": "2.7.1",
+      "torch": "2.9.1+cpu",
+      "numpy": "2.6.0",
+      "tensorboard": "2.22.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "mujoco_gl": "default"
+  },
+  "seed": 20281200,
+  "gap": 0.7,
+  "count": 40,
+  "passed": 40,
+  "policy_sha256": [
+    "37eeb2b86cbde1fbef8826588a5af9ceddf7987348a15614a90a96272999a863",
+    "c76853f9400380249f234f47eda942b74de991ba796e160acb0f37fb330276b7",
+    "b816d1ec4230c0f8fd41ecb21271be9c5d510c4f4cc2431fc5f5c5d6e7bb7ba1",
+    "9fc30cf034d1c765e571ddb8fcde15b3b54160e0d234fd0bd6152e1fda361e67"
+  ],
+  "actual_on": 320,
+  "actual_off": 320,
+  "hold_min_ms": 144.99999999998403,
+  "hold_max_ms": 175.00000000000014,
+  "max_event_ms": 18.00000000015123,
+  "peak_force_N": 2.264912430895895,
+  "rearmed": 40,
+  "range_clips": 0,
+  "wrong": 0,
+  "nonpad": 0,
+  "inter": 0,
+  "breach": 0,
+  "predictive_accepts": 29,
+  "predictive_recovery_accepts": 7,
+  "recovery_palm_brake_count": 1251,
+  "cross_pitch_residual_count": 1960,
+  "inactive_prep_accepts": 1313,
+  "inactive_prep_rejects": 0
+}
