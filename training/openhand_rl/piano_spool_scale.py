@@ -8,18 +8,23 @@ import numpy as np
 from . import piano_scale_bridge as b
 from .piano_spool_tendon import SpoolTendonPiano,SpoolParams
 from .piano_spool_validate import report_ok
+from .piano_spool_realism import RealisticSpoolPiano,SupplyLimits
+from .piano_realism import Realism
 from .piano import PianoKeyParams
 from .common import json_write,provenance,sha256
 
 def worker(job):
-    i,seed,params,spool,yaw,gap,early,cross,recover,prep,margin,quick,thumb_margin,thumb_force_ff,retreat,pitch_lift,payout=job
-    factory=lambda p,r:SpoolTendonPiano(p,roll_net=r,spool=spool,driven=(0,1,2,3,4),pitch=True,depth_margin_mm=margin,thumb_margin_mm=thumb_margin,thumb_force_ff=thumb_force_ff,payout_compensation=payout)
+    i,seed,params,spool,yaw,gap,early,cross,recover,prep,margin,quick,thumb_margin,thumb_force_ff,retreat,pitch_lift,payout,payout_gain,reaction_gain,profile,supply,lead_on,thumb_lead,lead_off=job
+    def factory(p,r):
+        kwargs=dict(roll_net=r,spool=spool,driven=(0,1,2,3,4),pitch=True,depth_margin_mm=margin,thumb_margin_mm=thumb_margin,
+                    thumb_force_ff=thumb_force_ff,payout_compensation=payout,payout_gain=payout_gain,pitch_reaction_gain=reaction_gain)
+        return SpoolTendonPiano(p,**kwargs) if profile is None else RealisticSpoolPiano(p,profile=profile,supply=supply,seed=seed,**kwargs)
     bridge=b.Bridge(*b.NETS,params,seed,initial_yaw=yaw,plant_factory=factory)
     p=bridge.p
     r=bridge.run(gap=gap,follow=gap,sequence=True,fast=True,early_mm=early,early_yaw=.045,
         cross_time=cross,recovery_time=recover,recovery_prep=prep,index_lift=-.54,
         release_boost=0,park_index=True,handoff=True,quick_release=quick,
-        lead_on=.172,thumb_lead_on=.152,lead_off=.081,recovery_thumb_lift_mm=retreat,transition_pitch=pitch_lift)
+        lead_on=lead_on,thumb_lead_on=thumb_lead,lead_off=lead_off,recovery_thumb_lift_mm=retreat,transition_pitch=pitch_lift)
     r['drive']=p.drive_report();r['physical_pitch_rad']=float(p.data.qpos[p.pitch_q]);r['success']=bool(r['success'] and report_ok(r['drive']))
     if i:r.pop('trace')
     else:r['tendon_trace']=p.tendon_rows
@@ -30,16 +35,16 @@ def main():
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
     a.add_argument('--seed',type=int,required=True);a.add_argument('--gap',type=float,default=.95);a.add_argument('--count',type=int,default=4)
     a.add_argument('--early',type=float,default=12);a.add_argument('--cross',type=float,default=.26);a.add_argument('--recover',type=float,default=.24)
-    a.add_argument('--prep',type=float,default=0.);a.add_argument('--margin',type=float,default=1.);a.add_argument('--quick',action='store_true');a.add_argument('--thumb-margin',type=float);a.add_argument('--thumb-force-ff',type=float,default=0.);a.add_argument('--retreat',type=float,default=0.);a.add_argument('--pitch-lift',type=float,default=0.);a.add_argument('--route-radius',type=float,default=0.);a.add_argument('--payout',action='store_true')
+    a.add_argument('--prep',type=float,default=0.);a.add_argument('--margin',type=float,default=1.);a.add_argument('--quick',action='store_true');a.add_argument('--thumb-margin',type=float);a.add_argument('--thumb-force-ff',type=float,default=0.);a.add_argument('--retreat',type=float,default=0.);a.add_argument('--pitch-lift',type=float,default=0.);a.add_argument('--route-radius',type=float,default=0.);a.add_argument('--payout',action='store_true');a.add_argument('--payout-gain',type=float,default=1.);a.add_argument('--reaction-gain',type=float,default=0.);a.add_argument('--stress',action='store_true');a.add_argument('--lead-on',type=float,default=.172);a.add_argument('--thumb-lead',type=float,default=.152);a.add_argument('--lead-off',type=float,default=.081);a.add_argument('--route-jitter',type=float,default=0.)
     a.add_argument('--workers',type=int,default=4)
-    cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);jobs=[]
+    cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);stress_rng=np.random.default_rng(cfg.seed+100000);jobs=[]
     for i in range(cfg.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        spool=replace(SpoolParams.sample(rng),joint_kp_scale=.12,joint_kd_scale=.18,spool_kp=.04,spool_kd=.003,wrist_route_radius=cfg.route_radius)
-        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.gap,cfg.early,cfg.cross,cfg.recover,cfg.prep,cfg.margin,cfg.quick,cfg.thumb_margin,cfg.thumb_force_ff,cfg.retreat,cfg.pitch_lift,cfg.payout))
+        spool=replace(SpoolParams.sample(rng),joint_kp_scale=.12,joint_kd_scale=.18,spool_kp=.04,spool_kd=.003,wrist_route_radius=cfg.route_radius*(1.+(stress_rng.uniform(-cfg.route_jitter,cfg.route_jitter) if cfg.route_jitter else 0.)))
+        jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.gap,cfg.early,cfg.cross,cfg.recover,cfg.prep,cfg.margin,cfg.quick,cfg.thumb_margin,cfg.thumb_force_ff,cfg.retreat,cfg.pitch_lift,cfg.payout,cfg.payout_gain,cfg.reaction_gain,Realism.sample(stress_rng) if cfg.stress else None,SupplyLimits.sample(stress_rng) if cfg.stress else None,cfg.lead_on,cfg.thumb_lead,cfg.lead_off))
     paths=(cfg.p1,cfg.short,cfg.thumb,cfg.wrist);rows=[]
     with ProcessPoolExecutor(max_workers=cfg.workers,initializer=b.init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r);print(i,r['success'],r['failure'],r['observed'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],'timing',r['max_abs_ms'],flush=True)
-    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,gap=cfg.gap,count=cfg.count,early=cfg.early,cross=cfg.cross,recover=cfg.recover,prep=cfg.prep,margin=cfg.margin,thumb_margin=cfg.thumb_margin,thumb_force_ff=cfg.thumb_force_ff,retreat=cfg.retreat,pitch_lift=cfg.pitch_lift,route_radius=cfg.route_radius,payout=cfg.payout,quick=cfg.quick,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
+    json_write(cfg.out,dict(source=provenance(),seed=cfg.seed,gap=cfg.gap,count=cfg.count,early=cfg.early,cross=cfg.cross,recover=cfg.recover,prep=cfg.prep,margin=cfg.margin,thumb_margin=cfg.thumb_margin,thumb_force_ff=cfg.thumb_force_ff,retreat=cfg.retreat,pitch_lift=cfg.pitch_lift,route_radius=cfg.route_radius,payout=cfg.payout,payout_gain=cfg.payout_gain,reaction_gain=cfg.reaction_gain,stress=cfg.stress,route_jitter=cfg.route_jitter,lead_on=cfg.lead_on,thumb_lead=cfg.thumb_lead,lead_off=cfg.lead_off,quick=cfg.quick,rows=rows,passed=sum(r['success'] for r in rows),policy_sha256=[sha256(p) for p in paths]))
 if __name__=='__main__':main()
