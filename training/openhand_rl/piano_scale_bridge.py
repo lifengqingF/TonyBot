@@ -69,14 +69,25 @@ class Bridge:
             lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
             if d==active and p._contact[self.assign[d]]>3:delta=max(delta,.0003)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
-    def press(self,d,n,on,hold=.16):
+    def press(self,d,n,on,hold=.16,early_mm=0.):
         p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
         if p.data.time>cmd_on+.001:raise ValueError('missed immutable press preparation deadline')
         self.phase='press';stable=0
+        if early_mm:
+            initial_pose=p.palm_pose().copy()
+            initial_tips={i:p.data.site_xpos[p.tip[i]].copy() for i in self.assign if i!=d}
+            self.assign={d:n};self.pos={d:self.pos[d]}
         while p.data.time<cmd_off+.30:
             t=p.data.time
-            if round(t/p.dt)%5==0:self.control(d if cmd_on<=t<cmd_off else None)
+            if round(t/p.dt)%5==0:
+                if early_mm and t>=on+.025:
+                    # Small lateral preparation during the intended E hold.
+                    # Middle finger remains commanded in world coordinates.
+                    a=smooth((t-on-.025)/.12)
+                    pose=initial_pose.copy();pose[0]+=.001*early_mm*a;p.set_palm(pose)
+                    for i,tip in initial_tips.items():p.set_digit(i,p.inverse(i,tip+np.array([.001*early_mm*a,0.,.009*a])))
+                self.control(d if cmd_on<=t<cmd_off else None)
             self.step()
             if t>=cmd_off+.055:
                 good=all(not p._pressed[k] and p.depth_m(k)<.001 and p._contact[k]<.01 for k in self.assign.values())
@@ -155,15 +166,15 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.):
         p=self.p
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
                 self.press(0,60,.30);self.press(1,62,.30+gap)
-            self.press(2,64,first)
+            self.press(2,64,first,early_mm=early_mm)
             pose,q,arch,m=self.cross_goal()
-            self.move(pose,q,arch,.32 if fast else .48,'cross')
+            self.move(pose,q,arch,.26 if early_mm else .32 if fast else .48,'cross')
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
             f_on=first+gap;self.press(0,65,f_on)
             goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,.24 if fast else .36,'recovery')
@@ -187,14 +198,14 @@ class Bridge:
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);a=ap.parse_args()
     torch.set_num_threads(1);nets=[load(getattr(a,n)) for n in ('p1','short','thumb')]
     wrist=policy_model();wrist.load_state_dict(torch.load(a.wrist,weights_only=True,map_location='cpu'));wrist.eval()
     rng=np.random.default_rng(a.seed);rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        task=Bridge(*nets,wrist,params,a.seed+i,initial_yaw=float(rng.uniform(.16,.21)));r=task.run(a.gap,a.follow,a.sequence,a.fast)
+        task=Bridge(*nets,wrist,params,a.seed+i,initial_yaw=float(rng.uniform(.16,.21)));r=task.run(a.gap,a.follow,a.sequence,a.fast,a.early_mm)
         if i:r.pop('trace')
         rows.append(r);print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
-        json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,rows=rows))
+        json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,rows=rows))
 if __name__=='__main__':main()
