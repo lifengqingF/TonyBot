@@ -28,9 +28,9 @@ def smooth(u):
     u=float(np.clip(u,0,1));return u*u*(3.-2.*u)
 
 class Bridge:
-    def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18,plant_factory=None):
+    def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18,plant_factory=None,initial_assign=None):
         self.p=TendonPiano(params,roll_net=roll) if plant_factory is None else plant_factory(params,roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
-        self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
+        self.assign={0:60,1:62,2:64} if initial_assign is None else dict(initial_assign);self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
         self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={};self.collisions=[];self.index_splay=0.;self.index_lift=-.50;self.cross_phase=0.;self.cross_dx=0.;self.cross_dyaw=0.;self.cross_arch=.018;self.release_x=0.;self.release_z=0.;self.early_start=.025;self.early_duration=.12;self.release_boost=0.;self.palm_ff=0.;self.palm_ff_cap=.008;self.palm_ff_damp=0.;self.recovery_arch=.018;self.cross_search=0;self.release_extra=0.;self.coord=None;self.coord_trace=[];self.coord_last=None;self.transition_goal=None
         p=self.p
         g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
@@ -38,6 +38,7 @@ class Bridge:
         p.reset(settle_s=0.);p.data.qpos[p.pq]=pose-ORIGIN;p.data.ctrl[p.pa]=pose-ORIGIN;p.data.qpos[p.roll_q]=0.
         for d in FINGERS:
             q=p.park_pose(d)
+            if initial_assign is not None and d not in self.assign:q[0]=-initial_yaw
             if d in self.assign:
                 rest=p.target(self.assign[d])+[0,0,.004];q=p.inverse(d,rest,pose);self.pos[d]=rest[2]
             p.data.qpos[p.fq[d]]=q;p.data.ctrl[p.fa[d]]=q
