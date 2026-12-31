@@ -24,3 +24,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 1050ms development seed20276000 cross .35 recovery .31, unchanged estimator/guard, 8/8 strict with 64 true ons/offs, max event15ms and zero contact faults. Reserve new independent40 seed20276100.
 
 1050ms independent seed20276100 source7c9244a: 40/40 strict, 320 real on and off; zero wrong/nonpad/interdigit/overforce, all rearmed. Current fastest strict 1050ms, 16% less interval than1250ms. Original forces/timing/hold/cross/rearm unchanged. Next 950ms development using cross .30 recovery .27.
+
+950ms development seed20276200 cross .30/recover .27, 6/8 strict, all64 real presses/releases, zero key force/assignment faults. Two trials failed actual inter-digit contact: index MCP vs middle PIP and thumb CMC vs index MCP during crossover/early F approach. This is not a speed milestone. Preserve exact raw evidence; next use estimated CAD clearance and predicted closure to guide parked index posture, not true simulator contact feedback.
