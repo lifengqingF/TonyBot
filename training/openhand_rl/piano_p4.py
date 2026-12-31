@@ -280,7 +280,7 @@ def lerp(a,b,u):
 def run_targets(targets,net,params=PianoKeyParams(),digits=FINGERS,trace=False):
     return run_groups([[t] for t in targets],net,params,digits,trace)
 
-def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False,overlap_transition=False):
+def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per_key_params=None,trace_every=10,opposed_thumb=False,thumb_net=None,record_thumb=False,adaptive_motion=False,adaptive_geometry=False,short_net=None,camera_monitor=None,timed_phrases=None,global_starts=None,fast_transition=False,overlap_transition=False,direct_transition=False,repeat_lead=None):
     """Execute actual move/press groups, with independently learned finger actions.
 
     Sequential single targets, or selected simultaneous groups, all require a
@@ -369,12 +369,12 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
             # Lift BEFORE changing digit posture. Preposition at clearance,
             # then lower with the intended rest geometry. No near-key sweep.
             phase="lift";loc=p.palm_pose();assign={}
-            lift_z=LIFT_Z-(.010 if fast_transition else 0.)
+            lift_z=LIFT_Z-(.020 if direct_transition else .010 if fast_transition else 0.)
             move_palm(np.r_[loc[:2],lift_z,loc[3]],.22)
             phase="park"
             parked={i:p.park_pose(i) for i in digits}
             for q in parked.values():q[0]=-loc[3]
-            move_digits(parked,.10 if fast_transition else .14)
+            if not direct_transition:move_digits(parked,.10 if fast_transition else .14)
             if not overlap_transition:
                 phase="shift";move_palm(np.r_[goal[:2],lift_z,goal[3]],.43)
             target={d:p.target(n,mixed) for d,n,yaw,speed in group}
@@ -412,9 +412,12 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 rhythm_start=start+.160 if global_starts is None else float(global_starts[group_index])
                 for offset,hold,selected in timed_phrases[group_index]:
                     beat_on=rhythm_start+offset;beat_off=beat_on+hold
-                    cmd_on=beat_on-.105;cmd_off=beat_off-.055
+                    cmd_off=beat_off-.055
                     for d in selected:
-                        n=assign[d];commands[d].append((cmd_on-(preview if not p.geometry[n].white else 0.),cmd_off))
+                        n=assign[d]
+                        repeat=bool(commands[d]) and repeat_lead is not None
+                        cmd_on=beat_on-(repeat_lead if repeat else .105)
+                        commands[d].append((cmd_on-(preview if not p.geometry[n].white else 0.),cmd_off))
                         cues.append(Cue(n,cmd_on,cmd_off))
                         beat_targets.append(dict(midi=n,on=beat_on,off=beat_off,phrase=group_index,
                             command_on=cmd_on,command_off=cmd_off))
@@ -428,9 +431,20 @@ def run_groups(groups,net,params=PianoKeyParams(),digits=FINGERS,trace=False,per
                 phrase_windows.append(dict(index=group_index,start=on,end=off+.055,
                     prepare_s=on-group_started,planned_pose=goal.tolist()))
             on_poses={d:None for d,n,_,_ in group};on_q={};on_spans={};max_digit_force={d:0. for d,n,_,_ in group};end=off+.28
-            release_stable=0
+            release_stable=0;repeat_latched=set()
             for i in range(round((end-start)/p.dt)):
-                active_by={d:any(a<=p.data.time<b for a,b in commands[d]) for d in assign}
+                active_by={}
+                for d,n in assign.items():
+                    active_by[d]=False
+                    for j,(a,b) in enumerate(commands[d]):
+                        if not a<=p.data.time<b:continue
+                        if repeat_lead is not None and j>0:
+                            # A repeated command may not start until the key
+                            # has actually returned past its release threshold.
+                            if (d,j) not in repeat_latched and not p._pressed[n]:
+                                repeat_latched.add((d,j))
+                            if (d,j) not in repeat_latched:continue
+                        active_by[d]=True
                 phase="press" if p.data.time<off else "release"
                 if round(p.data.time/p.dt)%round(CONTROL_DT/p.dt)==0:
                     obs=[]
