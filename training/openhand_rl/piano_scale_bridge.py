@@ -467,13 +467,23 @@ class Bridge:
         torque and cable dynamics remain governed by the existing drive.
         """
         p=self.p;gain=float(getattr(p,"cross_pitch_brake",0.))
-        if not gain:return reference
+        residual_gain=float(getattr(p,"cross_pitch_residual",0.))
+        if not (gain or residual_gain):return reference
         measured=float(p.data.qpos[p.pitch_q]);velocity=float(p.data.qvel[p.pitch_v])
-        if velocity>=0. or measured+velocity*.025>reference+.005:return reference
-        offset=float(np.clip(-gain*velocity,0.,.025))
-        p.cross_pitch_brake_count+=int(offset>1.e-8)
-        p.cross_pitch_brake_max_rad=max(p.cross_pitch_brake_max_rad,offset)
-        return reference+offset
+        offset=0.
+        if velocity<0. and measured+velocity*.025<=reference+.005:
+            offset=float(np.clip(-gain*velocity,0.,.025))
+            p.cross_pitch_brake_count+=int(offset>1.e-8)
+            p.cross_pitch_brake_max_rad=max(p.cross_pitch_brake_max_rad,offset)
+        # Neutral-return correction only: reduce observed signed position
+        # error without injecting direct wrist torque or changing the beat.
+        # Fade in continuously as the nominal lift reaches zero.
+        blend=1.-smooth(abs(reference)/.02)
+        residual=float(np.clip(residual_gain*(reference-measured)*blend,-.022,.022))
+        if residual_gain:
+            p.cross_pitch_residual_count+=int(abs(residual)>1.e-8)
+            p.cross_pitch_residual_max_rad=max(p.cross_pitch_residual_max_rad,abs(residual))
+        return reference+float(np.clip(offset+residual,-.025,.025))
 
     def recovery_palm_command(self,pose,goal):
         """Bounded vertical carriage lead opposing measured descent.
@@ -542,7 +552,7 @@ class Bridge:
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
                 for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
             if phase=="cross" and i%5==0:
-                if pitch0 is not None and getattr(p,"cross_pitch_brake",0.):p.set_pitch(self.cross_pitch_command(0.))
+                if pitch0 is not None and (getattr(p,"cross_pitch_brake",0.) or getattr(p,"cross_pitch_residual",0.)):p.set_pitch(self.cross_pitch_command(0.))
                 self.guarded_index(goalq[1])
                 if getattr(p,"cross_thumb_brake",0.):p.set_digit(0,self.recovery_brake_command(0,goalq[0],"cross"))
             if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
@@ -605,7 +615,7 @@ class Bridge:
         p.set_palm(goal)
         if phase=="cross":
             p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
-            if pitch0 is not None and getattr(p,"cross_pitch_brake",0.):p.set_pitch(0.)
+            if pitch0 is not None and (getattr(p,"cross_pitch_brake",0.) or getattr(p,"cross_pitch_residual",0.)):p.set_pitch(0.)
         self.moves.append(dict(deadline_samples=deadline_samples,pitch_peak_rad=pitch_peak,pitch_end_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
