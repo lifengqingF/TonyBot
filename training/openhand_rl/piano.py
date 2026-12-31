@@ -261,10 +261,12 @@ class Piano:
     load, not inferred contact). 'contact_force_N' comes from MuJoCo contact
     solutions, for physical finger probes or later robot finger geoms.
     """
-    def __init__(self,first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001):
+    def __init__(self,first=FIRST_MIDI,last=LAST_MIDI,params=PianoKeyParams(),probe_notes=(),dt=.001,augment_xml=None):
         self.params=params
         self.probe_notes=tuple(probe_notes)
         self.xml,self.keys,self.weight_stats=build_piano_xml(first,last,params,self.probe_notes,dt)
+        if augment_xml is not None:
+            self.xml=augment_xml(self.xml,self.keys)
         self.model=mujoco.MjModel.from_xml_string(self.xml)
         self.data=mujoco.MjData(self.model)
         self.dt=float(self.model.opt.timestep)
