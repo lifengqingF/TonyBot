@@ -76,3 +76,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms increased sensor-based recovery brake gain .022s, lookahead .025s, max correction4.5mm, dev seed20278600 8/8 strict and zero faults. Fresh independent40 seed20278700. Revert only if actual strict failure, keep candidate separate.
 
 750ms stronger recovery braking independent seed20278700: 38/40 strict, no physical contacts or force faults, two G preparation deadlines missed 13ms and2ms; 312/320 actual notes. All successful cases meet fixed gates. Extend the same kinematically predicted safe handoff from F crossover to G recovery, require all inactive pads remain above their keys in forecast, no truth/readout or verdict relaxation.
+
+750ms G predicted handoff with all five pad clearance, dev seed20278800 8/8 strict, no contacts/force faults, max13ms. Independent seed20278900 reserved.
