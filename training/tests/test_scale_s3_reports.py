@@ -16,3 +16,13 @@ def test_independent_scale_report(gap):
             on,off=r['events'][i:i+2]
             assert on['type']=='key_on' and off['type']=='key_off' and on['midi']==off['midi']
             assert off['time_s']>on['time_s']
+
+def test_independent_s4_scale_report():
+    p=Path(__file__).resolve().parents[1]/'artifacts'/'scale-s4'/'s4_test375.json'
+    data=json.loads(p.read_text())
+    assert data['gap']==0.375 and len(data['rows'])==40
+    for r in data['rows']:
+        assert r['success'] and r['actual_crossing'] and r['rearmed']
+        assert r['observed']==[60,62,64,65,67,69,71,72]
+        assert len(r['events'])==16 and r['max_abs_ms']<=35 and r['p95_abs_ms']<=20
+        assert not any(r[k] for k in ('wrong','nonpad','inter','breach'))
