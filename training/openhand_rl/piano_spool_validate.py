@@ -33,9 +33,9 @@ def axis_case(plant,axis):
     ok=bool(max(err)<.03 and np.max(abs(returned-q0))<.03 and not(wrong or inter) and report_ok(report))
     return dict(success=ok,axis=axis,goal=goal.tolist(),end=end.tolist(),returned=returned.tolist(),start=q0.tolist(),max_other_axis_error=maxerr,first_within_20mrad_s=settle,wrong=wrong,inter=inter,drive=report,trace=p.tendon_rows)
 
-def key_case(params,spool,yaw,seed,count,lead_on,lead_off,depth_margin):
+def key_case(params,spool,yaw,seed,count,lead_on,lead_off,depth_margin,whole=False):
     p1,short,thumb,roll=b.NETS
-    factory=lambda pp,rr:SpoolTendonPiano(pp,roll_net=rr,spool=spool,driven=(1,),depth_margin_mm=depth_margin)
+    factory=lambda pp,rr:SpoolTendonPiano(pp,roll_net=rr,spool=spool,driven=(0,1,2,3,4) if whole else (1,),depth_margin_mm=depth_margin,pitch=whole)
     r=b.Bridge(p1,short,thumb,roll,params,seed,initial_yaw=yaw,plant_factory=factory);p=r.p
     r.assign={1:62};r.pos={1:r.pos[1]}
     failed=None
@@ -50,7 +50,7 @@ def key_case(params,spool,yaw,seed,count,lead_on,lead_off,depth_margin):
         and not(r.wrong or r.nonpad or r.inter or r.breach) and rearmed and report_ok(report))
     return dict(success=ok,failure=failed,events=events,errors_ms=errors,max_event_ms=max(map(abs,errors),default=None),
         wrong=r.wrong,nonpad=r.nonpad,inter=r.inter,breach=r.breach,peak_N=r.peak,rearmed=bool(rearmed),
-        drive=report,trace=p.tendon_rows,collisions=r.collisions,hand_trace=r.trace)
+        drive=report,trace=p.tendon_rows,collisions=r.collisions,hand_trace=r.trace,whole=whole,actual_pitch_rad=float(p.data.qpos[p.pitch_q]) if whole else None)
 
 def pitch_case(params,spool,seed,combined=False):
     rng=np.random.default_rng(seed);p=SpoolTendonPiano(params,roll_net=b.NETS[3],spool=spool,driven=(1,) if combined else (),pitch=True)
@@ -99,7 +99,7 @@ def worker(args):
         r=axis_case(SpoolTendonPiano(params,roll_net=b.NETS[3],spool=spool,driven=(1,)),i%4)
     elif mode in ('pitch','combined'):r=pitch_case(params,spool,seed,combined=mode=='combined')
     elif mode=='whole':r=whole_case(params,spool,seed)
-    else:r=key_case(params,spool,yaw,seed,repeat,lead_on,lead_off,depth_margin)
+    else:r=key_case(params,spool,yaw,seed,repeat,lead_on,lead_off,depth_margin,whole=mode=="wholekey")
     if i:r.pop('trace');r.pop('hand_trace',None)
     return r
 
@@ -107,7 +107,7 @@ def main():
     a=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
     a.add_argument('--seed',type=int,required=True);a.add_argument('--count',type=int,default=4);a.add_argument('--workers',type=int,default=4)
-    a.add_argument('--mode',choices=['axis','key','pitch','combined','whole'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true');a.add_argument('--joint-kp',type=float);a.add_argument('--joint-kd',type=float);a.add_argument('--spool-kp',type=float);a.add_argument('--spool-kd',type=float);a.add_argument('--lead-on',type=float,default=.105);a.add_argument('--lead-off',type=float,default=.055);a.add_argument('--depth-margin',type=float,default=0.)
+    a.add_argument('--mode',choices=['axis','key','pitch','combined','whole','wholekey'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true');a.add_argument('--joint-kp',type=float);a.add_argument('--joint-kd',type=float);a.add_argument('--spool-kp',type=float);a.add_argument('--spool-kd',type=float);a.add_argument('--lead-on',type=float,default=.105);a.add_argument('--lead-off',type=float,default=.055);a.add_argument('--depth-margin',type=float,default=0.)
     cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);jobs=[];rows=[]
     for i in range(cfg.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
