@@ -27,3 +27,18 @@ sequence, arbitrary key reach, acoustic, or real hardware claim.
 All 4 six-view actual learned replays exported; tests dev/test preserved.
 Next P3 five individually controlled phalange rigs, random key sequences
 and chord-like simultaneous numeric cues; fixed palm and cross-collision.
+
+## Off-grid and repeated-key audit
+Actual policy clock is 5ms, not 50ms. In held-out testing all five integer-ms
+bins of start phase modulo 5ms were covered in each mode (25 episodes):
+alternate [7,4,9,2,3]; left repeat [6,3,8,3,5]; right repeat [5,4,5,7,4];
+simultaneous [4,7,7,5,2]. Fractional start offsets were randomized; within
+a regularly spaced episode the phase is intentionally held constant.
+Timestamped at 1ms physics; max simultaneous skew 1ms alone does not
+imply zero absolute cue latency. For the 100 simultaneous presses per
+finger, actual on latency 80.358–87.699ms on both, medians 83.577ms (62)
+and 83.612ms (64). Matching same-key releases (3mm threshold) occurred at
+least 30.416ms before the following same-key cue for left repeat, 32.770ms
+for right repeat. All keys rearmed at end; no claim of full physical
+rest between every repetition. Thus both on-grid/off-grid behavior and
+cue latency/rearm are explicitly checked without changing the gate.
