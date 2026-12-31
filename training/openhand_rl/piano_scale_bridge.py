@@ -106,6 +106,46 @@ class Bridge:
                 if depth>.0075 and load>2.2:delta=max(delta,0.)
                 if load>2.8:delta=max(delta,.00018)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
+    def guarded_index(self,base):
+        """Nominal CAD predictive clearance adjustment for parked index.
+        Operates on estimated delivered encoders and a private kinematic
+        probe; actual interdigit contact is evaluator-only.
+        """
+        p=self.p
+        if not getattr(p,'clearance_guard',False):return
+        if not hasattr(self,'_guard_probe'):
+            self._guard_probe=mujoco.MjData(p.model)
+            self._guard_pairs=[(p.model.geom(a).id,p.model.geom(b).id) for a,b in (
+                ('finger_0_cmc_flex_link','finger_1_mcp_link'),
+                ('finger_1_mcp_link','finger_2_pip_link')) if p.model.geom(a).id>=0 and p.model.geom(b).id>=0]
+            self._guard_offset=0.
+        probe=self._guard_probe;ix=p.fq[1][0]
+        # Relative hand geometry: forecast flex/splay and pitch from delivered
+        # velocities, not actual world contacts, over one short interval.
+        forecast=p.data.qpos.copy()
+        for d in FINGERS:forecast[p.fq[d]]+=.012*p.data.qvel[p.fv[d]]
+        if hasattr(p,'pitch_q'):forecast[p.pitch_q]+=.012*p.data.qvel[p.pitch_v]
+        base=np.array(base,float);limits=p.model.actuator_ctrlrange[p.fa[1][0]]
+        def clearance(offset):
+            probe.qpos[:]=forecast
+            command=np.clip(base[0]+offset,*limits)
+            probe.qpos[ix]=np.clip(forecast[ix]+.5*(command-forecast[ix]),*limits)
+            mujoco.mj_kinematics(p.model,probe)
+            return min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in self._guard_pairs)
+        current=clearance(self._guard_offset)
+        neutral=clearance(0.)
+        candidate=0.
+        if min(current,neutral)<.0035:
+            offsets=[-.08,-.04,0.,.04,.08]
+            scored=[(clearance(x)-.002*abs(x),x) for x in offsets]
+            candidate=max(scored)[1]
+            if clearance(candidate)<neutral+.00015:candidate=0.
+        self._guard_offset+=float(np.clip(candidate-self._guard_offset,-.025,.025))
+        command=base.copy();command[0]=np.clip(base[0]+self._guard_offset,*limits)
+        p.set_digit(1,command)
+        p.clearance_guard_count+=int(abs(self._guard_offset)>1e-6)
+        p.min_predicted_clearance=min(p.min_predicted_clearance,current)
+
     def coordinate_approach(self,t,cmd_on,n):
         """Phase-gated learned residual over the validated actuator stack.
 
@@ -194,6 +234,8 @@ class Bridge:
                 self.coordinate_approach(t,cmd_on,n)
                 self.control(d if cmd_on<=t<cmd_off else None)
                 self.coordinate_thumb_brake(t,cmd_on,n)
+                if n==65 and getattr(p,"clearance_guard",False):
+                    idx=p.park_pose(1);idx[0]=self.index_splay;idx[1]=self.index_lift;self.guarded_index(idx)
                 if self.release_extra and quick_release and t>=cmd_off and not p._pressed[n] and any(e['type']=='key_off' and e['midi']==n for e in p.events):
                     # Only after confirmed real key-off, target additional
                     # world-space clearance using the existing position
@@ -345,6 +387,7 @@ class Bridge:
                 u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(pose)
                 if pitch0 is not None:p.set_pitch(pitch0*(1.-a)+self.transition_pitch*4*a*(1-a))
                 for d in FINGERS:p.set_digit(d,self.transition_q(d,sq[d],goalq[d],u,phase))
+                if phase=="cross":self.guarded_index(self.transition_q(1,sq[1],goalq[1],u,phase))
             self.step()
             if pitch0 is not None:pitch_peak=max(pitch_peak,abs(float(p.data.qpos[p.pitch_q])))
         p.set_palm(goal)
@@ -353,6 +396,7 @@ class Bridge:
         stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if phase=="cross" and i%5==0:self.guarded_index(goalq[1])
             if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
                 # Anticipate the approach collision while still tracking the
                 # statically screened cross goal. A bounded opposition

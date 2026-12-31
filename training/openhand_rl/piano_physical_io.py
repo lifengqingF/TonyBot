@@ -166,7 +166,7 @@ class StrictBridge(Bridge):
     def step(self):
         self.p.ingest(self.advance(self.phase,dict(self.assign)))
 
-def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,**run_args):
+def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,clearance_guard=False,**run_args):
     # Truth is retained by runner/evaluator, not stored on controller. The
     # closure is a transport adapter rather than a policy-visible observation.
     plant=evaluator.p
@@ -185,6 +185,7 @@ def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,**r
     controller.__dict__.update({k:v for k,v in evaluator.__dict__.items() if k not in excluded})
     controller.p=EstimatedPiano(plant.roll_net,nominal_spool,command,margin,thumb_margin)
     controller.p.thumb_guard=thumb_guard
+    controller.p.clearance_guard=bool(clearance_guard);controller.p.clearance_guard_count=0;controller.p.min_predicted_clearance=float("inf")
     controller.advance=advance
     controller.p.ingest(plant.sensor_frame())
     controller.execute(**run_args)
@@ -193,7 +194,7 @@ def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,**r
         setattr(evaluator,k,getattr(controller,k))
     result=evaluator.evaluate(sequence=run_args.get('sequence',False))
     result['io_contract']=dict(schema='openhand.physical_io.v0.1',strict_high_level=True,
-        estimated_key_events=len(controller.p.events),estimated_model_independent=True,thumb_guard=bool(thumb_guard),
+        estimated_key_events=len(controller.p.events),estimated_model_independent=True,thumb_guard=bool(thumb_guard),clearance_guard=bool(clearance_guard),clearance_guard_count=controller.p.clearance_guard_count,min_predicted_clearance_m=None if not np.isfinite(controller.p.min_predicted_clearance) else controller.p.min_predicted_clearance,
         range_clip_count=controller.p.range_clip_count,max_range_clip=controller.p.max_range_clip,
         limitations=['sensor availability assumed','roll & carriage actuator surrogates','simulated initialized posture, not measured homing','contact safety truth evaluator only','no camera estimator','hardware parameter calibration pending'])
     return result
