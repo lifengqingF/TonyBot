@@ -78,7 +78,7 @@ class Bridge:
             lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
             if d==active and p._contact[self.assign[d]]>3:delta=max(delta,.0003)
             self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
-    def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False):
+    def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.):
         p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
         if p.data.time>cmd_on+.001:raise ValueError('missed immutable press preparation deadline')
@@ -94,7 +94,7 @@ class Bridge:
                     # Small lateral preparation during the intended E hold.
                     # Middle finger remains commanded in world coordinates.
                     a=smooth((t-on-.025)/.12)
-                    pose=initial_pose.copy();pose[0]+=.001*early_mm*a;p.set_palm(pose)
+                    pose=initial_pose.copy();pose[0]+=.001*early_mm*a;pose[3]+=early_yaw*a;p.set_palm(pose)
                     for i,tip in initial_tips.items():p.set_digit(i,p.inverse(i,tip+np.array([.001*(early_mm+(thumb_prep if i==0 else 0.))*a,0.,.009*a])))
                 self.control(d if cmd_on<=t<cmd_off else None)
             self.step()
@@ -196,14 +196,14 @@ class Bridge:
             for arch in (.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.):
         p=self.p
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
                 self.press(0,60,.30);self.press(1,62,.30+gap)
                 if park_index:self.park_index(min(.10,gap-.30))
-            self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep,quick_release=quick_release)
+            self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep,quick_release=quick_release,early_yaw=early_yaw)
             pose,q,arch,m=self.cross_goal()
             self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross',first+gap-.105 if handoff else None)
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
@@ -234,23 +234,23 @@ def init_worker(p1,short,thumb,wrist):
     w=policy_model();w.load_state_dict(torch.load(wrist,weights_only=True,map_location='cpu'));w.eval()
     NETS=(*nets,w)
 def worker(args):
-    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release=args
-    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release)
+    i,seed,params,yaw,gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw=args
+    task=Bridge(*NETS,params,seed,initial_yaw=yaw);r=task.run(gap,follow,sequence,fast,early,prep,cross_time,recovery_time,park_index,handoff,quick_release,early_yaw)
     if i:r.pop('trace')
     return r
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
-    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');a=ap.parse_args()
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');ap.add_argument('--fast',action='store_true');ap.add_argument('--early-mm',type=float,default=0.);ap.add_argument('--thumb-prep',type=float,default=0.);ap.add_argument('--workers',type=int,default=1);ap.add_argument('--cross-time',type=float);ap.add_argument('--recovery-time',type=float);ap.add_argument('--park-index',action='store_true');ap.add_argument('--handoff',action='store_true');ap.add_argument('--quick-release',action='store_true');ap.add_argument('--early-yaw',type=float,default=0.);a=ap.parse_args()
     rng=np.random.default_rng(a.seed);jobs=[];rows=[]
     for i in range(a.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
-        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release))
+        jobs.append((i,a.seed+i,params,float(rng.uniform(.16,.21)),a.gap,a.follow,a.sequence,a.fast,a.early_mm,a.thumb_prep,a.cross_time,a.recovery_time,a.park_index,a.handoff,a.quick_release,a.early_yaw))
     paths=(a.p1,a.short,a.thumb,a.wrist)
     with ProcessPoolExecutor(max_workers=a.workers,initializer=init_worker,initargs=paths) as pool:
         for i,r in enumerate(pool.map(worker,jobs)):
             rows.append(r)
             print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
             if (i+1)%5==0 or i+1==len(jobs):
-                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,rows=rows))
+                json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,fast=a.fast,early_mm=a.early_mm,thumb_prep=a.thumb_prep,cross_time=a.cross_time,recovery_time=a.recovery_time,park_index=a.park_index,handoff=a.handoff,quick_release=a.quick_release,early_yaw=a.early_yaw,rows=rows))
 if __name__=='__main__':main()
