@@ -75,3 +75,14 @@ python -m openhand_rl.train --mode semantic_force --steps 50000 --device cpu --o
 # 或可恢复正式训练
 python -m openhand_rl.formal --state-dir ../runs/formal-semantic --snapshot ../runs/OpenHand_Semantic_Training_Checkpoint.zip --segment-steps 5000 --target 50000 --modes semantic_force --device cpu
 ```
+
+## 8. V3 快速命令控制（独立训练环境）
+V2.2 的50k语义SAC基线已完成，留出10例0成功：详见
+`artifacts/semantic-baseline-20261231/`。V3不覆盖旧环境或权重。
+
+`GoalEnv`（`openhand_rl.goal_env`）只接受六视图语义＋力反馈、5维proprio、3维命令one-hot、5维外部阶段one-hot。动作仍为每50ms的单个有界收放绳增量，不提高旧电机速率（25 mm/s）或模拟张力上限（18N）。升降是独立预定轨迹（每程1.3s），不宣称学会机械臂控制。速度统计从目标命令开始，排除初始物理准备。
+- GRASP：双侧接触确认后立即启动外部抬升、达到离地状态、短稳定窗；HOLD另测连续2s保持，离地>8mm、无地面支撑、相对漂移<3mm。GRASP的短稳定窗不能与旧基线完整2s hold成功率直接比较。
+- RELEASE：从真实物理参考抓持状态开始，随预定轨迹降到地面，确认支撑再放松；地面稳定、无超限力、命令接近零、接触力近零才算成功，不准空中松手。参考不能抬起的测试场景记录起始条件失败，不伪造物体状态。
+- 支持独立随机目标和 GRASP→HOLD→RELEASE 连续任务。高摩擦居中轻量初学场景为课程第一阶段；后续加入原随机范围。
+- 实验地面真值用于阶段成功判定及安全失败；接触阶段可见，当前地面支撑是模拟器监督，不是已实现真实传感器。12N法向总力为模拟实验约束，不是实机安全认证。最大逐控制步相对位置变化和保持漂移分别记录。
+- 在原中心高摩擦 fixture，固定与力觉规则实际通过三种独立任务（8项V3单测含真实物理、错误释放和无动作失败验证）。
