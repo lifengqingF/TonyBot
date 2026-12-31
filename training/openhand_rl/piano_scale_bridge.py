@@ -354,27 +354,28 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.path(pose,q,arch):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None):
+    def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra;self.coord=coord
+        if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
             first=.30 if not sequence else .30+2*gap
             if sequence:
-                self.press(0,60,.30);self.press(1,62,.30+gap)
+                self.press(0,60,.30,lead_on=thumb_lead_on,lead_off=lead_off);self.press(1,62,.30+gap,lead_on=lead_on,lead_off=lead_off)
                 if park_index:self.park_index(min(.10,gap-.30))
-            self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep,quick_release=quick_release,early_yaw=early_yaw)
+            self.press(2,64,first,early_mm=early_mm,thumb_prep=thumb_prep,quick_release=quick_release,early_yaw=early_yaw,lead_on=lead_on,lead_off=lead_off)
             pose,q,arch,m=self.cross_goal()
-            self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross',first+gap-.105 if handoff else None)
+            self.move(pose,q,arch,cross_time if cross_time is not None else .20 if thumb_prep else .26 if early_mm else .32 if fast else .48,'cross',first+gap-thumb_lead_on if handoff else None)
             self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
             f_on=first+gap
             preparation=None
             if recovery_prep:
                 pg,pq,_=self.recover_goal(fast);preparation=(pg,pq,recovery_prep)
-            self.press(0,65,f_on,quick_release=quick_release,recovery_prep=preparation)
-            goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,recovery_time if recovery_time is not None else .24 if fast else .36,'recovery',f_on+follow-.105 if handoff else None)
+            self.press(0,65,f_on,quick_release=quick_release,recovery_prep=preparation,lead_on=thumb_lead_on,lead_off=lead_off)
+            goal,qg,archg=self.recover_goal(fast);self.move(goal,qg,archg,recovery_time if recovery_time is not None else .24 if fast else .36,'recovery',f_on+follow-lead_on if handoff else None)
             self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004 for d,n in self.assign.items()}
-            self.press(1,67,f_on+follow)
+            self.press(1,67,f_on+follow,lead_on=lead_on,lead_off=lead_off)
             if sequence:
-                for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*gap)
+                for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*gap,lead_on=lead_on,lead_off=lead_off)
         except ValueError as e:self.failed=str(e)
         score=match_events(self.cues,p.events)
         expected=[60,62,64,65,67,69,71,72] if sequence else [64,65,67];actual=[e['midi'] for e in p.events if e['type']=='key_on']
