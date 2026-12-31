@@ -1,6 +1,7 @@
 """R1 validation: isolated real cable axes and weighted-key contact."""
 from __future__ import annotations
 import argparse
+from dataclasses import replace
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -63,11 +64,12 @@ def main():
     a=argparse.ArgumentParser(description=__doc__)
     for n in ('p1','short','thumb','wrist','out'):a.add_argument('--'+n,type=Path,required=True)
     a.add_argument('--seed',type=int,required=True);a.add_argument('--count',type=int,default=4);a.add_argument('--workers',type=int,default=4)
-    a.add_argument('--mode',choices=['axis','key'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true')
+    a.add_argument('--mode',choices=['axis','key'],default='axis');a.add_argument('--repeat',type=int,default=1);a.add_argument('--randomize',action='store_true');a.add_argument('--joint-kp',type=float);a.add_argument('--joint-kd',type=float);a.add_argument('--spool-kp',type=float);a.add_argument('--spool-kd',type=float)
     cfg=a.parse_args();rng=np.random.default_rng(cfg.seed);jobs=[];rows=[]
     for i in range(cfg.count):
         params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
         spool=SpoolParams.sample(rng) if cfg.randomize else SpoolParams()
+        spool=replace(spool,**{k:v for k,v in [('joint_kp_scale',cfg.joint_kp),('joint_kd_scale',cfg.joint_kd),('spool_kp',cfg.spool_kp),('spool_kd',cfg.spool_kd)] if v is not None})
         jobs.append((i,cfg.seed+i,params,spool,float(rng.uniform(.16,.21)),cfg.mode,cfg.repeat))
     paths=(cfg.p1,cfg.short,cfg.thumb,cfg.wrist)
     with ProcessPoolExecutor(max_workers=cfg.workers,initializer=b.init_worker,initargs=paths) as pool:
