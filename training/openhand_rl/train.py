@@ -50,6 +50,9 @@ def main(argv=None):
     env=OpenHandEnv(**ec);wrapped=Monitor(env,filename=str(out/"episodes"),
         info_keywords=("is_success","peak_normal_N","total_shift_m","hold_max_shift_m"))
     cfg={"environment":ec,"sac":sc,"run":rc,"provenance":provenance()}
+    if args.resume is not None:
+        cfg["resume_checkpoint_sha256"]=sha256(args.resume)
+        cfg["resume_replay_present"]=(args.resume.parent/"replay.pkl").exists()
     json_write(out/"run_config.json",cfg)
     checkpoint_path=out/"checkpoints"
     callback=None
@@ -68,6 +71,10 @@ def main(argv=None):
             replay=args.resume.parent/"replay.pkl"
             if replay.exists():
                 model.load_replay_buffer(replay)
+            # Segment boundaries restore the optimizer, policy and replay but
+            # start a fresh simulator episode and intentionally use a new seed.
+            # This is reproducible segmented training, not bitwise uninterrupted continuation.
+            model.set_random_seed(rc["seed"])
         logger_formats=["stdout","csv"]+(["tensorboard"] if rc["tensorboard"] else [])
         model.set_logger(configure(str(out/"logs"),logger_formats))
         model.learn(total_timesteps=rc["steps"],callback=callback,reset_num_timesteps=args.resume is None,log_interval=1)

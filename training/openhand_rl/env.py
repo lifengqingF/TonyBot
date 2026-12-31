@@ -52,9 +52,9 @@ class OpenHandEnv(gym.Env):
         n,s,_=self.plant.contacts()
         f=np.concatenate([n,s,[self.tension]])
         if self.scenario.force_noise:
-            f+=self.np_random.normal(0,self.scenario.force_noise,size=9)
+            f+=self._force_rng.normal(0,self.scenario.force_noise,size=9)
         if self.scenario.force_dropout:
-            f[self.np_random.random(9)<self.scenario.force_dropout]=0
+            f[self._force_rng.random(9)<self.scenario.force_dropout]=0
         return np.clip(f/np.array([12.]*8+[TENSION_CAP]),0,1).astype(np.float32)
     def _camera_frames(self):
         imgs=[]
@@ -67,7 +67,7 @@ class OpenHandEnv(gym.Env):
             self.renderer.update_scene(self.plant.data,camera=name,scene_option=option)
             rgb=self.renderer.render().copy()
             if self.scenario.vision_noise:
-                rgb=np.clip(rgb.astype(np.float32)+self.np_random.normal(0,self.scenario.vision_noise,rgb.shape),0,255).astype(np.uint8)
+                rgb=np.clip(rgb.astype(np.float32)+self._vision_rng.normal(0,self.scenario.vision_noise,rgb.shape),0,255).astype(np.uint8)
             imgs.append(rgb)
         self._latest_rgb=imgs
         return np.ascontiguousarray(np.concatenate([rgb.transpose(2,0,1) for rgb in imgs],axis=0))
@@ -109,6 +109,11 @@ class OpenHandEnv(gym.Env):
         if self.renderer is not None:self.renderer.close();self.renderer=None
         p=(options or {}).get("scenario")
         self.scenario=Scenario(**p) if isinstance(p,dict) else p if isinstance(p,Scenario) else sample_scenario(self.np_random) if self.randomize else Scenario()
+        # Keep scenario generation independent of camera and force noise draws so
+        # different modality ablations using the same segment seed share the same
+        # scenario stream whenever episode counts match.
+        self._force_rng=np.random.default_rng(int(self.np_random.integers(0,2**32)))
+        self._vision_rng=np.random.default_rng(int(self.np_random.integers(0,2**32)))
         self.plant=Plant(self.scenario,self.dt,self.image_size,self.has_vision or self.render_mode=="rgb_array")
         if self.has_vision or self.render_mode=="rgb_array":
             self.renderer=mujoco.Renderer(self.plant.model,height=self.image_size,width=self.image_size)

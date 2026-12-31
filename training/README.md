@@ -58,3 +58,7 @@ python -m openhand_rl.evaluate --method sac --run-dir ../runs/sac-camera-force-s
 - `tests/` 覆盖 native-vs-WASM V2 参考数值、摄像机方向、所有观察模态、单电机动作、留出基线、重置可重复性、共享 CNN 前/反向。浏览器原实验测试仍用仓库根目录 `node test.mjs`。
 - 代码、模型、配置、测试、实验摘要用 Git 管理。训练权重、日志和回放在 `runs/` / `checkpoints/`，保留 SHA256 与源码 commit，避免无意义的大文件和私有数据被提交。见仓库 `AGENTS.md`。
 - 官方来源：[Yale Model T](https://www.eng.yale.edu/grablab/openhand/model_t.html)、[MuJoCo](https://mujoco.readthedocs.io/)、[SAC](https://arxiv.org/abs/1812.05905)、[SB3 MultiInputPolicy](https://stable-baselines3.readthedocs.io/en/master/guide/custom_policy.html)。
+
+## 6. 正式对照实验（可恢复分段）
+`python -m openhand_rl.formal --state-dir ../runs/formal --snapshot ../runs/OpenHand_Formal_Training_Checkpoint.zip --segment-steps 2500 --target 50000 --device cpu`
+每次执行一段，顺序 vision_force、force、vision，每种 50,000 控制步。阶段间保留 SAC 策略、优化器和 replay buffer；从新 episode 和递增的 segment seed 继续，不声称与无中断训练逐位相同。首次冻结相同固定/力觉启发式/无动作基线，完成各模式后用相同 seed 10001 的 10 案例评价，不用这批数据调参。状态、模型、replay 和小型报告可以通过快照恢复到新机器，快照中仅保留最新所需的 replay。每次运行需同一干净源码 commit 和配置 SHA。

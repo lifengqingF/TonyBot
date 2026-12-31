@@ -55,3 +55,13 @@ def test_render_and_views_subset():
         assert o["images"].shape==(9,48,48)
         assert e.render().shape==(48,144,3)
     finally:e.close()
+
+def test_modalities_share_scenario_stream():
+    a=OpenHandEnv(mode="force",randomize=True);b=OpenHandEnv(mode="vision",randomize=True,image_history=1)
+    try:
+        for i in range(3):
+            _,ia=a.reset(seed=45 if i==0 else None)
+            _,ib=b.reset(seed=45 if i==0 else None)
+            assert ia["scenario"]==ib["scenario"]
+            a.step(np.zeros(1,dtype=np.float32));b.step(np.zeros(1,dtype=np.float32))
+    finally:a.close();b.close()

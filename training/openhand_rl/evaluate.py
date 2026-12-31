@@ -35,12 +35,16 @@ def rollout(env,scenario,fn,seed):
         total+=r;done=terminated or truncated
         trace.append({k:info.get(k) for k in ("time_s","drive_m","tension_N","normal_sum_N",
                 "clearance_m","total_shift_m","floor_support_N")}|{"reward":float(r)})
-    return {"success":bool(info.get("is_success",False)),"reward":float(total),
+    reason=("success" if info.get("is_success") else "no_lift_or_ground_support"
+            if info.get("hold_floor") or (info.get("min_hold_clearance_m") or 0)<=.008
+            else "hold_drift" if (info.get("hold_max_shift_m") or 0)>=.003
+            else "relative_slip" if (info.get("total_shift_m") or 0)>=.015 else "other")
+    return {"success":bool(info.get("is_success",False)),"failure_reason":reason,"reward":float(total),
             **{k:info.get(k) for k in ("clearance_m","min_hold_clearance_m","hold_max_shift_m",
                         "total_shift_m","peak_normal_N","max_branch_spread_mm","hold_floor")}},trace
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--method",choices=["fixed","force","random","sac"],default="fixed")
+    p.add_argument("--method",choices=["fixed","force","noop","random","sac"],default="fixed")
     p.add_argument("--run-dir",type=Path,help="Trusted SAC run containing run_config.json/model.zip")
     p.add_argument("--out",type=Path,required=True);p.add_argument("--seed",type=int,default=10001)
     p.add_argument("--episodes",type=int,default=6,help="Additional randomized holdout cases (plus 4 fixed fixtures)")
@@ -59,7 +63,7 @@ def main(argv=None):
         choose=lambda env,obs:model.predict(obs,deterministic=True)[0]
     else:
         ec={"mode":"force","randomize":False,"dt":a.dt}
-        choose={"fixed":fixed,"force":force_heuristic,"random":lambda env,obs:rng.uniform(-1,1,1).astype(np.float32)}[a.method]
+        choose={"fixed":fixed,"force":force_heuristic,"noop":lambda env,obs:np.zeros(1,dtype=np.float32),"random":lambda env,obs:rng.uniform(-1,1,1).astype(np.float32)}[a.method]
     env=OpenHandEnv(**ec);results=[];traces=[]
     try:
         for i,(name,scenario) in enumerate(fixture_scenarios(a.seed,a.episodes)):
