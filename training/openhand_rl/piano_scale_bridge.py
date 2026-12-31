@@ -81,7 +81,7 @@ class Bridge:
         if hasattr(p,"set_active_control"):p.set_active_control(active,self.assign.get(active))
         measured_force={};measured_depth={};measured_velocity={};measured_tip={}
         for d in ds:
-            n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004+.001*self.group_hover+(.001*(self.recovery_thumb_lift+self.thumb_hover) if d==0 else 0.)
+            n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004+.001*self.group_hover+(.001*(self.recovery_thumb_lift+self.thumb_hover) if d==0 else 0.)+(.001*getattr(self,"recovery_pinky_hover",0.) if d==4 else 0.)
             low[d]=targets[d][2]-p.contact_depth(n,targets[d][1])*(1.065 if d!=0 else 1.)
             if hasattr(p,"depth_compensation"):low[d]-=p.depth_compensation(d)
             if hasattr(p,'measure'):
@@ -467,12 +467,12 @@ class Bridge:
             g=[(d,n,yaw,.12) for d,n in enumerate((65,67,69,71,72))]
             try:
                 pose,_=feasible_group_pose(p,g,False)
-                q={d:p.inverse(d,p.target(n)+[0,0,.004+.001*self.group_hover+(.001*self.recovery_thumb_lift if d==0 else 0.)],pose) for d,n,_,_ in g}
+                q={d:p.inverse(d,p.target(n)+[0,0,.004+.001*self.group_hover+(.001*self.recovery_thumb_lift if d==0 else 0.)+(.001*getattr(self,"recovery_pinky_hover",0.) if d==4 else 0.)],pose) for d,n,_,_ in g}
             except ValueError:continue
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None):
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.cross_robust=bool(cross_robust);self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
@@ -490,10 +490,10 @@ class Bridge:
             if recovery_prep:
                 pg,pq,_=self.recover_goal(fast);preparation=(pg,pq,recovery_prep)
             self.press(0,65,f_on,quick_release=quick_release,recovery_prep=preparation,lead_on=thumb_lead_on+cross_lead_extra,lead_off=lead_off)
-            self.thumb_hover=0.;self.group_hover=recovery_hover_mm;self.recovery_thumb_lift=recovery_thumb_lift_mm
+            self.thumb_hover=0.;self.group_hover=recovery_hover_mm;self.recovery_thumb_lift=recovery_thumb_lift_mm;self.recovery_pinky_hover=float(recovery_pinky_hover_mm)
             if recovery_pitch_lift is not None:self.transition_pitch=float(recovery_pitch_lift)
             goal,qg,archg=self.recover_goal(fast);self.staged_move(goal,qg,archg,recovery_time if recovery_time is not None else .24 if fast else .36,'recovery',f_on+follow-self.note_leads.get(67,(lead_on+recovery_lead_extra,lead_off))[0] if handoff else None)
-            self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004+.001*self.group_hover+(.001*self.recovery_thumb_lift if d==0 else 0.) for d,n in self.assign.items()}
+            self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004+.001*self.group_hover+(.001*self.recovery_thumb_lift if d==0 else 0.)+(.001*getattr(self,"recovery_pinky_hover",0.) if d==4 else 0.) for d,n in self.assign.items()}
             self.press(1,67,f_on+follow,lead_on=lead_on+recovery_lead_extra,lead_off=lead_off)
             if sequence:
                 for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*gap,lead_on=lead_on+recovery_lead_extra,lead_off=lead_off)
