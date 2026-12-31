@@ -80,3 +80,5 @@ Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero w
 750ms G predicted handoff with all five pad clearance, dev seed20278800 8/8 strict, no contacts/force faults, max13ms. Independent seed20278900 reserved.
 
 750ms independent seed20278900: 39/40 strict, only one G prep deadline 2ms late, no actual contact faults. G lead median dev error +0.5ms, so no target or lead manipulation to hide deadline. Lower recovery pitch reference to .035 to reduce physical settling while retaining measured brake and prediction; development seed20279000.
+
+750ms recovery pitch .035, dev seed20279000 8/8 strict all64 on/off, no actual fault, max9ms; fresh independent40 seed20279100 reserved.
