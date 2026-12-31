@@ -370,7 +370,7 @@ class Bridge:
                 q={d:p.inverse(d,p.target(n)+[0,0,.004+(.001*self.recovery_thumb_lift if d==0 else 0.)],pose) for d,n,_,_ in g}
             except ValueError:continue
             for arch in (self.recovery_arch,.018,.028,.04,.055):
-                if self.path(pose,q,arch):return pose,q,arch
+                if self.path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
     def run(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch
@@ -404,7 +404,7 @@ class Bridge:
         cross_ok=bool(self.cross and self.cross[0][1]<0 and self.cross[-1][1]>0 and crossing)
         rearmed=all(not p._pressed[n] and p.depth_m(n)<.001 for n in p.notes)
         ok=bool(self.failed is None and actual==expected and not(score['missing'] or score['extras'] or self.wrong or self.nonpad or self.inter or self.breach) and rearmed and len(errors)==2*len(expected) and max(map(abs,errors),default=1000)<=35 and np.percentile(np.abs(errors),95)<=20 and cross_ok)
-        return dict(success=ok,failure=self.failed,expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
+        return dict(success=ok,failure=self.failed,failure_state=None if self.failed is None else dict(t=float(p.data.time),phase=self.phase,palm=p.palm_pose().tolist(),pitch=float(p.data.qpos[p.pitch_q]) if hasattr(p,"pitch_q") else None,digits={d:p.data.qpos[p.fq[d]].tolist() for d in FINGERS},tips={d:p.data.site_xpos[p.tip[d]].tolist() for d in FINGERS}),expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
             p95_abs_ms=float(np.percentile(np.abs(errors),95)) if errors else None,max_abs_ms=max(map(abs,errors),default=None),
             actual_crossing=cross_ok,min_cross_separation_mm=min((1000*x[2] for x in crossing),default=None),cross_start_x_mm=1000*self.cross[0][1] if self.cross else None,cross_end_x_mm=1000*self.cross[-1][1] if self.cross else None,
             peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross,collisions=self.collisions,contact_faults=self.contact_faults,coord_trace=self.coord_trace)

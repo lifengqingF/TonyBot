@@ -35,6 +35,8 @@ class SpoolParams:
     spool_kd:float=.0014
     joint_kp_scale:float=.60
     joint_kd_scale:float=1.25
+    pitch_kp_scale:float|None=None
+    pitch_kd_scale:float|None=None
     joint_friction_Nm:float=.0008
     gravity_comp:float=.9
 
@@ -109,6 +111,8 @@ class SpoolTendonPiano(TendonPiano):
         self.cable_moment=np.array(moments,float);self.wrist_route=np.array(routes,float)
         self.kp=self.model.actuator_gainprm[self.proxy,0].copy()*spool.joint_kp_scale
         self.kd=-self.model.actuator_biasprm[self.proxy,2].copy()*spool.joint_kd_scale
+        if pitch and spool.pitch_kp_scale is not None:self.kp[-1]=self.model.actuator_gainprm[self.pitch_proxy,0]*spool.pitch_kp_scale
+        if pitch and spool.pitch_kd_scale is not None:self.kd[-1]=-self.model.actuator_biasprm[self.pitch_proxy,2]*spool.pitch_kd_scale
         self.tau_cap=self.model.actuator_forcerange[self.proxy,1].copy()
         self.model.dof_frictionloss[self.driven_v]+=spool.joint_friction_Nm
         for d in self.driven:
