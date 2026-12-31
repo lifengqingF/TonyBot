@@ -1,0 +1,644 @@
+{
+  "schema": "openhand.piano.geometry.v1",
+  "units": "m, kg, N, rad; depth and velocity telemetry in mm and mm/s",
+  "model": "gravity-balanced hinged key, rear counterweight, static joint friction, damping, weak return spring; reduced-order",
+  "params": {
+    "downweight_g": 50.0,
+    "upweight_g": 25.0,
+    "dip_mm": 10.0,
+    "press_mm": 7.5,
+    "release_mm": 3.0,
+    "white_key_mass_kg": 0.035,
+    "black_key_mass_kg": 0.022,
+    "damping_Nm_s_per_rad": 0.0015,
+    "spring_Nm_per_rad": 0.005
+  },
+  "dt_s": 0.001,
+  "nv": 18,
+  "nq": 18,
+  "probes": [
+    {
+      "midi": 60,
+      "body_name": "piano_probe_60",
+      "joint_name": "piano_probe_60_slide",
+      "pad_geom_name": "piano_probe_60_pad",
+      "joint_id": 1,
+      "qpos_address": 1,
+      "dof_address": 1
+    },
+    {
+      "midi": 62,
+      "body_name": "piano_probe_62",
+      "joint_name": "piano_probe_62_slide",
+      "pad_geom_name": "piano_probe_62_pad",
+      "joint_id": 4,
+      "qpos_address": 4,
+      "dof_address": 4
+    },
+    {
+      "midi": 64,
+      "body_name": "piano_probe_64",
+      "joint_name": "piano_probe_64_slide",
+      "pad_geom_name": "piano_probe_64_pad",
+      "joint_id": 7,
+      "qpos_address": 7,
+      "dof_address": 7
+    },
+    {
+      "midi": 65,
+      "body_name": "piano_probe_65",
+      "joint_name": "piano_probe_65_slide",
+      "pad_geom_name": "piano_probe_65_pad",
+      "joint_id": 9,
+      "qpos_address": 9,
+      "dof_address": 9
+    },
+    {
+      "midi": 67,
+      "body_name": "piano_probe_67",
+      "joint_name": "piano_probe_67_slide",
+      "pad_geom_name": "piano_probe_67_pad",
+      "joint_id": 12,
+      "qpos_address": 12,
+      "dof_address": 12
+    }
+  ],
+  "keys": [
+    {
+      "midi": 60,
+      "name": "C4",
+      "white": true,
+      "x_m": -0.08224999999999999,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          -0.0031999999999999997,
+          -0.04250000000000001,
+          0.00805,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_60_hinge",
+      "body_name": "piano_key_60",
+      "reference_site_name": "piano_key_60_reference",
+      "joint_id": 0,
+      "qpos_address": 0,
+      "dof_address": 0,
+      "body_id": 1,
+      "reference_site_id": 0,
+      "surface_geom_ids": [
+        1,
+        2
+      ],
+      "rear_counterweight_kg": 0.13342583548454615,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 61,
+      "name": "C#4",
+      "white": false,
+      "x_m": -0.07050000000000001,
+      "width_m": 0.0128,
+      "front_y_m": 0.055,
+      "length_m": 0.08500000000000002,
+      "top_z_m": 0.052,
+      "reference_y_m": 0.07,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.04250000000000001,
+          0.0064,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.07,
+      "point_z_m": 0.016999999999999994,
+      "joint_name": "piano_key_61_hinge",
+      "body_name": "piano_key_61",
+      "reference_site_name": "piano_key_61_reference",
+      "joint_id": 2,
+      "qpos_address": 2,
+      "dof_address": 2,
+      "body_id": 3,
+      "reference_site_id": 1,
+      "surface_geom_ids": [
+        5
+      ],
+      "rear_counterweight_kg": 0.06472727272727274,
+      "front_key_mass_kg": 0.022,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.008583750000000001,
+      "dip_angle_rad": 0.14091579552488573
+    },
+    {
+      "midi": 62,
+      "name": "D4",
+      "white": true,
+      "x_m": -0.058750000000000004,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          0.0,
+          -0.04250000000000001,
+          0.00485,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_62_hinge",
+      "body_name": "piano_key_62",
+      "reference_site_name": "piano_key_62_reference",
+      "joint_id": 3,
+      "qpos_address": 3,
+      "dof_address": 3,
+      "body_id": 4,
+      "reference_site_id": 2,
+      "surface_geom_ids": [
+        7,
+        8
+      ],
+      "rear_counterweight_kg": 0.13900648090997267,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 63,
+      "name": "D#4",
+      "white": false,
+      "x_m": -0.047,
+      "width_m": 0.0128,
+      "front_y_m": 0.055,
+      "length_m": 0.08500000000000002,
+      "top_z_m": 0.052,
+      "reference_y_m": 0.07,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.04250000000000001,
+          0.0064,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.07,
+      "point_z_m": 0.016999999999999994,
+      "joint_name": "piano_key_63_hinge",
+      "body_name": "piano_key_63",
+      "reference_site_name": "piano_key_63_reference",
+      "joint_id": 5,
+      "qpos_address": 5,
+      "dof_address": 5,
+      "body_id": 6,
+      "reference_site_id": 3,
+      "surface_geom_ids": [
+        11
+      ],
+      "rear_counterweight_kg": 0.06472727272727274,
+      "front_key_mass_kg": 0.022,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.008583750000000001,
+      "dip_angle_rad": 0.14091579552488573
+    },
+    {
+      "midi": 64,
+      "name": "E4",
+      "white": true,
+      "x_m": -0.035250000000000004,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          0.0031999999999999997,
+          -0.04250000000000001,
+          0.00805,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_64_hinge",
+      "body_name": "piano_key_64",
+      "reference_site_name": "piano_key_64_reference",
+      "joint_id": 6,
+      "qpos_address": 6,
+      "dof_address": 6,
+      "body_id": 7,
+      "reference_site_id": 4,
+      "surface_geom_ids": [
+        13,
+        14
+      ],
+      "rear_counterweight_kg": 0.13342583548454615,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 65,
+      "name": "F4",
+      "white": true,
+      "x_m": -0.01175,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          -0.0031999999999999997,
+          -0.04250000000000001,
+          0.00805,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_65_hinge",
+      "body_name": "piano_key_65",
+      "reference_site_name": "piano_key_65_reference",
+      "joint_id": 8,
+      "qpos_address": 8,
+      "dof_address": 8,
+      "body_id": 9,
+      "reference_site_id": 5,
+      "surface_geom_ids": [
+        17,
+        18
+      ],
+      "rear_counterweight_kg": 0.13342583548454615,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 66,
+      "name": "F#4",
+      "white": false,
+      "x_m": 0.0,
+      "width_m": 0.0128,
+      "front_y_m": 0.055,
+      "length_m": 0.08500000000000002,
+      "top_z_m": 0.052,
+      "reference_y_m": 0.07,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.04250000000000001,
+          0.0064,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.07,
+      "point_z_m": 0.016999999999999994,
+      "joint_name": "piano_key_66_hinge",
+      "body_name": "piano_key_66",
+      "reference_site_name": "piano_key_66_reference",
+      "joint_id": 10,
+      "qpos_address": 10,
+      "dof_address": 10,
+      "body_id": 11,
+      "reference_site_id": 6,
+      "surface_geom_ids": [
+        21
+      ],
+      "rear_counterweight_kg": 0.06472727272727274,
+      "front_key_mass_kg": 0.022,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.008583750000000001,
+      "dip_angle_rad": 0.14091579552488573
+    },
+    {
+      "midi": 67,
+      "name": "G4",
+      "white": true,
+      "x_m": 0.011750000000000003,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          0.0,
+          -0.04250000000000001,
+          0.00485,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_67_hinge",
+      "body_name": "piano_key_67",
+      "reference_site_name": "piano_key_67_reference",
+      "joint_id": 11,
+      "qpos_address": 11,
+      "dof_address": 11,
+      "body_id": 12,
+      "reference_site_id": 7,
+      "surface_geom_ids": [
+        23,
+        24
+      ],
+      "rear_counterweight_kg": 0.13900648090997267,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 68,
+      "name": "G#4",
+      "white": false,
+      "x_m": 0.0235,
+      "width_m": 0.0128,
+      "front_y_m": 0.055,
+      "length_m": 0.08500000000000002,
+      "top_z_m": 0.052,
+      "reference_y_m": 0.07,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.04250000000000001,
+          0.0064,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.07,
+      "point_z_m": 0.016999999999999994,
+      "joint_name": "piano_key_68_hinge",
+      "body_name": "piano_key_68",
+      "reference_site_name": "piano_key_68_reference",
+      "joint_id": 13,
+      "qpos_address": 13,
+      "dof_address": 13,
+      "body_id": 14,
+      "reference_site_id": 8,
+      "surface_geom_ids": [
+        27
+      ],
+      "rear_counterweight_kg": 0.06472727272727274,
+      "front_key_mass_kg": 0.022,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.008583750000000001,
+      "dip_angle_rad": 0.14091579552488573
+    },
+    {
+      "midi": 69,
+      "name": "A4",
+      "white": true,
+      "x_m": 0.03525,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          0.0,
+          -0.04250000000000001,
+          0.00485,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_69_hinge",
+      "body_name": "piano_key_69",
+      "reference_site_name": "piano_key_69_reference",
+      "joint_id": 14,
+      "qpos_address": 14,
+      "dof_address": 14,
+      "body_id": 15,
+      "reference_site_id": 9,
+      "surface_geom_ids": [
+        29,
+        30
+      ],
+      "rear_counterweight_kg": 0.13900648090997267,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 70,
+      "name": "A#4",
+      "white": false,
+      "x_m": 0.04700000000000001,
+      "width_m": 0.0128,
+      "front_y_m": 0.055,
+      "length_m": 0.08500000000000002,
+      "top_z_m": 0.052,
+      "reference_y_m": 0.07,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.04250000000000001,
+          0.0064,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.07,
+      "point_z_m": 0.016999999999999994,
+      "joint_name": "piano_key_70_hinge",
+      "body_name": "piano_key_70",
+      "reference_site_name": "piano_key_70_reference",
+      "joint_id": 15,
+      "qpos_address": 15,
+      "dof_address": 15,
+      "body_id": 16,
+      "reference_site_id": 10,
+      "surface_geom_ids": [
+        32
+      ],
+      "rear_counterweight_kg": 0.06472727272727274,
+      "front_key_mass_kg": 0.022,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.008583750000000001,
+      "dip_angle_rad": 0.14091579552488573
+    },
+    {
+      "midi": 71,
+      "name": "B4",
+      "white": true,
+      "x_m": 0.058750000000000004,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          0.0031999999999999997,
+          -0.04250000000000001,
+          0.00805,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_71_hinge",
+      "body_name": "piano_key_71",
+      "reference_site_name": "piano_key_71_reference",
+      "joint_id": 16,
+      "qpos_address": 16,
+      "dof_address": 16,
+      "body_id": 17,
+      "reference_site_id": 11,
+      "surface_geom_ids": [
+        34,
+        35
+      ],
+      "rear_counterweight_kg": 0.13342583548454615,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    },
+    {
+      "midi": 72,
+      "name": "C5",
+      "white": true,
+      "x_m": 0.08224999999999999,
+      "width_m": 0.0225,
+      "front_y_m": 0.0,
+      "length_m": 0.14,
+      "top_z_m": 0.04,
+      "reference_y_m": 0.015,
+      "pivot_y_m": 0.14,
+      "pivot_z_m": 0.035,
+      "parts": [
+        [
+          0.0,
+          -0.11250000000000002,
+          0.01125,
+          0.0275
+        ],
+        [
+          -0.0031999999999999997,
+          -0.04250000000000001,
+          0.00805,
+          0.04250000000000001
+        ]
+      ],
+      "lever_m": 0.125,
+      "point_z_m": 0.0049999999999999975,
+      "joint_name": "piano_key_72_hinge",
+      "body_name": "piano_key_72",
+      "reference_site_name": "piano_key_72_reference",
+      "joint_id": 17,
+      "qpos_address": 17,
+      "dof_address": 17,
+      "body_id": 18,
+      "reference_site_id": 12,
+      "surface_geom_ids": [
+        37,
+        38
+      ],
+      "rear_counterweight_kg": 0.13342583548454615,
+      "front_key_mass_kg": 0.035,
+      "balance_force_N": 0.367875,
+      "friction_force_N": 0.12262500000000001,
+      "friction_torque_Nm": 0.015328125000000001,
+      "dip_angle_rad": 0.07995737424658006
+    }
+  ]
+}
