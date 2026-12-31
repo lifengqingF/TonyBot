@@ -1,0 +1,180 @@
+"""S2 physical thumb passage and recovery: E4(3)->F4(1)->G4(2).
+
+Use actual lateral carriage and learned tendon roll control. Search a raised
+middle-finger intermediate posture with thumb reaching F; screen joint/palm
+paths on independent MjData. Actual physics performs passage; no qpos writes
+after initialization. No audio.
+"""
+from __future__ import annotations
+import argparse,math
+from pathlib import Path
+import numpy as np,mujoco,torch
+from .piano_tendon_scale import TendonPiano
+from .wrist_antagonist import policy_model
+from .piano_p4 import ORIGIN,FINGERS,feasible_group_pose
+from .piano import PianoKeyParams
+from .piano_thumb_t4 import load
+from .piano_acceptance import Cue,match_events,CONTACT_CAP_N
+from .common import json_write,sha256,provenance
+
+def safe(p,data):
+    for c in data.contact:
+        a,b=int(c.geom1),int(c.geom2)
+        if c.dist<-.00005 and ((a in p.owner and b in p.owner and p.owner[a]!=p.owner[b]) or (a in p.key_geoms and b in p.owner) or (b in p.key_geoms and a in p.owner)):return False
+    return True
+
+def smooth(u):
+    u=float(np.clip(u,0,1));return u*u*(3.-2.*u)
+
+class Bridge:
+    def __init__(self,p1,short,thumb,roll,params,seed,initial_yaw=.18):
+        self.p=TendonPiano(params,roll_net=roll);self.p1=p1;self.short=short;self.thumb=thumb;self.rng=np.random.default_rng(seed)
+        self.assign={0:60,1:62,2:64};self.trace=[];self.cues=[];self.beats=[];self.cross=[];self.moves=[];self.phase='setup'
+        self.peak=0.;self.wrong=self.nonpad=self.inter=self.breach=0;self.failed=None;self.pos={}
+        p=self.p
+        g=[(d,n,initial_yaw,.12) for d,n in self.assign.items()]
+        pose,reach=feasible_group_pose(p,g,False)
+        p.reset(settle_s=0.);p.data.qpos[p.pq]=pose-ORIGIN;p.data.ctrl[p.pa]=pose-ORIGIN;p.data.qpos[p.roll_q]=0.
+        for d in FINGERS:
+            q=p.park_pose(d)
+            if d in self.assign:
+                rest=p.target(self.assign[d])+[0,0,.004];q=p.inverse(d,rest,pose);self.pos[d]=rest[2]
+            p.data.qpos[p.fq[d]]=q;p.data.ctrl[p.fa[d]]=q
+        mujoco.mj_forward(p.model,p.data)
+        for _ in range(180):p.step()
+        p.data.time=0.;p.events.clear()
+        self.start_pose=pose;self.start_reach=reach
+    def step(self):
+        p=self.p;ev=p.step();f=max(p._contact.values());self.peak=max(self.peak,f);self.breach+=int(f>CONTACT_CAP_N)
+        w,b,c,_=p.contacts(self.assign);self.wrong+=w;self.nonpad+=b;self.inter+=c
+        tip0=p.data.site_xpos[p.tip[0]];tip2=p.data.site_xpos[p.tip[2]]
+        if self.phase=='cross':
+            self.cross.append((float(p.data.time),float(tip0[0]-tip2[0]),float(tip2[2]-tip0[2]),float(tip0[1]-tip2[1])))
+        if round(p.data.time/p.dt)%20==0 or ev:
+            self.trace.append(dict(t=float(p.data.time),phase=self.phase,palm=p.palm_pose().tolist(),roll=float(p.data.qpos[p.roll_q]),
+                digits=[dict(id=d,q=p.data.qpos[p.fq[d]].tolist(),tip=p.data.site_xpos[p.tip[d]].tolist()) for d in FINGERS],
+                events=ev,contacts=[dict(key=n,force=p._contact[n],depth=p.depth_m(n)) for n in p.notes if p._contact[n]>.001]))
+    def control(self,active):
+        p=self.p;ds=list(self.assign);obs=[];targets={};rest={};low={}
+        for d in ds:
+            n=self.assign[d];targets[d]=p.target(n);rest[d]=targets[d][2]+.004
+            low[d]=targets[d][2]-p.contact_depth(n,targets[d][1])*(1.065 if d!=0 else 1.)
+            obs.append([float(d==active),.12/.2,(self.pos[d]-low[d])/.014,(rest[d]-self.pos[d])/.014,(p.data.site_xpos[p.tip[d]][2]-rest[d])/.014,
+                *p.data.qpos[p.flex_q[d]],*(p.data.qvel[p.flex_v[d]]/10),p.depth_m(n)/.01,p.velocity_m_s(n)/.25,p._contact[n]/4])
+        with torch.no_grad():
+            x=torch.tensor(obs,dtype=torch.float32);actions=self.short(x).flatten().numpy()
+            for i,d in enumerate(ds):
+                if d==0:actions[i]=float(self.thumb(x[i]).item())
+        for d,a in zip(ds,actions):
+            lim=.12*5 if d==active else .8;delta=float(np.clip(a,-lim,.8))*.001
+            if d==active and p._contact[self.assign[d]]>3:delta=max(delta,.0003)
+            self.pos[d]=float(np.clip(self.pos[d]+delta,low[d],rest[d]));point=targets[d].copy();point[2]=self.pos[d];p.set_digit(d,p.inverse(d,point))
+    def press(self,d,n,on,hold=.16):
+        p=self.p;cmd_on=on-.105;cmd_off=on+hold-.055
+        self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
+        if p.data.time>cmd_on+.001:raise ValueError('missed immutable press preparation deadline')
+        self.phase='press';stable=0
+        while p.data.time<cmd_off+.30:
+            t=p.data.time
+            if round(t/p.dt)%5==0:self.control(d if cmd_on<=t<cmd_off else None)
+            self.step()
+            if t>=cmd_off+.055:
+                good=all(not p._pressed[k] and p.depth_m(k)<.001 and p._contact[k]<.01 for k in self.assign.values())
+                stable=stable+1 if good else 0
+                if stable>=10:break
+        if p._pressed[n] or p.depth_m(n)>=.001:raise ValueError('failed to release')
+    def current(self):return self.p.palm_pose(),{d:self.p.data.qpos[self.p.fq[d]].copy() for d in FINGERS}
+    def path(self,goal,goalq,arch,from_pose=None,from_q=None):
+        p=self.p;sp,sq=self.current() if from_pose is None else (from_pose,from_q);probe=mujoco.MjData(p.model)
+        for u in np.linspace(0,1,41):
+            a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a)
+            probe.qpos[p.pq]=pose-ORIGIN;probe.qpos[p.roll_q]=p.roll_target
+            for d in FINGERS:probe.qpos[p.fq[d]]=sq[d]+(goalq[d]-sq[d])*a
+            mujoco.mj_forward(p.model,probe)
+            if not safe(p,probe):return False
+        return True
+    def cross_goal(self):
+        p=self.p;target0=p.target(65)+[0,0,.004];bottom=p.target(65)-[0,0,p.contact_depth(65,p.target(65)[1])]
+        # Search a real intermediate posture: F thumb, middle tip left of F
+        # and elevated. No claim that it can support a held E in this stage.
+        rng=np.random.default_rng(3);good=[]
+        for k in range(25000):
+            pose=np.array([rng.uniform(.015,.065),rng.uniform(-.06,-.005),rng.uniform(.07,.105),rng.uniform(-.35,.35)])
+            m=p.target(64).copy();m[2]+=rng.uniform(.02,.065);m[1]=rng.uniform(.012,.076);m[0]=rng.uniform(-.006,.018)
+            try:
+                q={d:p.park_pose(d) for d in FINGERS};q[0]=p.inverse(0,target0,pose);p.inverse(0,bottom,pose);q[2]=p.inverse(2,m,pose)
+            except ValueError:continue
+            for arch in (.018,.028,.04,.055):
+                if self.path(pose,q,arch):
+                    good.append((pose,q,arch,m));break
+            if len(good)>=3:break
+        if not good:raise ValueError('no statically clear thumb-under route')
+        return min(good,key=lambda a:a[2])
+    def move(self,goal,goalq,arch,seconds,phase):
+        p=self.p;sp,sq=self.current();self.assign={};self.phase=phase
+        if not self.path(goal,goalq,arch):raise ValueError('transition path rejected by static collision check')
+        t0=p.data.time
+        for i in range(round(seconds/p.dt)):
+            if i%5==0:
+                a=smooth((i+1)*p.dt/seconds);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(pose)
+                for d in FINGERS:p.set_digit(d,sq[d]+(goalq[d]-sq[d])*a)
+            self.step()
+        p.set_palm(goal)
+        for d in FINGERS:p.set_digit(d,goalq[d])
+        stable=0
+        for _ in range(240):
+            self.step();err=p.palm_pose()-goal
+            good=np.linalg.norm(err[:3])<.0005 and abs(err[3])<.009 and all(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))<.018 for d in FINGERS)
+            stable=stable+1 if good else 0
+            if stable>=10:break
+        self.moves.append(dict(phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,from_pose=sp.tolist(),to_pose=goal.tolist()))
+    def recover_goal(self):
+        p=self.p;g=[(d,n,-.18,.12) for d,n in enumerate((65,67,69,71,72))]
+        pose,_=feasible_group_pose(p,g,False)
+        q={d:p.inverse(d,p.target(n)+[0,0,.004],pose) for d,n,_,_ in g}
+        for arch in (.018,.028,.04,.055):
+            if self.path(pose,q,arch):return pose,q,arch
+        raise ValueError('no clear recovery path toward G')
+    def run(self,gap=.95,follow=.95,sequence=False):
+        p=self.p
+        try:
+            first=.30 if not sequence else 1.30
+            if sequence:
+                self.press(0,60,.30);self.press(1,62,.80)
+            self.press(2,64,first)
+            pose,q,arch,m=self.cross_goal()
+            self.move(pose,q,arch,.48,'cross')
+            self.assign={0:65};self.pos={0:p.target(65)[2]+.004}
+            f_on=first+gap;self.press(0,65,f_on)
+            goal,qg,archg=self.recover_goal();self.move(goal,qg,archg,.36,'recovery')
+            self.assign={d:n for d,n in enumerate((65,67,69,71,72))};self.pos={d:p.target(n)[2]+.004 for d,n in self.assign.items()}
+            self.press(1,67,f_on+follow)
+            if sequence:
+                for j,n in enumerate((69,71,72),2):self.press(j,n,f_on+follow+(j-1)*.5)
+        except ValueError as e:self.failed=str(e)
+        score=match_events(self.cues,p.events)
+        expected=[60,62,64,65,67,69,71,72] if sequence else [64,65,67];actual=[e['midi'] for e in p.events if e['type']=='key_on']
+        lookup={(b['midi'],typ,round(b['command_'+name],7)):b[name] for b in self.beats for typ,name in [('key_on','on'),('key_off','off')]}
+        errors=[1000*(e['actual_s']-lookup[(e['midi'],e['type'],round(e['cue_s'],7))]) for e in score['matches']]
+        crossing=[c for c in self.cross if abs(c[1])<=.005 and c[2]>=.012 and abs(c[3])<.04]
+        cross_ok=bool(self.cross and self.cross[0][1]<0 and self.cross[-1][1]>0 and crossing)
+        rearmed=all(not p._pressed[n] and p.depth_m(n)<.001 for n in p.notes)
+        ok=bool(self.failed is None and actual==expected and not(score['missing'] or score['extras'] or self.wrong or self.nonpad or self.inter or self.breach) and rearmed and len(errors)==2*len(expected) and max(map(abs,errors),default=1000)<=35 and np.percentile(np.abs(errors),95)<=20 and cross_ok)
+        return dict(success=ok,failure=self.failed,expected=expected,observed=actual,score=score,events=p.events,beats=self.beats,
+            p95_abs_ms=float(np.percentile(np.abs(errors),95)) if errors else None,max_abs_ms=max(map(abs,errors),default=None),
+            actual_crossing=cross_ok,min_cross_separation_mm=min((1000*x[2] for x in crossing),default=None),cross_start_x_mm=1000*self.cross[0][1] if self.cross else None,cross_end_x_mm=1000*self.cross[-1][1] if self.cross else None,
+            peak_N=self.peak,wrong=self.wrong,nonpad=self.nonpad,inter=self.inter,breach=self.breach,rearmed=bool(rearmed),moves=self.moves,roll=p.roll_report(),trace=self.trace,cross=self.cross)
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    for n in ('p1','short','thumb','wrist','out'):ap.add_argument('--'+n,type=Path,required=True)
+    ap.add_argument('--seed',type=int,required=True);ap.add_argument('--count',type=int,default=1);ap.add_argument('--gap',type=float,default=.95);ap.add_argument('--follow',type=float,default=.95);ap.add_argument('--sequence',action='store_true');a=ap.parse_args()
+    torch.set_num_threads(1);nets=[load(getattr(a,n)) for n in ('p1','short','thumb')]
+    wrist=policy_model();wrist.load_state_dict(torch.load(a.wrist,weights_only=True,map_location='cpu'));wrist.eval()
+    rng=np.random.default_rng(a.seed);rows=[]
+    for i in range(a.count):
+        params=PianoKeyParams(downweight_g=float(rng.uniform(44,56)),upweight_g=float(rng.uniform(20,30)))
+        task=Bridge(*nets,wrist,params,a.seed+i,initial_yaw=float(rng.uniform(.16,.21)));r=task.run(a.gap,a.follow,a.sequence)
+        if i:r.pop('trace')
+        rows.append(r);print(i,r['success'],r['failure'],r['observed'],'cross',r['actual_crossing'],r['min_cross_separation_mm'],'faults',r['wrong'],r['nonpad'],r['inter'],r['breach'],flush=True)
+        json_write(a.out,dict(source=provenance(),seed=a.seed,gap=a.gap,follow=a.follow,sequence=a.sequence,rows=rows))
+if __name__=='__main__':main()
