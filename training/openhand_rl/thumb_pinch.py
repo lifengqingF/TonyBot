@@ -182,7 +182,7 @@ def run_pinch(spec=ObjectSpec(),policy=None,record=False,trace=False):
             rows.append({"t":float(p.data.time),"phase":phase,"palm":palm.tolist(),
                 "fingers":[{"id":d,"q":p.data.qpos[p.fq[d]].tolist(),
                   "links":[p.data.xpos[x].tolist() for x in p.links[d]]+[p.site(d).tolist()]} for d in FINGERS],
-                "object":obj.tolist(),"force_N":f.tolist(),"support_N":support,"gap_mm":gap*1000})
+                "object":obj.tolist(),"object_rotation":p.data.xmat[p.object_body].reshape(3,3).tolist(),"force_N":f.tolist(),"support_N":support,"gap_mm":gap*1000})
     final=p.object_pos()
     objj=int(p.model.joint("object_free").id)
     dv=int(p.model.jnt_dofadr[objj]);final_vel=float(np.linalg.norm(p.data.qvel[dv:dv+3]))
