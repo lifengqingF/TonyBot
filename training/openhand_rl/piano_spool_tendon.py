@@ -1,0 +1,147 @@
+"""R1 physical spool + paired pull-only transmissions for selected finger joints.
+
+Each spool is a real MuJoCo hinge with inertia, range, damping and motor torque.
+Each fixed cable connects the spool to the finger through +/- pulley radii.
+Tension = unilateral spring/damper from actual cable length/velocity; the
+tendon actuator applies that tension to BOTH spool and finger. The old joint
+position actuator is only a command interface and has zero gain/bias once
+the cable drive is enabled. Fixed pulley moment arms are a route abstraction,
+not a complete routing CAD model. Parameters are hypothetical.
+"""
+from __future__ import annotations
+from dataclasses import dataclass,asdict
+from xml.etree import ElementTree as ET
+import math,numpy as np,mujoco
+from .piano_tendon_scale import TendonPiano,augment_tendon
+from .piano_p4 import FINGERS,THUMB_JOINTS
+from .piano_p1 import JOINTS
+from .piano import PianoKeyParams
+
+@dataclass(frozen=True)
+class SpoolParams:
+    joint_radius:float=.007
+    spool_radius:float=.005
+    cable_stiffness:float=2400.
+    cable_damping:float=1.8
+    preload_N:float=2.5
+    max_tension_N:float=28.
+    inertia:float=6.e-6
+    spool_limit:float=5.
+    motor_stall_Nm:float=.13
+    motor_no_load_rads:float=75.
+    spool_kp:float=.11
+    spool_kd:float=.0014
+    joint_kp_scale:float=.60
+    joint_kd_scale:float=1.25
+    joint_friction_Nm:float=.0008
+    gravity_comp:float=.9
+
+    @classmethod
+    def sample(cls,rng):
+        return cls(cable_stiffness=float(rng.uniform(1900,2900)),cable_damping=float(rng.uniform(1.4,2.2)),
+            preload_N=float(rng.uniform(2.2,2.8)),inertia=float(rng.uniform(4.8e-6,7.2e-6)),
+            motor_stall_Nm=float(rng.uniform(.115,.145)),motor_no_load_rads=float(rng.uniform(65,85)),
+            joint_friction_Nm=float(rng.uniform(.0005,.0011)),gravity_comp=float(rng.uniform(.85,.95)))
+
+def digit_names(d):
+    return THUMB_JOINTS if d==0 else ('splay',*JOINTS)
+
+def augment_spools(xml,keys,digits,opposed,driven,params):
+    r=ET.fromstring(augment_tendon(xml,keys,digits,opposed));world=r.find('worldbody');t=r.find('tendon');act=r.find('actuator')
+    for d in driven:
+        for j in digit_names(d):
+            for side,sign in [('a',1.),('b',-1.)]:
+                name=f'cable_{d}_{j}_{side}';sp=f'spool_{d}_{j}_{side}'
+                body=ET.SubElement(world,'body',name=sp,pos='0 0 .3')
+                ET.SubElement(body,'inertial',pos='0 0 0',mass='.008',diaginertia=' '.join([str(params.inertia)]*3))
+                ET.SubElement(body,'joint',name=sp,type='hinge',axis='0 0 1',range=f'{-params.spool_limit} {params.spool_limit}',damping='.00008',frictionloss='.00035')
+                route=ET.SubElement(t,'fixed',name=name)
+                ET.SubElement(route,'joint',joint=f'finger_{d}_{j}_hinge',coef=str(sign*params.joint_radius))
+                ET.SubElement(route,'joint',joint=sp,coef=str(params.spool_radius))
+                ET.SubElement(act,'motor',name='pull_'+name,tendon=name,ctrlrange=f'{-params.max_tension_N} 0',forcerange=f'{-params.max_tension_N} 0')
+                vmax=params.motor_stall_Nm
+                ET.SubElement(act,'motor',name='drive_'+sp,joint=sp,ctrlrange=f'{-vmax} {vmax}',forcerange=f'{-vmax} {vmax}')
+    return ET.tostring(r,encoding='unicode')
+
+class SpoolTendonPiano(TendonPiano):
+    def __init__(self,params=PianoKeyParams(),*,roll_net,driven=(1,),spool=SpoolParams()):
+        self.drive_enabled=False;self.spool=spool;self.driven=tuple(driven)
+        super().__init__(params,roll_net=roll_net,augment_fn=lambda xml,keys:augment_spools(xml,keys,FINGERS,True,self.driven,spool))
+        self.driven_q=np.concatenate([self.fq[d] for d in self.driven])
+        self.driven_v=np.concatenate([self.fv[d] for d in self.driven])
+        self.proxy=np.concatenate([self.fa[d] for d in self.driven])
+        self.tids=[];self.pulls=[];self.motors=[];self.spq=[];self.spv=[]
+        for d in self.driven:
+            for j in digit_names(d):
+                for side in ('a','b'):
+                    name=f'cable_{d}_{j}_{side}';sp=f'spool_{d}_{j}_{side}'
+                    self.tids.append(self.model.tendon(name).id)
+                    self.pulls.append(self.model.actuator('pull_'+name).id)
+                    self.motors.append(self.model.actuator('drive_'+sp).id)
+                    self.spq.append(int(self.model.joint(sp).qposadr[0]))
+                    self.spv.append(int(self.model.joint(sp).dofadr[0]))
+        for k in ('tids','pulls','motors','spq','spv'):setattr(self,k,np.array(getattr(self,k),int))
+        self.moment=np.tile(np.array([spool.joint_radius,-spool.joint_radius]),len(self.driven_q))
+        self.kp=self.model.actuator_gainprm[self.proxy,0].copy()*spool.joint_kp_scale
+        self.kd=-self.model.actuator_biasprm[self.proxy,2].copy()*spool.joint_kd_scale
+        self.tau_cap=self.model.actuator_forcerange[self.proxy,1].copy()
+        self.model.dof_frictionloss[self.driven_v]+=spool.joint_friction_Nm
+        for d in self.driven:
+            for body in self.links[d]:self.model.body_gravcomp[body]=spool.gravity_comp
+
+    def reset_metrics(self):
+        self.min_tension=float('inf');self.max_tension=0.;self.max_proxy_force=0.;self.torque_mismatch=0.
+        self.max_motor_torque=0.;self.max_spool_speed=0.;self.max_spool_travel=0.;self.spool_limit_samples=0
+        self.saturation_samples=0;self.slack_samples=0;self.energy=0.;self.tendon_rows=[]
+
+    def start_realism(self):
+        """Enable as new plant after kinematic initialization, no state resets thereafter."""
+        s=self.spool;d=self.data
+        self.model.actuator_gainprm[self.proxy,:]=0;self.model.actuator_biasprm[self.proxy,:]=0
+        d.qpos[self.spq]=(s.preload_N/s.cable_stiffness-self.moment*np.repeat(d.qpos[self.driven_q],2))/s.spool_radius
+        d.qvel[self.spv]=0.;d.ctrl[self.pulls]=-s.preload_N;d.ctrl[self.motors]=s.preload_N*s.spool_radius
+        mujoco.mj_forward(self.model,d);self.reset_metrics();self.drive_enabled=True
+
+    def step(self,*args,**kwargs):
+        if not self.drive_enabled:return super().step(*args,**kwargs)
+        s=self.spool;d=self.data
+        q=d.qpos[self.driven_q];v=d.qvel[self.driven_v];target=d.ctrl[self.proxy]
+        # Joint-side PD requests a differential tension; it applies no torque.
+        requested=np.clip(self.kp*(target-q)-self.kd*v,-self.tau_cap,self.tau_cap)
+        pair=np.column_stack((s.preload_N+np.maximum(0.,-requested/s.joint_radius),
+                              s.preload_N+np.maximum(0.,requested/s.joint_radius))).ravel()
+        pair=np.clip(pair,0.,s.max_tension_N)
+        length=d.ten_length[self.tids];speed=d.ten_velocity[self.tids]
+        unclipped=s.cable_stiffness*length+s.cable_damping*speed
+        tension=np.clip(unclipped,0.,s.max_tension_N)
+        # Cable force acts on BOTH physical hinges through the fixed tendon.
+        d.ctrl[self.pulls]=-tension
+        desire_spool=(pair/s.cable_stiffness-self.moment*np.repeat(q,2))/s.spool_radius
+        w=d.qvel[self.spv];position=d.qpos[self.spq]
+        motor=s.spool_radius*pair+s.spool_kp*(desire_spool-position)-s.spool_kd*w
+        # Motor torque-speed envelope, full opposite-direction braking torque.
+        avail=s.motor_stall_Nm*np.clip(1.-np.abs(w)/s.motor_no_load_rads,0.,1.)
+        motor=np.clip(motor,np.where(w<0,-avail,-s.motor_stall_Nm),np.where(w>0,avail,s.motor_stall_Nm))
+        d.ctrl[self.motors]=motor
+        self.slack_samples+=int(np.count_nonzero(tension<=1e-7));self.saturation_samples+=int(np.count_nonzero(unclipped>s.max_tension_N))
+        events=super().step(*args,**kwargs)
+        actual=-d.actuator_force[self.pulls]
+        predicted=(-self.moment*actual).reshape(-1,2).sum(axis=1)
+        self.torque_mismatch=max(self.torque_mismatch,float(np.max(np.abs(predicted-d.qfrc_actuator[self.driven_v]))))
+        self.max_proxy_force=max(self.max_proxy_force,float(np.max(np.abs(d.actuator_force[self.proxy]))))
+        self.min_tension=min(self.min_tension,float(np.min(actual)));self.max_tension=max(self.max_tension,float(np.max(actual)))
+        self.max_motor_torque=max(self.max_motor_torque,float(np.max(np.abs(d.actuator_force[self.motors]))))
+        self.max_spool_speed=max(self.max_spool_speed,float(np.max(np.abs(d.qvel[self.spv]))));self.max_spool_travel=max(self.max_spool_travel,float(np.max(np.abs(d.qpos[self.spq]))))
+        self.spool_limit_samples+=int(np.count_nonzero(np.abs(d.qpos[self.spq])>=s.spool_limit-.001))
+        self.energy+=float(np.sum(np.abs(d.actuator_force[self.motors]*d.qvel[self.spv])))*self.dt
+        if round(d.time/self.dt)%20==0 or events:
+            self.tendon_rows.append(dict(t=float(d.time),q=d.qpos[self.driven_q].tolist(),target=d.ctrl[self.proxy].tolist(),spool=d.qpos[self.spq].tolist(),spool_speed=d.qvel[self.spv].tolist(),length=d.ten_length[self.tids].tolist(),target_tension=pair.tolist(),actual_tension=actual.tolist(),motor_torque=d.actuator_force[self.motors].tolist(),joint_torque=d.qfrc_actuator[self.driven_v].tolist(),events=events))
+        return events
+
+    def drive_report(self):
+        return dict(params=asdict(self.spool),driven=self.driven,physical_spools=len(self.spq),pull_only_tendons=len(self.pulls),
+            min_tension_N=self.min_tension,max_tension_N=self.max_tension,max_proxy_force=self.max_proxy_force,
+            tendon_torque_max_error_Nm=self.torque_mismatch,max_motor_torque_Nm=self.max_motor_torque,
+            max_spool_speed_rads=self.max_spool_speed,max_spool_travel_rad=self.max_spool_travel,
+            spool_limit_samples=self.spool_limit_samples,slack_samples=self.slack_samples,tension_saturation_samples=self.saturation_samples,
+            motor_mechanical_energy_J=self.energy)

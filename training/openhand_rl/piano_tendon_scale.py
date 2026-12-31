@@ -34,10 +34,10 @@ def augment_tendon(xml,keys,digits,opposed):
         ET.SubElement(a,'motor',name='pull_'+s,tendon='wrist_muscle_'+s,ctrlrange='-70 0',forcerange='-70 0')
     return ET.tostring(r,encoding='unicode')
 class TendonPiano(MovingPiano):
-    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None,opposed_thumb=True,*,roll_net,roll_target=0.):
+    def __init__(self,params=PianoKeyParams(),digits=FINGERS,per_key_params=None,opposed_thumb=True,*,roll_net,roll_target=0.,augment_fn=None):
         self.roll_net=roll_net;self.roll_target=roll_target;self.tension=np.full(2,PRELOAD);self.int_error=0.
         self.roll_indices_ready=False;self.roll_maxerror=0.;self.roll_min=100.;self.roll_max=0.;self.roll_tau=0.;self.roll_limit=0;self.roll_diff=0.
-        super().__init__(params,digits,per_key_params,opposed_thumb,augment_fn=lambda xml,keys:augment_tendon(xml,keys,digits,opposed_thumb))
+        super().__init__(params,digits,per_key_params,opposed_thumb,augment_fn=augment_fn or (lambda xml,keys:augment_tendon(xml,keys,digits,opposed_thumb)))
         self.roll_maxerror=0.;self.roll_min=100.;self.roll_max=0.;self.roll_tau=0.;self.roll_limit=0;self.roll_diff=0.
     def reset_hand(self):
         j=self.model.joint('axial_roll').id;self.roll_q=int(self.model.jnt_qposadr[j]);self.roll_v=int(self.model.jnt_dofadr[j])
