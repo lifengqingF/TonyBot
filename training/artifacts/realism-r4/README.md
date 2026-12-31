@@ -22,3 +22,5 @@ Speed development: unchanged strict adaptive controller, 1150ms interval, cross 
 Independent 1150ms seed20275900: 40/40 strict, 320/320 actual on and off, zero wrong/nonpad/interdigit/force breach, unchanged acceptance and adaptive sensor-only control. Source5d5a2b8. The 1150ms interval is 8% shorter than the first strict 1250ms baseline. Reproduce with the documented estimator and thumb guard along with cross .40, recover .35 and the same physical stress/local I/O profile, hold tolerance20ms. Next develop a 1050ms interval; faster runs are not passing milestones unless independent40 complete without faults.
 
 1050ms development seed20276000 cross .35 recovery .31, unchanged estimator/guard, 8/8 strict with 64 true ons/offs, max event15ms and zero contact faults. Reserve new independent40 seed20276100.
+
+1050ms independent seed20276100 source7c9244a: 40/40 strict, 320 real on and off; zero wrong/nonpad/interdigit/overforce, all rearmed. Current fastest strict 1050ms, 16% less interval than1250ms. Original forces/timing/hold/cross/rearm unchanged. Next 950ms development using cross .30 recovery .27.
