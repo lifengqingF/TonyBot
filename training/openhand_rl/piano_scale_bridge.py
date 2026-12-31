@@ -519,7 +519,8 @@ class Bridge:
             good=np.linalg.norm(err[:3])<.0005 and abs(err[3])<.009 and (pitch0 is None or abs(p.data.qpos[p.pitch_q])<.009) and all(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))<.018 for d in FINGERS)
             stable=stable+1 if good else 0
             if stable>=10:break
-            if handoff_deadline is not None and p.data.time>=handoff_deadline-.001:
+            handoff_lead=float(getattr(p,"handoff_advance",0.))
+            if handoff_deadline is not None and p.data.time>=handoff_deadline-max(.001,handoff_lead):
                 # Start the actual closed-loop key controller at its original
                 # deadline only if the carriage and every finger are already
                 # close, not during the large clearance movement. The physical
@@ -529,8 +530,13 @@ class Bridge:
                 pose_ready=np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085
                 if pose_ready:
                     pitch_ready=pitch0 is None or (abs(p.data.qpos[p.pitch_q])<.025 and abs(p.data.qvel[p.pitch_v])<.5)
-                    predicted_ready=not pitch_ready and phase in ('cross','recovery') and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff(phase)
-                    if pitch_ready or predicted_ready:
+                    before_deadline=p.data.time<handoff_deadline-.001
+                    predicted_ready=(before_deadline or not pitch_ready) and phase in ('cross','recovery') and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff(phase)
+                    # Early transfer only after a nominal measured clearance
+                    # forecast. press() still waits until its immutable
+                    # command_on, with inactive position controllers.
+                    if predicted_ready or (pitch_ready and not before_deadline):
+                        if before_deadline:p.advanced_handoff_count+=1
                         early_handoff=True;break
         p.set_palm(goal)
         if phase=="cross":
