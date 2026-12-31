@@ -140,3 +140,5 @@ Remaining 20280700 trial7 G deadline measured pitch .026rad, velocity .0207rad/s
 675ms measured convergence forecast handoff with unchanged pose envelope, seed20281700 source6887270: 8/8 strict, all64 actual ons/offs, no physical faults, worst13ms. New independent40 seed20281800 reserved. Controller uses encoder-only forecast, physical gate unchanged.
 
 675ms independent seed20281800 source0c6cf0a: 36/40 strict, zero contact/force faults; three F, one G preparation deadline misses. Forecast helped but did not provide full reliability; preserve 700ms validated. Next instrument exact forecast rejection reason and measured state velocities, redesign instead of widening forecast safety margins.
+
+675ms filtered nominal-route measured tension compensation gain .20, tau12ms, bounded torque request ±.020Nm, seed20281900 source97a3c5d: 8/8 strict, all64 actual ons/offs, zero contacts, max17ms. Fresh40 reserved20282000. Must not use randomized true route as feedback.
