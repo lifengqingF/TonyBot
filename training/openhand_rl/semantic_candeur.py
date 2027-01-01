@@ -30,14 +30,21 @@ def plan(spec):
     start = spec.get("start",1)
     if start>=3 and spec.get("policy") not in RETURNS:
         raise ValueError("requires return policy")
-    for bar in bars[start-1:2 if second else 4]:
+    if start not in (1,2,3,4,5):
+        raise ValueError("unsupported start")
+    for bar in bars[start-1:2 if second else 8]:
         for event in bar["events"]:
+            if event["pitch"]=="rest":
+                continue
             n = midi(event["pitch"])
             finger = event["printed"] or event["inferred"]
             column = -83.+26.95*("CDEFGAB".index(event["pitch"][0])+7*(int(event["pitch"][-1])-5))
             if second:
                 column -= 3*26.95
-            cues.append(Cue(n,FINGERS[finger-1],.55+.9*len(cues),column))
+            eighth = 8*(bar["measure"]-start)+2*(event["beat"]-1)
+            cues.append(Cue(n,FINGERS[finger-1],.55+.9*eighth,column))
+    if start!=2 and 8*(start-1)+spec["count"]>32 and spec.get("policy")!="lead":
+        raise ValueError("m5-8 require lead")
     if spec.get("policy") not in RETURNS and spec["count"]>16:
         raise ValueError("requires return policy")
     if not 1<=spec["count"]<=len(cues):
@@ -144,6 +151,8 @@ class Opening:
                     bound = .012
                 if self.spec["policy"] in ("track","lead") and i+self.offset==16:
                     bound = .022
+                if i+self.offset>=48:
+                    bound = .015
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
                     self.ready.add(i)
@@ -205,7 +214,7 @@ class Opening:
                         a[17] += .118*(ramp(t,14.505,.088)-ramp(t,14.675,.08))
                     a[7] += .043*(ramp(v,7.58,.084)-ramp(v,7.89,.14))
             for cue in self.task:
-                if cue.midi==71:
+                if cue.midi==71 and cue.name=="index":
                     v = t-cue.on
                     if self.spec["policy"]=="lead":
                         a[8] += .031*(ramp(v,.49,.12)-ramp(v,.75,.11))
@@ -216,6 +225,13 @@ class Opening:
                     a[11] += amp*(ramp(v,-.72,.14)-(1+k)*ramp(v,-.24,.17)+k*ramp(v,.3,.24))
                     a[17] += .39*(ramp(v,-.55,.18)-ramp(v,-.14,.21))
                     a[10] -= .05*(ramp(v,-.66,.13)-ramp(v,.23,.14))
+        if len(self.task)+self.offset>48:
+            # Three white positions left. Hold the translated posture through the rest.
+            v = t-(48-self.offset)*.9-.55
+            a[11] += .64*ramp(v,-.725,.125)-.235*ramp(v,-.32,.17)+.035*ramp(v,.16,.27)
+            a[17] += .10*ramp(v,-.46,.12)-.53*ramp(v,-.41,.31)
+            a[10] -= .045*ramp(v,-.66,.38)
+            a[3] += .035*(ramp(v,-.17,.084)-ramp(v,.14,.14))
         for i,c in enumerate(self.task):
             u = t-c.on
             j = 8 if c.name=="thumb" else FLEX[c.name]+1
@@ -292,7 +308,7 @@ if __name__=="__main__":
     parser.add_argument("--policy",nargs="+",default=["first"])
     parser.add_argument("--base",default="reference")
     parser.add_argument("--delay",default="20")
-    parser.add_argument("--start",type=int,choices=[1,2,3,4],default=1)
+    parser.add_argument("--start",type=int,choices=[1,2,3,4,5],default=1)
     parser.add_argument("--setback-mm",nargs="+",type=float,default=[None])
     parser.add_argument("--touch",nargs="+",choices=["stock",*TOUCH],default=["stock"])
     parser.add_argument("--rail",action="store_true")

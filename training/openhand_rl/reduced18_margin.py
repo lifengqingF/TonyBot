@@ -187,6 +187,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     excursions = np.zeros(m.nu)
     clipped = 0
     end = task[-1].on+.70
+    if piece and task[-1].midi==67 and len(task)+8*(piece["start"]-1)==61:
+        end = task[-1].on+3.6  # last quarter plus quarter rest, detached release unchanged
     e4 = next((c.on for c in task if c.midi==64),None)
     need_under = e4 is not None and any(c.midi==65 for c in task)
     geoms = [[m.geom(n+"_pad").id]+[m.geom(n+f"_bone{j}").id for j in range(3)] for n in DIGITS]
