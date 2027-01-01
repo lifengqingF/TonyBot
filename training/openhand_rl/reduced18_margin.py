@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -60,7 +60,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("nine is a 900 ms sector-only development profile")
         if profile=="screen":
             from .reduced18_nine_screen import Screen,latency
-            if lead:
+            if spacing:
+                from .reduced18_spacing import Spacing
+                ctrl = Spacing(mode,radius)
+                config.update(lead=True,spacing=True)
+            elif lead:
                 from .reduced18_install import Lead
                 ctrl = Lead(mode,radius)
                 config["lead"] = True
@@ -94,6 +98,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     need_under = e4 is not None and any(c.midi==65 for c in task)
     geoms = [[m.geom(n+"_pad").id]+[m.geom(n+f"_bone{j}").id for j in range(3)] for n in DIGITS]
     pairs = [(a,b) for j,g in enumerate(geoms) for h in geoms[:j] for a in g for b in h]
+    if spacing:
+        if not dual or profile!="screen":
+            raise ValueError("spacing requires a dual-view screen")
+        groups = [(DIGITS[j]+"-"+DIGITS[k],[(a,b) for a in geoms[j] for b in geoms[k]])
+                  for j in range(len(geoms)) for k in range(j)]
+        minima = {name:(1.,0,0,0) for name,_ in groups}
     clearance = (1.,0,0,0)
     close = (1.,0,0,0)
     thumb_index = [(a,b) for a in geoms[-1] for b in geoms[0]]
@@ -158,7 +168,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     cam.elevation = -48-rig.tilt
                 _,pending,alt = queue.pop(0) if queue and queue[0][0]==ms else (None,None,None)
                 if pending is not None and (loss is None or ms<round(1000*f4)+loss):
-                    if fault and ms==20*round((f4-.45)*50) and len(pending)==5:
+                    if fault and fault!="thumb_loss" and ms==20*round((f4-.45)*50) and len(pending)==5:
                         pending = corrupt(pending,fault)
                     if dual and alt is not None:
                         accepted = receive(ctrl,ms,pending,alt)
@@ -166,7 +176,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     else:
                         ctrl.observe(ms,pending)
                     frames.append([ms,[[s.name,s.capture,round(s.u,2),round(s.v,2)] for s in pending]])
-            if dual and i%40:
+            if spacing:
+                for group,ids in groups:
+                    best = minima[group]
+                    for a,b in ids:
+                        dist = mj.mj_geomDistance(m,d,a,b,.1,None)
+                        if dist<best[0]:
+                            best = (dist,i/2,a,b)
+                    minima[group] = best
+            elif dual and i%40:
                 for a,b in pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<clearance[0]:
@@ -174,6 +192,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if i%40==0:
                 renderer.update_scene(d,camera=cam,scene_option=opt)
                 packet = detect(renderer.render(),ms)
+                if fault=="thumb_loss" and ms==round(1000*f4)+110:
+                    config["mask_loss"] = [ms,[s.name for s in packet]]
+                    packet = tuple(s for s in packet if s.name!="thumb")
                 alt = None
                 if dual:
                     if rig and rig.transport!="sync":
@@ -252,6 +273,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if profile=="screen":
         dist,stamp,g1,g2 = adjacent
         config["middle_neighbors_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
+    if spacing:
+        clearance = min(minima.values())
+        config["pair_gaps"] = {name:[dist*1000,stamp,m.geom(a).name,m.geom(b).name]
+                               for name,(dist,stamp,a,b) in minima.items()}
     late = after_release(p.events,contact)
     if late:
         bad.add("recontact")
