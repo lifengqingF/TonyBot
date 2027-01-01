@@ -10,6 +10,9 @@ PROFILES = {"fan1":(.11,.0),"fan2":(.14,.0),"fan3":(.08,.0)}
 
 SPREAD = {"arc1":(.10,.0),"arc2":(.10,.015),"arc3":(.10,.035)}
 BRACE = {"brace1":(.043,.04),"brace2":(.085,.08),"brace3":(.12,.105)}
+CHARGE = {"fillA":.06,"fillB":.096,"fillC":.134}
+PAUSES = {"gap0":0.,"gap30":.030,"gap60":.060,"gap90":.090}
+BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
 PROFILES.update(SPREAD)
 
@@ -36,14 +39,15 @@ def plan(segment):
 class Fan:
     def __init__(self,driver,shape):
         self.yaw,offset = PROFILES[shape]
-        self.pause = 0.
+        self.pause = PAUSES.get(shape,0.)
+        self.load = CHARGE.get(shape,.096 if shape in PAUSES else 0.)
         self.brace = BRACE.get(shape)
         self.arc = shape in SPREAD
         self.offset = offset
         self.bias = dict.fromkeys(("index","middle","ring","little","thumb"),0.)
         if self.arc:
             self.bias.update(index=-.040,middle=-.034,ring=-.037,little=.061,thumb=.055)
-        self.visible = {}
+
         self.windows = {}
         self.estimates = {}
         # Collect both free and active pads using the surveyed reference.
@@ -95,6 +99,7 @@ class Fan:
         for name,bias in self.bias.items():
             a[8 if name=="thumb" else FLEX[name]+1] = bias*ramp(t,.12,.56)
         support = 0.
+        pinky = 0.
         for i,c in enumerate(ctrl.task):
             if i not in ctrl.ready:
                 continue
@@ -108,9 +113,14 @@ class Fan:
             correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
             x = u+correction
             if self.brace and c.name=="little":
-                a[7] += .016*(ramp(u,-.137,.084)-ramp(end,.02,.15))
+                pinky = max(pinky,ramp(u,-.137,.084)-ramp(end,.02,.15))
             if c.name=="thumb":
                 pulse = ramp(x,-.178,.105)-ramp(end,-.105,.085)
+                if self.load:
+                    pulse = ramp(x,-.178,.105)-ramp(end,-.127,.080)
+                    a[8] -= .014*ramp(end,-.146,.090)
+                    a[9] += self.load*.66*(ramp(u,-.085,.065)-ramp(u,.040,.12))
+                    a[10] += self.load*.68*(ramp(u,-.085,.065)-ramp(u,.040,.12))
                 a[9] += .385*pulse
                 a[10] += .705*pulse
             elif self.arc:
@@ -125,6 +135,16 @@ class Fan:
                     lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
                     if c.name=="index":
                         rise = ramp(x+.014,-.164,.168)
+                if self.load:
+                    if c.name=="index":
+                        rise = ramp(x+.024,-.191,.209)
+                    elif c.name=="middle":
+                        rise = ramp(x,-.180,.165)
+                    if i and c.name=="little":
+                        rise = ramp(u,-.052+self.pause,.060)
+                    else:
+                        boost = .038 if c.name=="index" else self.load
+                        a[j] += boost*(ramp(u,-.096,.063)-ramp(u,.036,.089))
                 a[j] += .56*(rise-lift)
                 a[j] += self.offset*(ramp(u,-.087,.043)-ramp(u,.028,.059))
                 a[j] -= .052*(ramp(u,.060,.125)-ramp(end,-.155,.090))
@@ -135,6 +155,7 @@ class Fan:
                     rising = ramp(u,-.055+self.pause,.066)
                 a[j] += (.53 if c.name=="index" else .55)*(rising-ramp(end,-.115,.105))
             support = max(support,ramp(u,-.088,.065)-ramp(end,-.09,.08))
+        a[7] += (.033 if self.load else .016)*pinky
         a[[12,14,16]] = np.array([-.45,-.38,-.15])*support
         if self.brace:
             extra = max((ramp(t-c.on,-.127,.087)-ramp(t-c.on,.024,.12)
