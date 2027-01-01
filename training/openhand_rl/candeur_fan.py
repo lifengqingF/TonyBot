@@ -14,6 +14,9 @@ CHARGE = {"fillA":.06,"fillB":.096,"fillC":.134}
 PAUSES = {"gap0":0.,"gap30":.030,"gap60":.060,"gap90":.090}
 REARM = {"reset5":.005,"reset12":.012,"reset19":.019,"reset26":.026}
 RESTRIKE = {"rise1":.033,"rise2":.038,"rise3":.043,"rise4":.048}
+RETURN = {"line1":(.028,.050,.040),"line2":(.030,.050,.040),
+          "line3":(.032,.046,.055),"line4":(.034,.046,.055)}
+RESTRIKE.update({k:v[0] for k,v in RETURN.items()})
 REARM.update(RESTRIKE)
 PAUSES.update(REARM)
 BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
@@ -43,6 +46,7 @@ def plan(segment):
 class Fan:
     def __init__(self,driver,shape):
         self.yaw,offset = PROFILES[shape]
+        self.width,self.boost = RETURN.get(shape,(0.,.032,.119))[1:]
         self.restrike = shape in RESTRIKE
         self.rearm = shape in REARM
         self.pause = PAUSES.get(shape,0.)
@@ -154,8 +158,8 @@ class Fan:
                     if i and c.name=="little":
                         rise = ramp(u,-.052+self.pause,.060)
                         if self.restrike:
-                            rise = ramp(u,-.052+self.pause,.032)
-                            a[j] += .119*(rise-ramp(u,.070,.090))
+                            rise = ramp(u,-.052+self.pause,self.width)
+                            a[j] += self.boost*(rise-ramp(u,.070,.090))
                     else:
                         boost = .038 if c.name=="index" else self.load
                         a[j] += boost*(ramp(u,-.096,.063)-ramp(u,.036,.089))
