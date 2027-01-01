@@ -36,3 +36,28 @@ class CapturePolicy(SpreadPolicy):
             if self.task[-1].midi==72:
                 a[7] += .007*(ramp(u,3.38,.17)-ramp(u,3.80,.16))
         return a
+
+
+class ApproachPolicy(CapturePolicy):
+    """Adjust thumb opposition on rightward offsets and delay G4 attack."""
+    def observe(self,ms,spots):
+        super().observe(ms,spots)
+        if self.visual.fault or not spots:
+            return
+        if spots[0].capture==round(1000*self.e)+750:
+            center = sum(self.visual.points[k][0] for k in ("middle","ring","little"))/3
+            if center>12.:
+                self.thumb = -.2*min(1.,(center-12.)*.6)
+
+    def prepare(self,t):
+        a = super().prepare(t)
+        u = t-self.e
+        a[1] -= .003*max(0.,self.shift)*(ramp(u,1.77,.12)-ramp(u,2.19,.13))
+        if 67 in self.ready:
+            v = t-self.e-2.
+            a[0] += (.60-.074)*(ramp(v,-.128,.11)-ramp(v,-.132,.11))
+            delta = ramp(v,-.053,.055)-ramp(v,-.057,.055)
+            a[12] -= .45*delta
+            a[14] -= .32*delta
+            a[16] -= .15*delta
+        return a

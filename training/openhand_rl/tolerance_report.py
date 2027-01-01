@@ -17,7 +17,7 @@ def audit(path):
             sources = runs[0]["sources"]
             delay = runs[0]["rows"][0]["config"].get("delay_ms",20)
             profile = runs[0]["rows"][0]["config"]["profile"]
-            if profile not in ("clearance","spread","capture"):
+            if profile not in ("clearance","spread","capture","approach"):
                 raise ValueError("unsupported profile")
         if any(d["sources"]!=sources or d["fault"] or len(d["rows"])!=1 for d in runs):
             raise ValueError("mixed source or fault injection")
@@ -27,7 +27,7 @@ def audit(path):
             c = r["config"]
             if c.get("delay_ms",20)!=delay:
                 raise ValueError("mixed camera delay")
-            if profile=="capture":
+            if profile in ("capture","approach"):
                 if not r["frames"] or any(t-s[1]!=delay for t,spots in r["frames"] for s in spots):
                     raise ValueError("camera timestamp mismatch")
             if (c["fixture"]!=f or c["branches"]!=44 or c["profile"]!=profile

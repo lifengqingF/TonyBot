@@ -15,7 +15,7 @@ def verify(pair):
                 if first["config"][k]!=second["config"][k]:
                     raise ValueError("different fixtures")
             for delay,row in zip((20,40),(first,second)):
-                if row["config"]["delay_ms"]!=delay or row["config"]["profile"]!="capture":
+                if row["config"]["delay_ms"]!=delay or row["config"]["profile"] not in ("capture","approach"):
                     raise ValueError("wrong delay or controller")
                 frames = row["frames"]
                 if [t for t,_ in frames]!=list(range(delay,8250,20)):

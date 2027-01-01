@@ -36,7 +36,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
-        if profile not in ("clearance","spread","capture"):
+        if profile not in ("clearance","spread","capture","approach"):
             raise ValueError("tolerances require the passive clearance profile")
         support = fixture.mount
     p,config = bench(seed,radius,cap,support=support)
@@ -60,12 +60,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if profile=="spread":
         from .reduced18_spread import SpreadPolicy
         ctrl = SpreadPolicy(mode,beat,radius)
-    if profile=="capture":
-        from .reduced18_capture import CapturePolicy
-        ctrl = CapturePolicy(mode,beat,radius)
+    if profile in ("capture","approach"):
+        from .reduced18_capture import CapturePolicy,ApproachPolicy
+        ctrl = (ApproachPolicy if profile=="approach" else CapturePolicy)(mode,beat,radius)
     if delay not in (20,40):
         raise ValueError("expected 20 or 40 ms camera latency")
-    if delay!=20 or profile=="capture":
+    if delay!=20 or profile in ("capture","approach"):
         config["delay_ms"] = delay
     task = schedule(mode,beat)
     f4 = next(c.on for c in task if c.midi==65)
@@ -81,7 +81,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     clearance = (1.,0,0,0)
     close = (1.,0,0,0)
     thumb_index = [(a,b) for a in geoms[-1] for b in geoms[0]]
-    if profile=="capture":
+    if profile in ("capture","approach"):
         small_gap = (1.,0,0,0)
         small_pairs = [(a,b) for a in geoms[2] for b in geoms[3]]
     arm = []
@@ -106,7 +106,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<close[0]:
                         close = (dist,i/2,a,b)
-            if profile=="capture":
+            if profile in ("capture","approach"):
                 for a,b in small_pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<small_gap[0]:
@@ -185,7 +185,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             return [float(values.min()),float(values.max()),float(np.abs(np.diff(values)).sum())]
         config["geometry"] = dict(yaw_rad=travel(angles),sector_mm=travel(angles*radius*fixture.yaw),
                                   spool_mm=travel(spool*5),peak_mm_s=float(abs(speed).max()*5))
-    if profile=="capture":
+    if profile in ("capture","approach"):
         dist,stamp,g1,g2 = small_gap
         config["ring_little_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
     late = after_release(p.events,contact)

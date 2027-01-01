@@ -75,3 +75,8 @@ local coupled springs and faster grouped currents. Preserve the original default
 
 Keep the [matched mechanical screen](reduced18-tolerance.md) separate from
 nominal qualification. Flag narrow sampled gaps independently of contact faults.
+
+## D19 · Capture timing and approach
+
+Keep the [two camera profiles](reduced18-capture.md) opt-in. Preserve the
+original readiness and the failed screen alongside matched follow-up runs.

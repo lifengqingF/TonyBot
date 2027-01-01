@@ -38,3 +38,18 @@ def test_alignment_uses_captured_markers_at_both_delays():
         old = SpreadPolicy("scale",1000,42)
         assert p.prepare(4.5)[11]<old.prepare(4.5)[11]
         assert p.prepare(4.5)[1]>old.prepare(4.5)[1]
+
+
+def test_approach_requires_real_permission_and_preserves_finger_clock():
+    from openhand_rl.reduced18_capture import ApproachPolicy
+    old,new = [cls("scale",1000,42) for cls in (CapturePolicy,ApproachPolicy)]
+    for p in (old,new):
+        p.visual.last = 4450
+    assert old.task==new.task
+    assert new.command(4450)[0]==old.command(4450)[0]
+    for p in (old,new):
+        p.ready.add(67)
+    assert new.command(4450)[0]<old.command(4450)[0]
+    for p in (old,new):
+        p.visual.last = 4650
+    assert new.command(4650)[0]==old.command(4650)[0]

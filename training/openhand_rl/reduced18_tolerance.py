@@ -58,6 +58,7 @@ if __name__=="__main__":
     parser.add_argument("--cases",nargs="+",choices=list(CASES)+list(EXTRA),default=list(CASES))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--spread",action="store_true")
+    group.add_argument("--approach",action="store_true")
     group.add_argument("--capture",action="store_true")
     parser.add_argument("--delay",type=int,choices=(20,40),default=20)
     args = parser.parse_args()
@@ -69,7 +70,7 @@ if __name__=="__main__":
         folder.mkdir(exist_ok=False,parents=True)
         for i in range(args.count):
             jobs.append((folder/f"{i:02}-scale.json",args.seed+i,"scale",1000,42,.675,
-                         None,None,"capture" if args.capture else "spread" if args.spread else "clearance",(CASES|EXTRA)[case],args.delay))
+                         None,None,"approach" if args.approach else "capture" if args.capture else "spread" if args.spread else "clearance",(CASES|EXTRA)[case],args.delay))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0].parent.name,result,flush=True)
