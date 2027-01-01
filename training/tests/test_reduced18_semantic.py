@@ -149,3 +149,26 @@ def test_abort_audit():
     assert not audit(dict(trial,contacts=[[1081,1128]]))
     assert not audit(dict(trial,faults=["drive"]))
     assert not audit(dict(trial,late_contacts=[1]))
+
+
+def test_nonmonotonic_braking():
+    from openhand_rl.brake_report import intervals
+    rows = [dict(detect_ms=i,clean=c) for i,c in enumerate([True,True,False,True,False])]
+    assert intervals(rows,"clean")==[[0,1],[3,3]]
+
+
+def test_branch_isolation():
+    from openhand_rl.semantic_braking import branch,LimitedDrive,FIXTURES
+    from openhand_rl.semantic_brake_control import Brake
+    from openhand_rl.semantic_trial import Pipeline
+    p,_ = bench(20310100,42,.675,support=FIXTURES["reference"].mount)
+    m,d = p.model,p.data
+    pipe = Pipeline(m,d,mj.MjvOption(),"direct",20310100)
+    ctrl = Brake("scale",42,pipe.cal,"fast")
+    motor = LimitedDrive(m,d,42,.675)
+    q = d.qpos.copy()
+    a = branch(p,motor,ctrl,0,60,"thumb",10)
+    b = branch(p,motor,ctrl,0,60,"thumb",10)
+    assert a==b and ctrl.abort is None and ctrl.visual.fault is None
+    assert np.array_equal(q,d.qpos) and d.time==0 and motor.step==0
+    assert not p.events and not any(p._pressed.values())

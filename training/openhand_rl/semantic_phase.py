@@ -30,16 +30,18 @@ if __name__=="__main__":
     p.add_argument("--cases",nargs="+",choices=list(FIXTURES),default=["reference"])
     p.add_argument("--delays",nargs="+",choices=["20","40","jitter"],default=["20"])
     p.add_argument("--providers",nargs="+",choices=["direct","rgb"],default=["direct"])
+    p.add_argument("--braking",choices=["original","fast","gentle"])
     args = p.parse_args()
+    beat = 900 if args.braking else 800
     drops = [None]
     if args.offsets:
         if args.delays!=["20"] or any((550+t)%20 for t in args.offsets):
             p.error("loss must hit a 20 ms packet receipt")
-        drops = [(550+800*j+t,DIGIT[j]) for j in args.notes for t in args.offsets]
+        drops = [(550+beat*j+t,DIGIT[j]) for j in args.notes for t in args.offsets]
     args.out.mkdir(parents=True,exist_ok=False)
-    jobs = [(args.out/f"{kind}-{case}-{delay}-{i:02}.json",args.seed,"scale",800,42,.675,
+    jobs = [(args.out/f"{kind}-{case}-{delay}-{i:02}.json",args.seed,"scale",beat,42,.675,
              None,None,"screen",FIXTURES[case],delay,True,None,True,True,kind,args.optics,
-             not args.base,drop)
+             not args.base and not args.braking,drop,args.braking)
             for kind in args.providers for case in args.cases for delay in args.delays
             for i,drop in enumerate(drops)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:

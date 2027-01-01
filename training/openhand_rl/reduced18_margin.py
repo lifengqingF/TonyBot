@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -129,6 +129,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("unsupported semantic fixture")
         pipe = Pipeline(m,d,opt,semantic,seed,optical)
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
+        if braking:
+            from .semantic_brake_control import Brake
+            if guard or beat!=900 or mode!="scale" or braking not in ("original","fast","gentle"):
+                raise ValueError("invalid brake profile")
+            ctrl = Brake(mode,radius,pipe.cal,braking)
+            config["braking"] = braking
         if guard:
             from .semantic_guard import Guard
             if beat!=800 or mode!="scale":

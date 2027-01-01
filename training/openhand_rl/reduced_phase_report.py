@@ -12,7 +12,8 @@ def outcomes(row):
     if not drop:
         return "score", {"strict":int(row["sustained"])}
     stamp = drop[0]
-    phase = (stamp-550+400)%800-400
+    beat = row["beat_ms"]
+    phase = (stamp-550+beat//2)%beat-beat//2
     matched = (row["abort"] is not None and abs(row["abort"]-stamp*.001)<1e-9
                and "identity" in row["faults"])
     return phase,dict(identity_at_receipt=int(matched),
