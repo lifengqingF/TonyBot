@@ -7,7 +7,7 @@ class Guard(SemanticEight):
     def __init__(self,*args):
         super().__init__(*args)
         self.confirmed = set()
-        self.first -= .032
+
 
     def observe_packet(self,p):
         points = super().observe_packet(p)
@@ -23,6 +23,8 @@ class Guard(SemanticEight):
 
     def prepare(self,t):
         a = super().prepare(t)
+        v = t-self.e
+        a[8] -= .020*(ramp(v,.39,.10)-ramp(v,.61,.11))
         u = t-self.e-3*.8
         # Open the inactive little finger during A4 release. Return before B4.
         a[7] += .012*(ramp(u,.12,.10)-ramp(u,.57,.10))
