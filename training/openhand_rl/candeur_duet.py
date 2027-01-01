@@ -133,6 +133,9 @@ PRELOAD = {"guide1":.016,"guide2":.032,"guide3":.048}
 RIGID = {"rigid":(0.,0.,0.),"relay":(.016,.016,.060),"return":(.030,.025,.085)}
 # Native 640x320 survey with unchanged optical axes and reduced finger views.
 FINE_FRAME = {"fine":(.030,.025,.060)}
+# M7 braking magnitude, M1 pickup just before expected note-on (A).
+SETTLE = {"coast":(.018,0.),"catch":(.018,.028),"float7":(.035,.045)}
+FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
 RIGID.update(FINE_FRAME)
 PRELOAD.update(dict.fromkeys(RIGID,.032))
 SURVEY.update(dict.fromkeys(PRELOAD,(.085,.040,.036)))
@@ -251,6 +254,12 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if self.spec["shape"] in SETTLE and len(self.task)==20:
+                    coast,pickup = SETTLE[self.spec["shape"]]
+                    if i==10 and c.name=="little":
+                        a[6] -= coast*(ramp(u,-.114,.034)-ramp(u,-.068,.043))
+                    if c.hold>1 and c.name=="index":
+                        a[0] += pickup*(ramp(u,-.046,.022)-ramp(u,-.004,.046))
                 if self.frame_gains and len(self.task)==20 and c.hold>1:
                     dip,load,_ = self.frame_gains
                     # Both earlier C5 observations must already have passed.
