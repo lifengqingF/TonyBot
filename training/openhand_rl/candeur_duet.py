@@ -86,8 +86,12 @@ ADVANCE = {"cue1":.035,"cue2":.043,"cue3":.050}
 # Single-note transition delay, thumb load and sustained flex reduction.
 LINE = {"song1":(.018,.71,.06),"song2":(.024,.68,.10),
         "song3":(.026,.65,.14),"song4":(.022,.74,.08)}
+SHARED = {"set1":(.025,.015,.025),"set2":(.030,.010,.045),
+          "set3":(.035,.005,.065),"set4":(.025,.020,.085)}
+LINE.update(dict.fromkeys(SHARED,(.026,.65,.14)))
 ADVANCE.update(dict.fromkeys(LINE,.050))
 BOOST.update(dict.fromkeys(ADVANCE,(.020,.025)))
+BOOST.update({k:v[:2] for k,v in SHARED.items()})
 STAGE.update(dict.fromkeys(BOOST,.27))
 BALANCE.update(dict.fromkeys(STAGE,(.145,-.012,.035)))
 GLIDE.update({k:v[:2] for k,v in BALANCE.items()})
@@ -113,6 +117,8 @@ class Duet(Opening):
                     if -.14<u<c.hold-.12 and c.name in points:
                         err = self.visual.points[c.name][0]-c.column
                         self.bias[i] = float(np.clip(self.bias[i]-.00025*err,-.030,.030))
+        if self.spec["shape"] in SHARED:
+            np.clip(self.bias,-.016,.016,out=self.bias)
         return points
 
     def command(self,ms):
@@ -143,6 +149,8 @@ class Duet(Opening):
                     continue
                 if len(group)==1 and line:
                     u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
+                    if c.name=="middle" and self.spec["shape"] in SHARED:
+                        a[2] -= SHARED[self.spec["shape"]][2]*(ramp(u,-.10,.026)-ramp(u,-.064,.026))
                     if c.name!="thumb":
                         a[FLEX[c.name]] -= line[2]*(ramp(u,.03,.1)-ramp(tail,.035,.080))
                 if len(group)==2:
@@ -180,7 +188,7 @@ class Duet(Opening):
                             boost = BOOST[self.spec["shape"]][int(c.name=="ring")]
                             a[FLEX[c.name]] += boost*(ramp(u,-.054,.046)-ramp(u,.010,.07))
                         if c.name=="ring":
-                            a[4] -= .04*(ramp(tail,-.18,.09)-ramp(tail,.05,.08))
+                            a[4] -= (.065 if self.spec["shape"] in SHARED else .04)*(ramp(tail,-.18,.09)-ramp(tail,.05,.08))
                     if glide and balance:
                         force = balance[2] if c.name=="index" else -balance[2]
                         a[FLEX[c.name]] += force*(pulse-ramp(u,.055,.09))
