@@ -36,7 +36,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
-        if profile not in ("clearance","spread","capture","approach"):
+        if profile not in ("clearance","spread","capture","approach","screen"):
             raise ValueError("tolerances require the passive clearance profile")
         support = fixture.mount
     p,config = bench(seed,radius,cap,support=support)
@@ -54,11 +54,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
     drive = LimitedDrive(m,d,radius,cap)
-    if profile=="nine":
+    if profile in ("nine","screen"):
         from .reduced18_nine import Nine
         if beat!=900 or radius!=42:
             raise ValueError("nine is a 900 ms sector-only development profile")
-        ctrl = Nine(mode,radius)
+        if profile=="screen":
+            from .reduced18_nine_screen import Screen,latency
+            ctrl = Screen(mode,radius)
+        else:
+            ctrl = Nine(mode,radius)
     else:
         ctrl = SectorPolicy(mode,beat,radius)
     if profile=="clearance":
@@ -70,11 +74,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if profile in ("capture","approach"):
         from .reduced18_capture import CapturePolicy,ApproachPolicy
         ctrl = (ApproachPolicy if profile=="approach" else CapturePolicy)(mode,beat,radius)
-    if delay not in (20,40):
+    if profile!="screen" and delay not in (20,40):
         raise ValueError("expected 20 or 40 ms camera latency")
     if delay!=20 or profile in ("capture","approach"):
         config["delay_ms"] = delay
-    task = ctrl.task if profile=="nine" else schedule(mode,beat)
+    task = ctrl.task if profile in ("nine","screen") else schedule(mode,beat)
     f4 = next(c.on for c in task if c.midi==65)
     amps = np.zeros(m.nu)
     volts = np.zeros(m.nu)
@@ -88,7 +92,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     clearance = (1.,0,0,0)
     close = (1.,0,0,0)
     thumb_index = [(a,b) for a in geoms[-1] for b in geoms[0]]
-    if profile in ("capture","approach","nine"):
+    if profile in ("capture","approach","nine","screen"):
         small_gap = (1.,0,0,0)
         small_pairs = [(a,b) for a in geoms[2] for b in geoms[3]]
     arm = []
@@ -98,6 +102,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
     pads = {m.geom(n+"_pad").id:n for n in DIGITS}
     queue = []
+    if profile=="screen":
+        delivery = latency(delay,seed,f4)
+        adjacent = (1.,0,0,0)
+        neighbors = [(a,b) for a in geoms[1] for b in geoms[0]+geoms[2]]
+    else:
+        delivery = lambda stamp: delay
     wrist = d.site("wrist_B").xpos.copy()
     crossing = None
     pitch = []
@@ -113,21 +123,27 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<close[0]:
                         close = (dist,i/2,a,b)
-            if profile in ("capture","approach","nine"):
+            if profile in ("capture","approach","nine","screen"):
                 for a,b in small_pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<small_gap[0]:
                         small_gap = (dist,i/2,a,b)
-            if i%40==0:
+            if profile=="screen":
+                for a,b in neighbors:
+                    dist = mj.mj_geomDistance(m,d,a,b,.1,None)
+                    if dist<adjacent[0]:
+                        adjacent = (dist,i/2,a,b)
+            if i%2==0:
                 ms = i//2
-                pending = queue.pop(0) if len(queue)==delay//20 else None
+                pending = queue.pop(0)[1] if queue and queue[0][0]==ms else None
                 if pending is not None and (loss is None or ms<round(1000*f4)+loss):
                     if fault and ms==20*round((f4-.45)*50) and len(pending)==5:
                         pending = corrupt(pending,fault)
                     ctrl.observe(ms,pending)
                     frames.append([ms,[[s.name,s.capture,round(s.u,2),round(s.v,2)] for s in pending]])
+            if i%40==0:
                 renderer.update_scene(d,camera=cam,scene_option=opt)
-                queue.append(detect(renderer.render(),ms))
+                queue.append((ms+delivery(ms),detect(renderer.render(),ms)))
                 for a,b in pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<clearance[0]:
@@ -192,9 +208,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             return [float(values.min()),float(values.max()),float(np.abs(np.diff(values)).sum())]
         config["geometry"] = dict(yaw_rad=travel(angles),sector_mm=travel(angles*radius*fixture.yaw),
                                   spool_mm=travel(spool*5),peak_mm_s=float(abs(speed).max()*5))
-    if profile in ("capture","approach","nine"):
+    if profile in ("capture","approach","nine","screen"):
         dist,stamp,g1,g2 = small_gap
         config["ring_little_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
+    if profile=="screen":
+        dist,stamp,g1,g2 = adjacent
+        config["middle_neighbors_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
     late = after_release(p.events,contact)
     if late:
         bad.add("recontact")
