@@ -168,6 +168,8 @@ SETTLE.update(dict.fromkeys(ENTRY,(.018,.028)))
 PHASE = {"phase1":(.022,.020,.009),"phase2":(.030,.027,.014)}
 PRESS = {"assist1":.05,"assist2":.10,"assist3":.15}
 PHASE.update(dict.fromkeys(PRESS,(.016,.014,.008)))
+LOAD = {"load1":.055,"load2":.092,"load3":.118}
+PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
 SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
@@ -196,6 +198,7 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.loading = LOAD.get(spec["shape"],0.)
         self.press = PRESS.get(spec["shape"],0.)
         self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
         self.trend = {}
@@ -469,6 +472,25 @@ class Duet(Opening):
                 if i in self.ready:
                     gain = .150 if self.slew and i==10 else self.ease[0]
                     a[16] += gain*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
+        if self.loading:
+            for group in self.groups:
+                i,c = group[0]
+                if i not in self.ready:
+                    continue
+                u = t-c.on
+                shape = ramp(u,-.063,.035)-ramp(u,.025,.065)
+                if len(self.task)==2:
+                    # A smaller isolated chord pickup, after the existing visual gate.
+                    a[4] += self.loading*.30*shape
+                    a[0] += self.loading*.22*shape
+                elif self.advance:
+                    amount = self.loading*self.advance*shape
+                    if c.name=="thumb":
+                        a[9] += .85*amount
+                        a[10] += amount
+                    elif len(group)==2:
+                        a[0] += amount
+                        a[4] += .48*amount
         if self.press and self.advance:
             for group in self.groups:
                 i,c = group[0]
