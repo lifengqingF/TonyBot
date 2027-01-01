@@ -32,3 +32,16 @@ def test_complete_bar_clock():
     assert [c.midi for c in task]==[79,75,74,72,78,75,74,72]
     assert [c.on for c in task]==pytest.approx([5,5.9,6.8,7.7,8.6,9.5,10.4,11.3])
     assert [c.hold for c in task]==pytest.approx([3.6,.9,.9,.9]*2)
+
+
+@pytest.mark.parametrize("y,allow",[(None,False),(.068,False),(.042,True)])
+def test_d5_front_landing(y,allow):
+    from types import SimpleNamespace as NS
+    spec = dict(segment="bar13",shape="clear4",pose="long")
+    driver = NS(spec=spec,task=plan(spec),feedback={},ready={0,1,2},
+                fan_shape="clear4",permissions=[[2,74,6600,6580,-3]])
+    points = {} if y is None else {"index":np.array([-.024,y,.08])}
+    v.observe(driver,NS(views=[NS(capture_ms=6580)],receipt_ms=6600),points)
+    assert (2 in driver.ready)==allow
+    assert bool(driver.permissions)==allow
+    assert {0,1}<=driver.ready

@@ -110,6 +110,14 @@ def observe(driver,p,points):
     # Keep native pixel permission mandatory. Black keys also require visual
     # evidence the pad marker can reach the raised portion in depth.
     for i,c in enumerate(driver.task):
+        # D lies between two raised keys. Reject a new permission if the
+        # observed marker is behind the front lip or lacks a depth estimate.
+        if (driver.spec["segment"]=="bar13" and c.midi==74 and i in driver.ready
+                and driver.permissions and driver.permissions[-1][0]==i
+                and driver.permissions[-1][2]==p.receipt_ms):
+            if c.name not in points or not points[c.name][1]<=BLACK_FRONT_M-.009:
+                driver.ready.remove(i)
+                driver.permissions.pop()
         if not .1<=c.on-p.receipt_ms*.001<=.49 or c.name not in points:
             continue
         xyz = points[c.name]
