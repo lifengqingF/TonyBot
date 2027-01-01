@@ -7,7 +7,7 @@ class CableGuard(Brake):
     def __init__(self,mode,radius,calibrations):
         super().__init__(mode,radius,calibrations,"thumb14")
         self.lift = 0.
-        self.unload = (.04,.036,.012,-.006,0.,0.,0.)
+        self.unload = (.032,-.030,-.060,-.040,.240,.135,.025)
 
     def observe_packet(self,packet):
         points = super().observe_packet(packet)

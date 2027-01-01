@@ -33,7 +33,7 @@ def screen(name):
             p.step()
     assert ctrl.visual.fault=="identity" and len(p.events)==6
     results = []
-    for values in product((.020,.032),(-.03,.025),(-.07,),(-.05,),(.055,.115,.16),(-.10,-.05,.0,.05,.10),(.0,.022)):
+    for values in product((.032,),(-.03,0,.03),(-.06,.01),(-.04,),(.18,.21,.24,.27),(.10,.135,.17),(.0,.025)):
         q = deepcopy(ctrl)
         q.unload = values
         b = copy(p)
