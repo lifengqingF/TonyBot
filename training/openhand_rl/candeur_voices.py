@@ -33,6 +33,8 @@ LINK = {"draw1":.25,"draw2":.36,"draw3":.44}
 TRACK = {"slide1":.022,"slide2":.040,"slide3":.058}
 LINK.update(dict.fromkeys(TRACK,.36))
 TUNE = {"rail1":.319,"rail2":.332,"rail3":.345,"rail4":.356}
+ENTRY13 = {"duo0":0.,"duo1":.55,"duo2":.90,"duo3":1.15}
+TUNE.update(dict.fromkeys(ENTRY13,.332))
 TRACK.update(dict.fromkeys(TUNE,.047))
 LINK.update(TUNE)
 for name in LINK:
@@ -60,7 +62,7 @@ def score():
 
 
 def observe(driver,p,points):
-    if driver.spec["segment"]=="probe":
+    if driver.spec["segment"] in ("probe","entry13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
     if driver.fan_shape in TRACK and "middle" in points:
@@ -132,11 +134,11 @@ def currents(driver,t):
         a[17] = -.054*shift
         strength = LINK[driver.fan_shape]
         pull = ramp(t,.20,.88)
-        if driver.spec["segment"]=="probe":
+        if driver.spec["segment"] in ("probe","entry13"):
             pull -= ramp(t,1.55,.95)
             pull += ramp(t,3.,1.)
         if driver.fan_shape in TRACK and driver.task[0].midi==79:
-            if driver.spec["segment"]=="probe":
+            if driver.spec["segment"] in ("probe","entry13"):
                 pull = ramp(t,.14,.65)-ramp(t,1.74,.75)+ramp(t,3.2,.75)
                 if driver.fan_shape in TUNE:
                     pull -= .40*(ramp(t,1.75,.45)-ramp(t,2.79,.45))
@@ -150,11 +152,16 @@ def currents(driver,t):
             a[7] += TRACK[driver.fan_shape]*(ramp(u,-.11,.22)-ramp(u,3.65,.24))
         if driver.task[0].midi!=79:
             pull = 0.
+        if driver.spec["segment"]=="entry13":
+            # Return toward black row while retaining the little finger.
+            reach = ENTRY13[driver.fan_shape]*(ramp(t,5.02,.46)-ramp(t,6.52,.48))
+            pull -= reach
+            a[17] -= .045*reach
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         a[12] -= strength*.55*pull
         a[14] += strength*pull
         a[16] -= .22*pull
-    elif driver.spec["segment"]=="probe":
+    elif driver.spec["segment"] in ("probe","entry13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
     driver.last = a.copy()

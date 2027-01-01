@@ -215,6 +215,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     excursions = np.zeros(m.nu)
     clipped = 0
     end = task[-1].on+.70+(task[-1].hold if duet else 0.)
+    if duet and piece["segment"]=="entry13":
+        end = max(c.on+c.hold for c in task)+.70
     if left and piece["segment"]=="lh17":
         end = task[-1].on+7.2  # include the entire second-ending rest
     if piece and task[-1].midi==67 and len(task)+8*(piece["start"]-1) in (61,122):
@@ -459,7 +461,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 from .candeur_resolution import Replay
                 replay = Replay(p)
                 config["resolution"] = replay.results
-            if duet and piece["segment"] in ("probe","flatE","sharpF","whiteG") and i%100==0:
+            if duet and piece["segment"] in ("probe","flatE","sharpF","whiteG","entry13") and i%100==0:
                 from .candeur_link import record
                 record(p,i*.5,config)
             p.step()
@@ -595,7 +597,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if ctrl.second:
                 config["second_approach"] = dict(origin_ms=57600,**vars(ctrl.second))
         config["permissions"] = ctrl.permissions
-        if piece.get("segment") in ("voices","probe","whiteG","flatE","sharpF"):
+        if piece.get("segment") in ("voices","probe","whiteG","flatE","sharpF","entry13"):
             config["observed_markers"] = ctrl.feedback
         if piece["policy"] in ("track","lead") or piece.get("segment") in ("bridge","complete"):
             config["capture_feedback"] = ctrl.feedback
