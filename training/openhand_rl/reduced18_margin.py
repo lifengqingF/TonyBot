@@ -210,8 +210,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 if hasattr(fixture,"mm"):
                     from .semantic_reel import ReelGuard
                     if fixture.shape in STOPS:
-                        from .semantic_touch import Touch
-                        ctrl = (Touch if wave else StagedStop)(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                        from .semantic_touch import Touch,Cadence,CADENCE
+                        ctrl = (Cadence if wave in CADENCE else Touch if wave else StagedStop)(mode,radius,pipe.cal,fixture.mm,fixture.shape)
                         if wave:
                             ctrl.wave = wave
                     elif approach is not None:
@@ -461,6 +461,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["unload_rows"] = unload_rows
         config["end_total_N"] = float(sum(p._contact.values()))
     if wave:
+        if hasattr(ctrl,"sight"):
+            config["cadence"] = dict(sight=ctrl.sight,lead_ms=[ctrl.lead_ms(c.midi) for c in task])
         config["index_touch"] = index_rows
         config["thumb_touch"] = hand_rows
     if stop_trace is not None:

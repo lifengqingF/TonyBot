@@ -3,7 +3,8 @@ from .reduced18_visual_policy import ramp
 from .semantic_stop import StagedStop
 
 # thumb early and late mA, share on M10, percent unload on M9, G4 mA
-WAVES = dict(pair=(40,55,.25,2,20),broad=(55,65,.46,0,20),
+CADENCE = {"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
+WAVES = dict(**CADENCE,pair=(40,55,.25,2,20),broad=(55,65,.46,0,20),
              base=(0,0,0,0,0),soft=(30,36,.46,0,0),wide=(55,65,.46,0,0),
              share=(40,55,.25,2,0),index=(0,0,0,0,20),deep=(0,0,0,0,40))
 
@@ -33,3 +34,37 @@ class Touch(StagedStop):
         if self.abort is not None or self.visual.fault:
             return a
         return shape(a,t,self.ready,self.wave)
+
+
+class Cadence(Touch):
+    """Warp the attack phase only. No changes to the observation or score clock."""
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.sight = {}
+
+    def observe_packet(self,packet):
+        points = super().observe_packet(packet)
+        if self.visual.fault or "thumb" not in points:
+            return points
+        v = packet.views[0]
+        f = v.features[4]
+        if (v.capture_ms in (360,540) and f.status=="visible" and f.confidence>=.4
+                and 0<=packet.receipt_ms-v.capture_ms<=45):
+            self.sight[v.capture_ms] = (f.center_px[1],f.confidence,packet.receipt_ms)
+        return points
+
+    def lead_ms(self,note):
+        if note==60:
+            v = self.sight.get(360,(-7.,))[0]
+            return (6 if self.wave=="mild" else 0)+min(10.,max(0.,20*(v+6.875)))
+        v = self.sight.get(540,(1.,))[0]
+        lag = min(12.,max(0.,10*(1.15-v)))
+        return lag+{65:8 if self.wave=="mild" else 5,67:8}.get(note,0)
+
+    def attack_clock(self,t):
+        for c in self.task:
+            u = t-c.on
+            if c.midi in self.ready and -.18<u<.055:
+                gain = ramp(u,-.18,.030)-ramp(u,.005,.050)
+                return t+.001*gain*self.lead_ms(c.midi)
+        return t

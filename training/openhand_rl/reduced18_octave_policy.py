@@ -87,6 +87,8 @@ class Octave:
             lift[9:11] = [-.012,-.145]
             lift[[12,14,16]] = 0.
             return self.last+(lift-self.last)*ramp(t,self.abort,.045)
+        if hasattr(self,"attack_clock"):
+            t = self.attack_clock(t)
         a = self.prepare(t)
         for c in self.task:
             if c.midi not in self.ready:
