@@ -120,9 +120,7 @@ def currents(driver,t):
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
         if driver.fan_shape in CALM and c.midi==79:
             width = CALM[driver.fan_shape]
-            if driver.fan_shape=="settle17" and c.midi==79:
-            u += .017
-        load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
+            load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
             a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
