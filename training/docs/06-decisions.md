@@ -60,3 +60,8 @@ benchmark frozen. Apply the same physical, timing and sustained gates.
 Use [tempo runs](reduced18-tempo.md) for 1800 through 1200 ms. Advance only
 on fresh sustained full-scale passes. Inspect post-release contact even for
 failed or aborted sequences. Keep the b1b0cfc reference and fixed support.
+
+## D16 · Shoulder yaw leverage
+
+Keep the [42 mm sector](reduced18-margin.md) as an experimental comparison.
+Preserve the 25 mm benchmark and reject any clipped motor request.
