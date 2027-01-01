@@ -7,22 +7,32 @@ import numpy as np
 MARKS = np.array([[-94,-15,35],[70.5,-15,35],[117.5,-15,35]])*.001
 
 
+# Two rectangular targets on a 30 mm deep rail. Nominal survey coordinates.
+FRAME = np.array([(x,y,35) for x in (-115,-92,84,111) for y in (-14,-28)])*.001
+
+
 class RailCamera:
     """Direct provider only. Precompute pixel footprints on the static plane."""
-    def __init__(self,m,provider,seed):
+    def __init__(self,m,provider,seed,frame=False):
         self.m = m
         self.geom = m.geom("front_rail").id
         self.groups = provider.groups
         self.rng = np.random.default_rng(seed+540)
         self.rois = []
+        self.frame = frame
+        targets = FRAME if frame else MARKS
+        # Fixed paint registration error independent of the image noise.
+        offsets = np.random.default_rng(seed+905).uniform(-.00008,.00008,(len(targets),3))
+        offsets[:,2] = 0
         for c in provider.cals:
             origin = np.array(c.origin_m)
             xy = np.indices((160,320))[::-1].reshape(2,-1).T-[159.5,79.5]
             rays = np.column_stack((xy,np.full(len(xy),c.focal_px)))@np.array(c.axes)
             rays /= np.linalg.norm(rays,axis=1)[:,None]
             hits = origin+rays*((.035-origin[2])/rays[:,2:3])
-            for target in MARKS:
-                visible = np.linalg.norm(hits-target,axis=1)<.004
+            for j,target in enumerate(targets):
+                centre = target+offsets[j] if frame else target
+                visible = np.linalg.norm(hits-centre,axis=1)<(.0055 if frame else .004)
                 uv = xy[visible]
                 if len(uv)<24 or np.any(abs(uv)>=[159,79]):
                     self.rois.append(None)
@@ -46,14 +56,18 @@ class RailCamera:
         return stamp,observed
 
 
-def plane(cals,marks):
+def plane(cals,marks,frame=False):
     """Estimate rest plane from two distinct known marks in >=2 views each."""
     estimates = []
     residuals = []
-    if len(marks)!=9 or len(cals)!=3:
+    targets = FRAME if frame else MARKS
+    n = len(targets)
+    measured = []
+    surveyed = []
+    if len(marks)!=3*n or len(cals)!=3:
         return None
-    for j,target in enumerate(MARKS):
-        views = [(cal,marks[3*k+j]) for k,cal in enumerate(cals) if marks[3*k+j] is not None]
+    for j,target in enumerate(targets):
+        views = [(cal,marks[n*k+j]) for k,cal in enumerate(cals) if marks[n*k+j] is not None]
         if len(views)<2:
             continue
         if any(np.shape(uv)!=(2,) or not np.isfinite(uv).all() or
@@ -68,8 +82,19 @@ def plane(cals,marks):
             return None
         residuals.extend(np.linalg.norm(cal.project(point)[0]-uv) for cal,uv in views)
         estimates.append(point[2]*1000+5.)
+        measured.append(point)
+        surveyed.append(target)
     if len(estimates)<2 or np.ptp(estimates)>1.5 or max(residuals)>1.:
         return None
+    if frame:
+        # No outlier selection. Every measurable dot must agree with the frame.
+        x = np.array(surveyed)
+        if (sum(x[:,0]<0)<2 or sum(x[:,0]>0)<2 or np.ptp(x[:,1])<.012):
+            return None
+        def distances(points):
+            return np.linalg.norm(points[:,None,:]-points[None,:,:],axis=2)
+        if np.max(abs(distances(x)-distances(np.array(measured))))>.0015:
+            return None
     return float(np.median(estimates)),float(max(residuals)),float(np.ptp(estimates))
 
 
@@ -105,7 +130,8 @@ def fit(rows,nominal):
 
 
 class Approach:
-    def __init__(self,task):
+    def __init__(self,task,frame=False):
+        self.frame = frame
         self.goals = {}
         self.rows = {}
         self.estimates = {}
@@ -125,7 +151,7 @@ class Approach:
         if not sidecar or sidecar[0]!=stamp:
             return False
         i,name,nominal = self.goals[stamp]
-        obs = plane(cals,sidecar[1])
+        obs = plane(cals,sidecar[1],self.frame)
         self.frames[stamp] = sidecar[1]
         if obs is None or name not in points:
             return False

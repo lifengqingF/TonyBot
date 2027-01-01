@@ -129,6 +129,9 @@ LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30),
 SURVEY = {"ref1":(.045,.022,.020),"ref2":(.065,.040,.036),"ref3":(.085,.058,.052)}
 # Early isolated preload before the optical approach trim.
 PRELOAD = {"guide1":.016,"guide2":.032,"guide3":.048}
+# M1 approach reduction, M5 ring loading addition, abort M11 lift (A).
+RIGID = {"rigid":(0.,0.,0.),"relay":(.016,.016,.060),"return":(.030,.025,.085)}
+PRELOAD.update(dict.fromkeys(RIGID,.032))
 SURVEY.update(dict.fromkeys(PRELOAD,(.085,.040,.036)))
 LEAD.update(dict.fromkeys(SURVEY,(.024,1.)))
 SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
@@ -139,13 +142,14 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.frame_gains = RIGID.get(spec["shape"])
         self.preload = PRELOAD.get(spec["shape"])
         self.survey = SURVEY.get(spec["shape"])
         self.reference = None
         self.sidecar = None
         if self.survey:
             from .candeur_reference import Approach
-            self.reference = Approach(task)
+            self.reference = Approach(task,self.frame_gains is not None)
         self.lead = LEAD.get(spec["shape"])
         self.slew = SLEW.get(spec["shape"])
         self.probe = PROBE.get(spec["shape"])
@@ -220,7 +224,10 @@ class Duet(Opening):
             if t>group[0][1].on-.14 and any(i not in self.ready for i,_ in group):
                 self.visual.fault = self.visual.fault or "unready"
         if self.visual.fault:
-            return super().command(ms)
+            halt = super().command(ms)
+            if self.frame_gains:
+                halt[10] -= self.frame_gains[2]*ramp(t,self.abort,.075)
+            return halt
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
@@ -241,6 +248,18 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if self.frame_gains and len(self.task)==20 and c.hold>1:
+                    dip,load,_ = self.frame_gains
+                    # Both earlier C5 observations must already have passed.
+                    recent = [self.reference.estimates[k] for k in (i-i%2-6,i-i%2-2)
+                              if k in self.reference.estimates]
+                    if len(recent)==2:
+                        trend = sum(x["trim"]/(1+x["error"]) for x in recent)
+                        scale = 1+max(-.15,min(.15,trend))
+                        if c.name=="index":
+                            a[0] -= dip*scale*(ramp(u,-.115,.040)-ramp(u,-.063,.045))
+                        if c.name=="ring":
+                            a[4] += load*scale*(ramp(u,-.048,.036)-ramp(u,.028,.080))
                 if self.reference:
                     if self.preload and len(self.task)==2 and c.name=="index":
                         a[0] += self.preload*(ramp(u,-.075,.035)-ramp(u,-.040,.030))
