@@ -325,6 +325,18 @@ class Opening:
         return a
 
 
+def capture_or_missing(pipe,renderer,d,opt,ms,config):
+    """Reject the entire exposure if the calibrated ray ROI cannot cover it."""
+    try:
+        return pipe.capture(renderer,d,opt,ms)
+    except ValueError as error:
+        if str(error)!="outside calibrated marker size envelope":
+            raise
+        from .semantic_views import Feature,View,VIEWS,LABELS
+        config.setdefault("invalid_envelope_ms",[]).append(ms)
+        return tuple(View(v,ms,tuple(Feature(n,"missing") for n in LABELS)) for v in VIEWS)
+
+
 def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial

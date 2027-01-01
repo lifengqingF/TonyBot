@@ -44,3 +44,25 @@ def test_velocity_and_missing_markers():
     ctrl.command(t+46)
     assert ctrl.visual.fault=="missing_trajectory"
     assert not ctrl.ready and ctrl.trim==0
+
+
+def test_roi_exception_rejects_whole_exposure():
+    from openhand_rl.semantic_candeur import capture_or_missing
+    from openhand_rl.semantic_views import Packet
+    class Pipe:
+        error = "outside calibrated marker size envelope"
+
+        def capture(self,*args):
+            raise ValueError(self.error)
+
+    pipe = Pipe()
+    config = {}
+    views = capture_or_missing(pipe,None,None,None,20,config)
+    assert config["invalid_envelope_ms"]==[20]
+    assert all(f.status=="missing" and f.center_px is None for v in views for f in v.features)
+    ctrl = controller()
+    assert ctrl.observe_packet(Packet(40,views))=={}
+    assert ctrl.visual.fault=="identity"
+    pipe.error = "unexpected"
+    with pytest.raises(ValueError,match="unexpected"):
+        capture_or_missing(pipe,None,None,None,40,config)

@@ -339,7 +339,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                         clearance = (dist,i/2,a,b)
             if i%40==0:
                 if semantic:
-                    packet = pipe.capture(renderer,d,opt,ms)
+                    if piece:
+                        from .semantic_candeur import capture_or_missing
+                        packet = capture_or_missing(pipe,renderer,d,opt,ms,config)
+                    else:
+                        packet = pipe.capture(renderer,d,opt,ms)
                     alt = None
                 else:
                     renderer.update_scene(d,camera=cam,scene_option=opt)
