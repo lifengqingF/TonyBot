@@ -592,6 +592,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if ctrl.second:
                 config["second_approach"] = dict(origin_ms=57600,**vars(ctrl.second))
         config["permissions"] = ctrl.permissions
+        if piece.get("segment")=="voices":
+            config["observed_markers"] = ctrl.feedback
         if piece["policy"] in ("track","lead") or piece.get("segment") in ("bridge","complete"):
             config["capture_feedback"] = ctrl.feedback
         late = release_audit(task,p.events,contact)

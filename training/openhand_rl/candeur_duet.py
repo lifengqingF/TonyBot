@@ -6,6 +6,7 @@ from itertools import groupby
 import json
 from pathlib import Path
 import numpy as np
+from . import candeur_voices as voices
 from .semantic_candeur import Opening,SCORE,FINGERS,midi,Cue,FLEX,ramp
 
 
@@ -49,6 +50,12 @@ def triads(count):
 
 
 def plan(spec):
+    if spec["segment"]=="voices":
+        if spec["shape"] not in voices.VOICES:
+            raise ValueError("choose an isolated two-voice profile")
+        return voices.score()
+    if spec.get("shape") in voices.VOICES:
+        raise ValueError("voice profiles require bar 13")
     from . import candeur_fan
     if spec["segment"] in candeur_fan.SEGMENTS:
         return candeur_fan.plan(spec["segment"])
@@ -281,6 +288,9 @@ class Duet(Opening):
 
     def observe_packet(self,p):
         points = super().observe_packet(p)
+        if self.spec["segment"]=="voices" and not self.visual.fault:
+            voices.observe(self,p,points)
+            return points
         # Require both fingers in the same accepted exposure.
         for group in self.groups:
             ids = {i for i,_ in group}
@@ -379,6 +389,9 @@ class Duet(Opening):
             if self.frame_gains:
                 halt[10] -= self.frame_gains[2]*ramp(t,self.abort,.075)
             return halt
+        if self.spec["segment"]=="voices":
+            self.last = voices.currents(self,t)
+            return self.last
         if self.fan:
             return self.fan.command(self,ms)
         a = np.zeros(18)
@@ -626,9 +639,9 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["voices","lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
-    parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
+    parser.add_argument("--shape",nargs="+",choices=[*voices.VOICES,*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
     parser.add_argument("--mirror",action="store_true")
     parser.add_argument("--resolution",action="store_true")

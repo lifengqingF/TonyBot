@@ -1,0 +1,70 @@
+"""Isolated historical bar 13. Absolute clocks for both RH voices."""
+import json
+import numpy as np
+from .semantic_candeur import SCORE,FINGERS,midi,ramp,FLEX
+from .piano import piano_geometry, BLACK_FRONT_M
+
+# Yaw, elbow support and little finger initial spread current.
+VOICES = {"voice1":(.134,.32,.00),"voice2":(.108,.36,.035),
+          "voice3":(.090,.38,.052)}
+
+
+def score():
+    from .candeur_duet import Attack
+    bar = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"][12]
+    keys = {k.midi:k for k in piano_geometry(60,91)}
+    if bar["measure"]!=13 or any(sum(n["duration8"] for n in bar["events"]
+                                    if n["voice"]==v)!=8 for v in (1,2)):
+        raise ValueError("unexpected score")
+    task = []
+    for n in bar["events"]:
+        if n["pitch"]=="rest":
+            continue
+        key = keys[midi(n["pitch"])]
+        column = -83+26.95*((1000*key.x_m+25)/23.5+2)
+        task.append(Attack(key.midi,FINGERS[(n["printed"] or n["inferred"])-1],
+                           1.35+1.8*(n["beat"]-1),column,.9*n["duration8"],13))
+    return tuple(sorted(task,key=lambda c:c.on))
+
+
+def observe(driver,p,points):
+    # Keep native pixel permission mandatory. Black keys also require visual
+    # evidence the pad marker can reach the raised portion in depth.
+    for i,c in enumerate(driver.task):
+        if not .1<=c.on-p.receipt_ms*.001<=.49 or c.name not in points:
+            continue
+        xyz = points[c.name]
+        driver.feedback.setdefault(i,[]).append([p.views[0].capture_ms,p.receipt_ms,
+                                                *[float(v*1000) for v in xyz]])
+        if c.midi in (75,78) and i in driver.ready and driver.permissions[-1][0]==i:
+            if not xyz[1]>=BLACK_FRONT_M:
+                driver.ready.remove(i)
+                driver.permissions.pop()
+
+
+def currents(driver,t):
+    yaw,elbow,spread = VOICES[driver.fan_shape]
+    a = np.zeros(18)
+    a[:8:2] = -.05
+    a[9:11] = [-.012,-.145]
+    shift = ramp(t,.09,.62)
+    a[11],a[17] = yaw*shift,-.143*shift
+    a[7] = spread*shift
+    support = 0.
+    for i,c in enumerate(driver.task):
+        u = t-c.on
+        end = u-c.hold
+        j = 8 if c.name=="thumb" else FLEX[c.name]+1
+        a[j] += driver.bias[i]*(1-ramp(end,-.08,.075))
+        if i not in driver.ready:
+            continue
+        load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
+        if c.name=="thumb":
+            a[9] += .362*load
+            a[10] += .65*load
+        else:
+            a[FLEX[c.name]] += .59*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
+        support = max(support,ramp(u,-.095,.075)-ramp(end,-.09,.07))
+    a[[12,14,16]] = np.array([-.45,-elbow,-.15])*support
+    driver.last = a.copy()
+    return a
