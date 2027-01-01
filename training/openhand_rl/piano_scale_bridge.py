@@ -197,6 +197,37 @@ class Bridge:
         kick=(1.-smooth(u))*float(np.clip(-v*.012*self.coord[4],0.,.075))
         q[0]=float(np.clip(q[0]+kick,-.95,.95));p.set_digit(0,q)
         if self.coord_trace:self.coord_trace[-1]['thumb_brake_rad']=kick
+    def screened_inactive_recovery(self,reference):
+        """Pre-position only ring/pinky while F thumb holds its key.
+
+        Screen delayed nominal CAD geometry over a short position-command
+        segment. The active thumb's intended pad contact may persist; no
+        other nominal finger/key or interdigit penetration is accepted.
+        """
+        p=self.p;digits=tuple(reference);probe=mujoco.MjData(p.model)
+        pairs=[(x,y) for x,dx in p.owner.items() for y,dy in p.owner.items() if dx==1 and dy==0] if 1 in digits else []
+        for a in (0.,.33,.67,1.):
+            probe.qpos[:]=p.data.qpos
+            for i in digits:
+                probe.qpos[p.fq[i]]=(1.-a)*p.data.qpos[p.fq[i]]+a*reference[i]
+            mujoco.mj_forward(p.model,probe)
+            if any(probe.site_xpos[p.tip[i],2]<p.target(n)[2]+.005 for i,n in ((1,67),(3,71),(4,72)) if i in digits):
+                p.inactive_prep_rejects+=1;return
+            if pairs and min(float(mujoco.mj_geomDistance(p.model,probe,x,y,.1,None)) for x,y in pairs)<.002:
+                p.inactive_index_prep_rejects+=1;return
+            for c in probe.contact:
+                x,y=int(c.geom1),int(c.geom2)
+                if c.dist>=-.00005:continue
+                if x in p.owner and y in p.owner and p.owner[x]!=p.owner[y]:
+                    p.inactive_prep_rejects+=1;return
+                k=p.key_geoms.get(x,p.key_geoms.get(y))
+                owner=p.owner.get(x,p.owner.get(y))
+                if k is not None and owner is not None and not (owner==0 and k==65 and p.pad[0] in (x,y)):
+                    p.inactive_prep_rejects+=1;return
+        for i in digits:p.set_digit(i,reference[i])
+        p.inactive_prep_accepts+=1
+        if 1 in digits:p.inactive_index_prep_accepts+=1
+
     def press(self,d,n,on,hold=.16,early_mm=0.,thumb_prep=0.,quick_release=False,early_yaw=0.,recovery_prep=None,lead_on=.105,lead_off=.055):
         p=self.p;lead_on,lead_off=self.note_leads.get(n,(lead_on,lead_off));cmd_on=on-lead_on;cmd_off=on+hold-lead_off
         self.cues.append(Cue(n,cmd_on,cmd_off));self.beats.append(dict(midi=n,on=on,off=on+hold,command_on=cmd_on,command_off=cmd_off))
@@ -229,9 +260,15 @@ class Bridge:
                     # physical strike/release remains the same feedback law.
                     goal,gq,fraction=recovery_prep
                     a=fraction*smooth((t-on-.020)/.110)
-                    p.set_palm(prep_start+(goal-prep_start)*a)
-                    for i in FINGERS:
-                        if i!=d:p.set_digit(i,prep_q[i]+(gq[i]-prep_q[i])*a)
+                    if getattr(p,"inactive_prep",False):
+                        self.screened_inactive_recovery({i:prep_q[i]+(gq[i]-prep_q[i])*a for i in (3,4)})
+                        index_fraction=float(getattr(p,"inactive_index_prep",0.))
+                        if index_fraction and t>=on+.035:
+                            self.screened_inactive_recovery({1:prep_q[1]+(gq[1]-prep_q[1])*index_fraction*smooth((t-on-.035)/.095)})
+                    else:
+                        p.set_palm(prep_start+(goal-prep_start)*a)
+                        for i in FINGERS:
+                            if i!=d:p.set_digit(i,prep_q[i]+(gq[i]-prep_q[i])*a)
                 if self.release_boost and t>=cmd_off and not p._pressed[n] and any(e['type']=='key_off' and e['midi']==n for e in p.events):
                     # No release shortcut before the recorded physical event.
                     # Increase the world-space rest target increment only
@@ -271,6 +308,9 @@ class Bridge:
         p.set_digit(d,g[d])
     def current(self):return self.p.palm_pose(),{d:self.p.data.qpos[self.p.fq[d]].copy() for d in FINGERS}
     def transition_q(self,d,start,end,u,phase):
+        if phase=="recovery":
+            fraction=getattr(self,"recovery_index_fraction",None) if d==1 else None
+            u=min(1.,u/max(.001,getattr(self,"recovery_finger_fraction",1.) if fraction is None else fraction))
         a=smooth(u);q=start+(end-start)*a
         if phase=='cross' and d==0 and self.cross_phase:
             # Positive phase leads opposition, negative delays it. Screen
@@ -278,6 +318,10 @@ class Bridge:
             b=smooth(u+self.cross_phase*math.sin(math.pi*u))
             q[0]=start[0]+(end[0]-start[0])*b
         return q
+    def pitch_reference(self,u,initial,phase):
+        fraction=getattr(self,"pitch_return_fraction",1.) if phase=="cross" else getattr(self,"recovery_pitch_return_fraction",1.) if phase=="recovery" else 1.
+        a=smooth(min(1.,u/max(.001,fraction)))
+        return initial*(1.-a)+self.transition_pitch*4*a*(1.-a)
     def path(self,goal,goalq,arch,from_pose=None,from_q=None,phase=None):
         p=self.p;sp,sq=self.current() if from_pose is None else (from_pose,from_q);probe=mujoco.MjData(p.model)
         robust=phase=='cross' and getattr(self,'cross_robust',False)
@@ -287,7 +331,7 @@ class Bridge:
             a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a)
             probe.qpos[p.pq]=pose-ORIGIN;probe.qpos[p.roll_q]=p.roll_target
             if self.transition_pitch and hasattr(p,'pitch_q') and phase in ('cross','recovery'):
-                probe.qpos[p.pitch_q]=float(p.data.qpos[p.pitch_q])*(1.-a)+self.transition_pitch*4*a*(1-a)
+                probe.qpos[p.pitch_q]=self.pitch_reference(u,float(p.data.qpos[p.pitch_q]),phase)
             for d in FINGERS:probe.qpos[p.fq[d]]=self.transition_q(d,sq[d],goalq[d],u,phase)
             mujoco.mj_forward(p.model,probe)
             if not safe(p,probe):return False
@@ -426,6 +470,73 @@ class Bridge:
         if phase=="recovery":p.predictive_recovery_accepts+=1
         return True
 
+    def trajectory_ready(self,phase,goal,goalq):
+        """Measured motion forecast for an overlapping preparation handoff.
+        Same settled pose envelope must be reached by 18 ms; this is a
+        planning prediction, not the independent physical acceptance gate.
+        """
+        p=self.p
+        if not getattr(p,"trajectory_handoff",False):return False
+        p.trajectory_attempts+=1
+        if abs(float(p.data.qvel[p.pitch_v]))>1.2 or abs(float(p.data.qpos[p.pitch_q]))>.04:return False
+        if max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)>.12:return False
+        probe=mujoco.MjData(p.model)
+        pairs=[(a,b) for a,da in p.owner.items() for b,db in p.owner.items() if da<db]
+        for horizon in (0.,.006,.012,.018):
+            probe.qpos[:]=p.data.qpos
+            mujoco.mj_integratePos(p.model,probe.qpos,p.data.qvel,horizon)
+            if abs(probe.qpos[p.pitch_q])>.04:return False
+            mujoco.mj_forward(p.model,probe)
+            if not safe(p,probe):return False
+            targets=((0,65),) if phase=="cross" else tuple(enumerate((65,67,69,71,72)))
+            if any(probe.site_xpos[p.tip[d],2]<p.target(n)[2]+.002 for d,n in targets):return False
+            if min(float(mujoco.mj_geomDistance(p.model,probe,a,b,.1,None)) for a,b in pairs)<.00075:return False
+        # Explicit convergence to the previous position envelope, not
+        # skipping the forecast because some fingers happen to be inactive.
+        if abs(probe.qpos[p.pitch_q])>=.025:return False
+        if max(np.max(abs(probe.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)>=.085:return False
+        predicted_pose=probe.qpos[p.pq]+ORIGIN
+        if np.linalg.norm((predicted_pose-goal)[:3])>=.002 or abs((predicted_pose-goal)[3])>=.04:return False
+        p.trajectory_accepts+=1
+        if phase=="cross":p.trajectory_cross_accepts+=1
+        else:p.trajectory_recovery_accepts+=1
+        return True
+
+    def cross_pitch_command(self,reference):
+        """Oppose excessive downward wrist pitch velocity during return.
+        Uses measured encoder velocity, with bounded position reference lead;
+        torque and cable dynamics remain governed by the existing drive.
+        """
+        p=self.p;gain=float(getattr(p,"cross_pitch_brake",0.))
+        residual_gain=float(getattr(p,"cross_pitch_residual",0.))
+        if not (gain or residual_gain):return reference
+        measured=float(p.data.qpos[p.pitch_q]);velocity=float(p.data.qvel[p.pitch_v])
+        offset=0.
+        if velocity<0. and measured+velocity*.025<=reference+.005:
+            offset=float(np.clip(-gain*velocity,0.,.025))
+            p.cross_pitch_brake_count+=int(offset>1.e-8)
+            p.cross_pitch_brake_max_rad=max(p.cross_pitch_brake_max_rad,offset)
+        # Neutral-return correction only: reduce observed signed position
+        # error without injecting direct wrist torque or changing the beat.
+        # Fade in continuously as the nominal lift reaches zero.
+        blend=1.-smooth(abs(reference)/.02)
+        residual=float(np.clip(residual_gain*(reference-measured)*blend,-.022,.022))
+        if residual_gain:
+            p.cross_pitch_residual_count+=int(abs(residual)>1.e-8)
+            p.cross_pitch_residual_max_rad=max(p.cross_pitch_residual_max_rad,abs(residual))
+        return reference+float(np.clip(offset+residual,-.025,.025))
+
+    def recovery_pitch_command(self,reference):
+        """Measured signed position/velocity correction near neutral."""
+        p=self.p;gain=float(getattr(p,"recovery_pitch_residual",0.))
+        if not gain:return reference
+        q=float(p.data.qpos[p.pitch_q]);v=float(p.data.qvel[p.pitch_v])
+        blend=1.-smooth(abs(reference)/.02)
+        correction=float(np.clip(blend*(gain*(reference-q)-.012*v),-.025,.025))
+        p.recovery_pitch_residual_count+=int(abs(correction)>1.e-8)
+        p.recovery_pitch_residual_max_rad=max(p.recovery_pitch_residual_max_rad,abs(correction))
+        return reference+correction
+
     def recovery_palm_command(self,pose,goal):
         """Bounded vertical carriage lead opposing measured descent.
         Only uses delayed carriage encoder/velocity and nominal reference.
@@ -440,14 +551,15 @@ class Bridge:
         p.recovery_palm_brake_max_m=max(p.recovery_palm_brake_max_m,dz)
         return command
 
-    def recovery_brake_command(self,d,base):
+    def recovery_brake_command(self,d,base,phase="recovery"):
         """Bounded virtual vertical damping on an inactive recovering finger.
 
         Estimate future pad approach using delivered encoder velocities and
         nominal CAD Jacobian. Request only existing joint-position inputs;
         never read actual simulator contact or directly alter physical state.
         """
-        p=self.p;gain=float(getattr(p,'recovery_brake',0.))
+        p=self.p;channel="cross_thumb_brake" if phase=="cross" else "recovery_brake"
+        gain=float(getattr(p,channel,0.))
         if not gain:return base
         n=(65,67,69,71,72)[d];tip=p.data.site_xpos[p.tip[d]]
         jac=np.zeros((3,p.model.nv));mujoco.mj_jacSite(p.model,p.data,jac,None,p.tip[d])
@@ -459,7 +571,8 @@ class Bridge:
         j=jac[2,p.fv[d]];delta=np.clip(dz*j/(float(j@j)+1.e-6),-.075,.075)
         limits=p.model.actuator_ctrlrange[p.fa[d]]
         command=np.clip(np.asarray(base)+delta,limits[:,0],limits[:,1])
-        p.recovery_brake_count+=1;p.recovery_brake_max_m=max(p.recovery_brake_max_m,dz)
+        setattr(p,channel+"_count",getattr(p,channel+"_count",0)+1)
+        setattr(p,channel+"_max_m",max(getattr(p,channel+"_max_m",0.),dz))
         return command
 
     def move(self,goal,goalq,arch,seconds,phase,handoff_deadline=None):
@@ -470,10 +583,13 @@ class Bridge:
         for i in range(round(seconds/p.dt)):
             if i%5==0:
                 u=min(1.,(i+1)*p.dt/seconds);a=smooth(u);pose=sp+(goal-sp)*a;pose[2]+=arch*4*a*(1-a);p.set_palm(self.recovery_palm_command(pose,goal) if phase=="recovery" and u>.55 else pose)
-                if pitch0 is not None:p.set_pitch(pitch0*(1.-a)+self.transition_pitch*4*a*(1-a))
+                if pitch0 is not None:
+                    pitch_ref=self.pitch_reference(u,pitch0,phase)
+                    p.set_pitch(self.cross_pitch_command(pitch_ref) if phase=="cross" and u>.35 else self.recovery_pitch_command(pitch_ref) if phase=="recovery" and u>.35 else pitch_ref)
                 for d in FINGERS:
                     q=self.transition_q(d,sq[d],goalq[d],u,phase)
                     if phase=="recovery" and u>.55:q=self.recovery_brake_command(d,q)
+                    if phase=="cross" and d==0 and u>.35:q=self.recovery_brake_command(d,q,"cross")
                     p.set_digit(d,q)
                 if phase=="cross":self.guarded_index(self.transition_q(1,sq[1],goalq[1],u,phase))
             self.step()
@@ -481,13 +597,17 @@ class Bridge:
         p.set_palm(goal)
         if pitch0 is not None:p.set_pitch(0.)
         for d in FINGERS:p.set_digit(d,goalq[d])
-        stable=0;early_handoff=False;ff_samples=0;ff_peak=0.
+        stable=0;early_handoff=False;ff_samples=0;ff_peak=0.;deadline_samples=[]
         probe=mujoco.MjData(p.model) if self.palm_ff else None
         for i in range(240):
+            if phase=="recovery" and i%5==0 and pitch0 is not None and getattr(p,"recovery_pitch_residual",0.):p.set_pitch(self.recovery_pitch_command(0.))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_palm_brake",0.):p.set_palm(self.recovery_palm_command(goal,goal))
             if phase=="recovery" and i%5==0 and getattr(p,"recovery_brake",0.):
                 for d in FINGERS:p.set_digit(d,self.recovery_brake_command(d,goalq[d]))
-            if phase=="cross" and i%5==0:self.guarded_index(goalq[1])
+            if phase=="cross" and i%5==0:
+                if pitch0 is not None and (getattr(p,"cross_pitch_brake",0.) or getattr(p,"cross_pitch_residual",0.)):p.set_pitch(self.cross_pitch_command(0.))
+                self.guarded_index(goalq[1])
+                if getattr(p,"cross_thumb_brake",0.):p.set_digit(0,self.recovery_brake_command(0,goalq[0],"cross"))
             if self.coord is not None and len(self.coord)>=6 and phase=='cross' and i%5==0:
                 # Anticipate the approach collision while still tracking the
                 # statically screened cross goal. A bounded opposition
@@ -519,7 +639,15 @@ class Bridge:
             good=np.linalg.norm(err[:3])<.0005 and abs(err[3])<.009 and (pitch0 is None or abs(p.data.qpos[p.pitch_q])<.009) and all(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))<.018 for d in FINGERS)
             stable=stable+1 if good else 0
             if stable>=10:break
-            if handoff_deadline is not None and p.data.time>=handoff_deadline-.001:
+            if handoff_deadline is not None and abs(p.data.time-handoff_deadline)<.026 and round(p.data.time/p.dt)%2==0:
+                deadline_samples.append(dict(t_rel_ms=1000*(p.data.time-handoff_deadline),
+                    xyz_error_mm=float(1000*np.linalg.norm(err[:3])),xyz_velocity_m_s=p.data.qvel[p.pv[:3]].tolist(),
+                    yaw_error_rad=float(err[3]),finger_errors_rad=[float(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d]))) for d in FINGERS],
+                    pitch_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,
+                    pitch_velocity_rad_s=float(p.data.qvel[p.pitch_v]) if pitch0 is not None else None,
+                    tip_clearance_mm=[float(1000*(p.data.site_xpos[p.tip[d]][2]-p.target(n)[2])) for d,n in enumerate((65,67,69,71,72))]))
+            handoff_lead=float(getattr(p,"handoff_advance",0.))
+            if handoff_deadline is not None and p.data.time>=handoff_deadline-max(.001,handoff_lead):
                 # Start the actual closed-loop key controller at its original
                 # deadline only if the carriage and every finger are already
                 # close, not during the large clearance movement. The physical
@@ -529,13 +657,22 @@ class Bridge:
                 pose_ready=np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and residual<.085
                 if pose_ready:
                     pitch_ready=pitch0 is None or (abs(p.data.qpos[p.pitch_q])<.025 and abs(p.data.qvel[p.pitch_v])<.5)
-                    predicted_ready=not pitch_ready and phase in ('cross','recovery') and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff(phase)
-                    if pitch_ready or predicted_ready:
+                    before_deadline=p.data.time<handoff_deadline-.001
+                    predicted_ready=(before_deadline or not pitch_ready) and phase in ('cross','recovery') and pitch0 is not None and abs(p.data.qpos[p.pitch_q])<.025 and self.predicted_cross_handoff(phase)
+                    # Early transfer only after a nominal measured clearance
+                    # forecast. press() still waits until its immutable
+                    # command_on, with inactive position controllers.
+                    if predicted_ready or (pitch_ready and not before_deadline):
+                        if before_deadline:p.advanced_handoff_count+=1
                         early_handoff=True;break
+                if phase in ("cross","recovery") and pitch0 is not None and np.linalg.norm(err[:3])<.002 and abs(err[3])<.04 and self.trajectory_ready(phase,goal,goalq):
+                    early_handoff=True;break
         p.set_palm(goal)
+        if phase=="recovery" and pitch0 is not None and getattr(p,"recovery_pitch_residual",0.):p.set_pitch(0.)
         if phase=="cross":
             p.set_digit(0,goalq[0]);self.transition_goal=goal.copy()
-        self.moves.append(dict(pitch_peak_rad=pitch_peak,pitch_end_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
+            if pitch0 is not None and (getattr(p,"cross_pitch_brake",0.) or getattr(p,"cross_pitch_residual",0.)):p.set_pitch(0.)
+        self.moves.append(dict(deadline_samples=deadline_samples,pitch_peak_rad=pitch_peak,pitch_end_rad=float(p.data.qpos[p.pitch_q]) if pitch0 is not None else None,ff_samples=ff_samples,ff_peak_mm=ff_peak*1000,phase=phase,planned=seconds,actual=p.data.time-t0,arch=arch,early_handoff=early_handoff,residual_xyz_mm=float(1000*np.linalg.norm((p.palm_pose()-goal)[:3])),residual_finger_rad=float(max(np.max(abs(p.data.qpos[p.fq[d]]-goalq[d])) for d in FINGERS)),from_pose=sp.tolist(),to_pose=goal.tolist()))
     def recover_goal(self,fast=False):
         p=self.p
         for yaw in ((.18,.14,.22,-.18) if fast else (-.18,)):
@@ -547,8 +684,9 @@ class Bridge:
             for arch in (self.recovery_arch,.018,.028,.04,.055):
                 if self.transition_path(pose,q,arch,phase="recovery" if hasattr(p,"wrist_route") and np.any(p.wrist_route) else None):return pose,q,arch
         raise ValueError('no clear recovery path toward G')
-    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.):
+    def execute(self,gap=.95,follow=.95,sequence=False,fast=False,early_mm=0.,thumb_prep=0.,cross_time=None,recovery_time=None,park_index=False,handoff=False,quick_release=False,early_yaw=0.,recovery_prep=0.,index_splay=0.,index_lift=-.50,cross_phase=0.,cross_dx=0.,cross_dyaw=0.,cross_arch=.018,release_x=0.,release_z=0.,early_start=.025,early_duration=.12,release_boost=0.,palm_ff=0.,palm_ff_cap=.008,palm_ff_damp=0.,recovery_arch=.018,cross_search=0,release_extra=0.,coord=None,lead_on=.105,thumb_lead_on=None,lead_off=.055,recovery_thumb_lift_mm=0.,transition_pitch=0.,stage_lift_mm=0.,pre_thumb_hover_mm=0.,cross_thumb_hover_mm=0.,recovery_hover_mm=0.,cross_lead_extra=0.,recovery_lead_extra=0.,note_leads=None,cross_robust=False,recovery_pitch_lift=None,recovery_pinky_hover_mm=0.,pitch_return_fraction=1.,recovery_finger_fraction=1.,recovery_pitch_return_fraction=1.,recovery_index_fraction=None):
         p=self.p;self.index_splay=index_splay;self.index_lift=index_lift;self.cross_phase=cross_phase;self.cross_dx=cross_dx;self.cross_dyaw=cross_dyaw;self.cross_arch=cross_arch;self.release_x=release_x;self.release_z=release_z;self.early_start=early_start;self.early_duration=early_duration;self.release_boost=release_boost;self.palm_ff=palm_ff;self.palm_ff_cap=palm_ff_cap;self.palm_ff_damp=palm_ff_damp;self.recovery_arch=recovery_arch;self.cross_search=cross_search;self.cross_robust=bool(cross_robust);self.release_extra=release_extra;self.coord=coord;self.transition_pitch=transition_pitch;self.stage_lift_mm=stage_lift_mm;self.note_leads={} if note_leads is None else {int(n):tuple(v) for n,v in note_leads.items()}
+        self.pitch_return_fraction=float(pitch_return_fraction);self.recovery_finger_fraction=float(recovery_finger_fraction);self.recovery_pitch_return_fraction=float(recovery_pitch_return_fraction);self.recovery_index_fraction=recovery_index_fraction
         if thumb_lead_on is None:thumb_lead_on=lead_on
         try:
             first=.30 if not sequence else .30+2*gap

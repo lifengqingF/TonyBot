@@ -39,3 +39,9 @@ For the faster 850ms milestone (source9641305, seed20277200) use the 950ms comma
 For 800ms milestone sourcee9622d2, seed20278100: start from 850ms command, --gap .8 --cross .23 --recover .21 --recovery-pitch .05 --recovery-hover 2 --recovery-pinky-hover 1 --recovery-brake .015 --note-leads artifacts/realism-r4/r4_800_targeted_leads.json. Unchanged physical acceptance and all four weights hashes.
 
 750ms milestone source0a1da26 seed20279300: use 800ms command and change --gap .75 --cross .20 --recover .19 --pitch-lift .07 --recovery-pitch .035 --recovery-brake .022, append --recovery-brake-horizon .025 --recovery-brake-cap-mm 4.5 --recovery-palm-brake .02 --predictive-handoff. Same fixed cue/hold scoring and measured constraints.
+
+700ms candidate (not a released milestone; source0759a9b seed20280900, 39/40): use the 750ms command with --gap .70 --cross .175 --recover .165 --pitch-lift .055 --recovery-pitch .015 --pitch-kd .75 --cross-thumb-brake .022 --cross-pitch-brake .033 --pitch-return-fraction .60 --recovery-pitch-return-fraction .65 --recovery-finger-fraction .75 --inactive-prep --prep .22. Existing --reaction-gain remains zero. Independent score and failure raw R4 report preserved; don't count this as fully passed.
+
+Hardware scope of 750ms baseline and 700ms candidates: active encoder-backed carriage Z is used, separate from anatomical pitch; actual stage hardware remains uncalibrated. The 750ms report records 1,465 carriage-brake command interventions; not an isolated causal measurement. A fixed-mount hand-only configuration requires separate validation. See 05-hardware-validation.md.
+
+700ms released strict milestone sourcec6fc5f5 seed20281200: use the 700ms candidate command above, append --cross-pitch-residual .45; all four frozen weight hashes unchanged. 40/40 independent, active Z carriage used; physical stage remains uncalibrated. Earlier candidate results not overwritten.

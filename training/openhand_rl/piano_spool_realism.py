@@ -45,6 +45,7 @@ class RealisticSpoolPiano(SpoolTendonPiano):
         self.encoder_vel_ids=np.r_[self.driven_v,self.spv,self.roll_v,self.pv[3]]
         self.command_fifo=deque(maxlen=int(round(p.command_delay_ms/(1000*self.dt)))+1)
         self.sensor_fifo=deque(maxlen=int(round(p.sensor_delay_ms/(1000*self.dt)))+1)
+        self.reaction_mode_fifo=deque([False]*self.command_fifo.maxlen,maxlen=self.command_fifo.maxlen)
         self.kinematic_probe=mujoco.MjData(m);self.snapshot_number=0;self.probe_number=-1
         self.temperature=np.full(len(self.motors),supply.ambient_C)
         self.max_bus_request=0.;self.max_bus_command=0.;self.max_bus_measured_est=0.;self.bus_limited_ticks=0;self.total_electrical_J=0.
@@ -65,7 +66,7 @@ class RealisticSpoolPiano(SpoolTendonPiano):
     def start_realism(self):
         super().start_realism()
         initial=self.data.ctrl[self.command_ids].copy()
-        self.carriage_filtered=initial[:4].copy();self.command_fifo.clear();self.sensor_fifo.clear()
+        self.carriage_filtered=initial[:4].copy();self.command_fifo.clear();self.sensor_fifo.clear();self.reaction_mode_fifo.clear();self.reaction_mode_fifo.extend([False]*self.command_fifo.maxlen)
         for _ in range(self.command_fifo.maxlen):self.command_fifo.append(initial.copy())
         s=self._snapshot()
         for _ in range(self.sensor_fifo.maxlen):self.sensor_fifo.append(s)
@@ -145,6 +146,8 @@ class RealisticSpoolPiano(SpoolTendonPiano):
         if not self.transport_active:return super().step(*args,**kwargs)
         d=self.data;p=self.profile;requested=d.ctrl[self.command_ids].copy();self.command_fifo.append(requested)
         delayed=self.command_fifo[0]
+        self.reaction_mode_fifo.append(self.reaction_mode_requested)
+        self.reaction_mode_delayed=self.reaction_mode_fifo[0]
         raw=(delayed[:4]-self.carriage_filtered)*(1.-np.exp(-self.dt/(p.command_tau_ms*.001)))
         limit=self.carriage_speed*self.dt
         self.carriage_slew_samples+=int(np.count_nonzero(np.abs(raw)>limit))

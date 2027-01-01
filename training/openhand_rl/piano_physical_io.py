@@ -60,6 +60,9 @@ class PhysicalPlant(RealisticSpoolPiano):
         idx=max(0,len(self.sensor_fifo)-1-int(round(self.supply.local_encoder_delay_ms/(1000*self.dt))))
         s=self.sensor_fifo[idx];_,k=self._estimate()
         return float(s['qpos'][self.roll_q]),float(s['qvel'][self.roll_v]),self.moment(k),s['roll_tension'].copy()
+    def set_reaction_mode(self,enabled):
+        if type(enabled) is not bool:raise ValueError('invalid crossover mode')
+        self.reaction_mode_requested=enabled
     def sensor_frame(self):
         """Copy only explicit permitted channels from delayed sampled frame."""
         s=self.sensor_fifo[0];q=s['qpos'];v=s['qvel']
@@ -157,6 +160,9 @@ class EstimatedPiano(RealisticSpoolPiano):
         if (d is None and n is not None) or (d is not None and (d not in FINGERS or n not in self.notes)):
             raise ValueError('invalid desired digit/note')
         self._command('assignment',d,n)
+    def set_reaction_mode(self,enabled):
+        if type(enabled) is not bool:raise ValueError('invalid crossover mode')
+        self._command('reaction_mode',enabled)
     def inverse(self,d,target,pose=None):
         # R3 estimated FK projection; nominal independent kinematic model.
         return super().inverse(d,target,pose)
@@ -164,14 +170,15 @@ class EstimatedPiano(RealisticSpoolPiano):
 class StrictBridge(Bridge):
     """Receives only nominal CAD and physical port, no plant or truthful trace."""
     def step(self):
+        if getattr(self.p,"reaction_cross_only",False):self.p.set_reaction_mode(self.phase=="cross")
         self.p.ingest(self.advance(self.phase,dict(self.assign)))
 
-def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,clearance_guard=False,approach_guard=False,f_release_clearance_mm=0.,recovery_brake=0.,recovery_brake_horizon=.018,recovery_brake_cap_mm=3.,recovery_palm_brake=0.,predictive_handoff=False,**run_args):
+def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,clearance_guard=False,approach_guard=False,f_release_clearance_mm=0.,recovery_brake=0.,recovery_brake_horizon=.018,recovery_brake_cap_mm=3.,recovery_palm_brake=0.,predictive_handoff=False,handoff_advance=0.,cross_thumb_brake=0.,cross_pitch_brake=0.,inactive_prep=False,cross_pitch_residual=0.,inactive_index_prep=0.,recovery_pitch_residual=0.,trajectory_handoff=False,reaction_cross_only=False,**run_args):
     # Truth is retained by runner/evaluator, not stored on controller. The
     # closure is a transport adapter rather than a policy-visible observation.
     plant=evaluator.p
     def command(kind,*values):
-        methods={'digit':plant.set_digit,'palm':plant.set_palm,'pitch':plant.set_pitch,'assignment':plant.set_active_control}
+        methods={'digit':plant.set_digit,'palm':plant.set_palm,'pitch':plant.set_pitch,'assignment':plant.set_active_control,'reaction_mode':plant.set_reaction_mode}
         if kind not in methods:raise ValueError('unknown physical command')
         methods[kind](*values)
     def advance(phase,assign):
@@ -184,7 +191,7 @@ def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,cle
     excluded={'p','trace','cross','wrong','nonpad','inter','breach','peak','collisions','contact_faults'}
     controller.__dict__.update({k:v for k,v in evaluator.__dict__.items() if k not in excluded})
     controller.p=EstimatedPiano(plant.roll_net,nominal_spool,command,margin,thumb_margin)
-    controller.p.thumb_guard=thumb_guard;controller.p.approach_guard=bool(approach_guard);controller.p.f_release_clearance_mm=float(f_release_clearance_mm);controller.p.recovery_brake=float(recovery_brake);controller.p.recovery_brake_horizon=float(recovery_brake_horizon);controller.p.recovery_brake_cap_mm=float(recovery_brake_cap_mm);controller.p.recovery_palm_brake=float(recovery_palm_brake);controller.p.recovery_palm_brake_count=0;controller.p.recovery_palm_brake_max_m=0.;controller.p.recovery_brake_count=0;controller.p.recovery_brake_max_m=0.;controller.p.predictive_handoff=bool(predictive_handoff);controller.p.predictive_attempts=0;controller.p.predictive_accepts=0;controller.p.predictive_recovery_accepts=0
+    controller.p.reaction_cross_only=bool(reaction_cross_only);controller.p.cross_pitch_residual=float(cross_pitch_residual);controller.p.cross_pitch_residual_count=0;controller.p.cross_pitch_residual_max_rad=0.;controller.p.trajectory_handoff=bool(trajectory_handoff);controller.p.trajectory_attempts=0;controller.p.trajectory_accepts=0;controller.p.trajectory_cross_accepts=0;controller.p.trajectory_recovery_accepts=0;controller.p.recovery_pitch_residual=float(recovery_pitch_residual);controller.p.recovery_pitch_residual_count=0;controller.p.recovery_pitch_residual_max_rad=0.;controller.p.inactive_index_prep=float(inactive_index_prep);controller.p.inactive_index_prep_accepts=0;controller.p.inactive_index_prep_rejects=0;controller.p.inactive_prep=bool(inactive_prep);controller.p.inactive_prep_accepts=0;controller.p.inactive_prep_rejects=0;controller.p.cross_pitch_brake=float(cross_pitch_brake);controller.p.cross_pitch_brake_count=0;controller.p.cross_pitch_brake_max_rad=0.;controller.p.cross_thumb_brake=float(cross_thumb_brake);controller.p.cross_thumb_brake_count=0;controller.p.cross_thumb_brake_max_m=0.;controller.p.thumb_guard=thumb_guard;controller.p.approach_guard=bool(approach_guard);controller.p.f_release_clearance_mm=float(f_release_clearance_mm);controller.p.recovery_brake=float(recovery_brake);controller.p.recovery_brake_horizon=float(recovery_brake_horizon);controller.p.recovery_brake_cap_mm=float(recovery_brake_cap_mm);controller.p.recovery_palm_brake=float(recovery_palm_brake);controller.p.recovery_palm_brake_count=0;controller.p.recovery_palm_brake_max_m=0.;controller.p.recovery_brake_count=0;controller.p.recovery_brake_max_m=0.;controller.p.predictive_handoff=bool(predictive_handoff);controller.p.handoff_advance=float(handoff_advance);controller.p.advanced_handoff_count=0;controller.p.predictive_attempts=0;controller.p.predictive_accepts=0;controller.p.predictive_recovery_accepts=0
     controller.p.clearance_guard=bool(clearance_guard);controller.p.clearance_guard_count=0;controller.p.min_predicted_clearance=float("inf")
     controller.advance=advance
     controller.p.ingest(plant.sensor_frame())
@@ -194,7 +201,7 @@ def strict_run(evaluator,nominal_spool,margin,thumb_margin,thumb_guard=False,cle
         setattr(evaluator,k,getattr(controller,k))
     result=evaluator.evaluate(sequence=run_args.get('sequence',False))
     result['io_contract']=dict(schema='openhand.physical_io.v0.1',strict_high_level=True,
-        estimated_key_events=len(controller.p.events),estimated_model_independent=True,thumb_guard=bool(thumb_guard),approach_guard=bool(approach_guard),f_release_clearance_mm=float(f_release_clearance_mm),recovery_brake=float(recovery_brake),recovery_brake_horizon=float(recovery_brake_horizon),recovery_brake_cap_mm=float(recovery_brake_cap_mm),recovery_brake_count=controller.p.recovery_brake_count,recovery_palm_brake=float(recovery_palm_brake),recovery_palm_brake_count=controller.p.recovery_palm_brake_count,recovery_palm_brake_max_m=controller.p.recovery_palm_brake_max_m,recovery_brake_max_m=controller.p.recovery_brake_max_m,predictive_handoff=bool(predictive_handoff),predictive_attempts=controller.p.predictive_attempts,predictive_accepts=controller.p.predictive_accepts,predictive_recovery_accepts=controller.p.predictive_recovery_accepts,clearance_guard=bool(clearance_guard),clearance_guard_count=controller.p.clearance_guard_count,min_predicted_clearance_m=None if not np.isfinite(controller.p.min_predicted_clearance) else controller.p.min_predicted_clearance,
+        reaction_cross_only=bool(reaction_cross_only),cross_pitch_residual=float(cross_pitch_residual),cross_pitch_residual_count=controller.p.cross_pitch_residual_count,cross_pitch_residual_max_rad=controller.p.cross_pitch_residual_max_rad,trajectory_handoff=bool(trajectory_handoff),trajectory_attempts=controller.p.trajectory_attempts,trajectory_accepts=controller.p.trajectory_accepts,trajectory_cross_accepts=controller.p.trajectory_cross_accepts,trajectory_recovery_accepts=controller.p.trajectory_recovery_accepts,recovery_pitch_residual=float(recovery_pitch_residual),recovery_pitch_residual_count=controller.p.recovery_pitch_residual_count,recovery_pitch_residual_max_rad=controller.p.recovery_pitch_residual_max_rad,inactive_index_prep=float(inactive_index_prep),inactive_index_prep_accepts=controller.p.inactive_index_prep_accepts,inactive_index_prep_rejects=controller.p.inactive_index_prep_rejects,inactive_prep=bool(inactive_prep),inactive_prep_accepts=controller.p.inactive_prep_accepts,inactive_prep_rejects=controller.p.inactive_prep_rejects,cross_pitch_brake=float(cross_pitch_brake),cross_pitch_brake_count=controller.p.cross_pitch_brake_count,cross_pitch_brake_max_rad=controller.p.cross_pitch_brake_max_rad,cross_thumb_brake=float(cross_thumb_brake),cross_thumb_brake_count=controller.p.cross_thumb_brake_count,cross_thumb_brake_max_m=controller.p.cross_thumb_brake_max_m,estimated_key_events=len(controller.p.events),estimated_model_independent=True,thumb_guard=bool(thumb_guard),approach_guard=bool(approach_guard),f_release_clearance_mm=float(f_release_clearance_mm),recovery_brake=float(recovery_brake),recovery_brake_horizon=float(recovery_brake_horizon),recovery_brake_cap_mm=float(recovery_brake_cap_mm),recovery_brake_count=controller.p.recovery_brake_count,recovery_palm_brake=float(recovery_palm_brake),recovery_palm_brake_count=controller.p.recovery_palm_brake_count,recovery_palm_brake_max_m=controller.p.recovery_palm_brake_max_m,recovery_brake_max_m=controller.p.recovery_brake_max_m,predictive_handoff=bool(predictive_handoff),handoff_advance=float(handoff_advance),advanced_handoff_count=controller.p.advanced_handoff_count,predictive_attempts=controller.p.predictive_attempts,predictive_accepts=controller.p.predictive_accepts,predictive_recovery_accepts=controller.p.predictive_recovery_accepts,clearance_guard=bool(clearance_guard),clearance_guard_count=controller.p.clearance_guard_count,min_predicted_clearance_m=None if not np.isfinite(controller.p.min_predicted_clearance) else controller.p.min_predicted_clearance,
         range_clip_count=controller.p.range_clip_count,max_range_clip=controller.p.max_range_clip,
         limitations=['sensor availability assumed','roll & carriage actuator surrogates','simulated initialized posture, not measured homing','contact safety truth evaluator only','no camera estimator','hardware parameter calibration pending'])
     return result
