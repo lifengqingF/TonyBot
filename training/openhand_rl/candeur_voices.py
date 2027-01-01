@@ -19,6 +19,10 @@ SOFT = {"feather":(.175,.49,.010),"velvet":(.192,.53,.012),"evenK":(.160,.46,.00
 BLACK.update({k:(0.,g,e) for k,(_,g,e) in SOFT.items()})
 SOFT["feather30"] = SOFT["feather"]
 BLACK["feather30"] = (-.030,.49,.010)
+ARC = {"arcA":(.20,-.35),"arcB":(.27,-.48),"arcC":(.33,-.61)}
+for name in ARC:
+    SOFT[name] = SOFT["feather"]
+    BLACK[name] = (-.042,.49,.007)
 VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
 
 
@@ -65,6 +69,13 @@ def currents(driver,t):
     a[9:11] = [-.012,-.145]
     shift = ramp(t,.09,.62)
     a[11],a[17] = yaw*shift,-.143*shift
+    if driver.fan_shape in ARC:
+        if driver.spec.get("pose")!="arc":
+            raise ValueError("arc requires matched passive wrist")
+        if driver.task[0].midi==79:
+            a[11],a[17] = np.array(ARC[driver.fan_shape])*shift
+        else:
+            a[17] = -.054*shift
     a[7] = spread*shift
     support = 0.
     for i,c in enumerate(driver.task):
