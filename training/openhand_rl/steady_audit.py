@@ -20,7 +20,7 @@ def review(path):
     row = summarize(path)
     r = json.loads(path.read_text())["rows"][0]
     cfg = r["config"]
-    samples = cfg["observed_markers"]["survey"]
+    samples = cfg.get("observed_markers",{}).get("survey",[])
     expected = {(c["name"]+"_pad",c["midi"]) for c in r["task"]}
     wrong = [(i*.5,pad,int(key.split("_")[2])) for i,_,pad,key in r["contacts"]
              if key.startswith("piano_key_") and (pad,int(key.split("_")[2])) not in expected]

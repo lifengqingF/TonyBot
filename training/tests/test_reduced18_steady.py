@@ -53,3 +53,15 @@ def test_rail_endpoint_beyond_front_corner():
     assert tip_gap((5,13,14),lo,hi,6)==pytest.approx((-1,13+20**.5))
     assert tip_gap((5,5,5),lo,hi,6)==(-11,11)
     assert tip_gap((19,5,5),lo,hi,6)==(3,0)
+
+
+def test_rise_only_changes_little_pickup_before_hold():
+    def command(shape):
+        spec = dict(segment="entry13",shape=shape,pose="long")
+        d = NS(spec=spec,fan_shape=shape,feedback={},task=plan(spec),
+               bias=np.zeros(2),ready={0})
+        return v.currents(d,4.88)
+    old = command("glideH")
+    new = command("riseB")
+    assert new[6]!=pytest.approx(old[6])
+    assert np.allclose(np.delete(old,6),np.delete(new,6))

@@ -65,7 +65,9 @@ FLOAT13 = {"clear1":(1.29,.67,.08),"clear2":(1.31,.70,.087),
 ALIGN = {"lockA":(1.4,0.,0.),"lockB":(2.8,0.,0.),"lockC":(1.6,-.6,-.4)}
 FAST = {"aimA":(7.,0.,0.),"aimB":(11.,0.,0.),"aimC":(7.,-1.,-.7)}
 SAMPLE = {"trackA":(4.,0.,0.),"trackB":(6.,0.,0.),"trackC":(5.,-.45,-.35)}
-SOFTEN = {"glideG":(1.8,.198),"glideH":(2.8,.213),"glideI":(2.2,.158)}
+SOFTEN = {"glideG":1.8,"glideH":2.8,"glideI":2.2}
+PICKUP = {"riseA":.154,"riseB":.174,"riseC":.194}
+SOFTEN.update(dict.fromkeys(PICKUP,SOFTEN["glideH"]))
 SAMPLE.update(dict.fromkeys(SOFTEN,SAMPLE["trackB"]))
 FAST.update(SAMPLE)
 ALIGN.update(FAST)
@@ -174,9 +176,7 @@ def currents(driver,t):
             u += .017
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
         if driver.fan_shape in CALM and c.midi==79:
-            width = .175 if driver.fan_shape in SAMPLE else CALM[driver.fan_shape]
-            if driver.fan_shape in SOFTEN:
-                width = SOFTEN[driver.fan_shape][1]
+            width = CALM[driver.fan_shape]
             load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
             a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in SOFT and c.midi in (75,78):
@@ -302,7 +302,7 @@ def align(driver,t,a):
             x,y = xy+velocity*age
             target = 46.5-1.2*ramp(t,4.89,.10)
             if driver.fan_shape in SOFTEN:
-                offset = SOFTEN[driver.fan_shape][0]
+                offset = SOFTEN[driver.fan_shape]
                 target += offset*(ramp(t,4.77,.12)-ramp(t,8.44,.12))
             error = np.clip(target-x,-3.,6.)
             goal = .001*np.array(ALIGN[driver.fan_shape])*error
