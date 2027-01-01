@@ -7,6 +7,7 @@ class CableGuard(Brake):
     def __init__(self,mode,radius,calibrations):
         super().__init__(mode,radius,calibrations,"thumb14")
         self.lift = 0.
+        self.attack = (.092,.086)
         self.unload = (.032,-.030,-.060,-.040,.240,.135,.025)
 
     def observe_packet(self,packet):
@@ -25,7 +26,7 @@ class CableGuard(Brake):
         a[0] -= .067*self.lift*(ramp(u,.21,.10)-ramp(u,.58,.17))
         if 65 in self.ready:
             f = u-self.beat
-            delta = ramp(f,-.090,.073)-ramp(f,-.113,.09)
+            delta = ramp(f,-self.attack[0],self.attack[1])-ramp(f,-.113,.09)
             a[9] += .362*delta
             a[10] += .785*delta
             support = ramp(f,-.053,.067)-ramp(f,-.065,.067)

@@ -1,0 +1,70 @@
+{
+  "fitted-None": {
+    "wrist_pitch": {
+      "peak_motor_cable_mNm": 11.3495445,
+      "peak_parallel_load_N": 5.0018977,
+      "peak_loss_N": 0.22176550000000006,
+      "joint_cable_mNm": [
+        23.6305596
+      ],
+      "mean_pair_compression_range_mm": [
+        0.208317,
+        0.2084033
+      ],
+      "max_differential_compression_mm": 0.1641011
+    }
+  },
+  "pair-None": {
+    "wrist_pitch": {
+      "peak_motor_cable_mNm": 11.301345500000002,
+      "peak_parallel_load_N": 5.0011443,
+      "peak_loss_N": 0.22127909999999984,
+      "joint_cable_mNm": [
+        23.494502400000002
+      ],
+      "mean_pair_compression_range_mm": [
+        0.2082587,
+        0.20836155
+      ],
+      "max_differential_compression_mm": 0.1631563
+    },
+    "index_flex": {
+      "peak_motor_cable_mNm": 44.1103575,
+      "peak_parallel_load_N": 9.605114499999999,
+      "peak_loss_N": 0.5541302999999997,
+      "joint_cable_mNm": [
+        117.61725750000001,
+        58.808628750000004,
+        23.5234515
+      ],
+      "mean_pair_compression_range_mm": [
+        0.39767545000000004,
+        0.4001713
+      ],
+      "max_differential_compression_mm": 0.6534291999999999
+    }
+  },
+  "geometry": {
+    "min_radius_mm": [
+      66.56391645021088,
+      68.55707463859903
+    ],
+    "bend_rad": [
+      3.509931034182123,
+      3.686229692459195
+    ],
+    "upper_gap_mm": [
+      32.58608547578873,
+      38.273593707581554
+    ],
+    "fore_gap_mm": [
+      8.721414057055068,
+      10.963092423455658
+    ],
+    "bow_mm": [
+      83.7814798951149,
+      86.27911061048508
+    ]
+  },
+  "samples": 756
+}

@@ -18,13 +18,15 @@ def cubic(a,b,c,d):
     return u**3*a+3*u*u*t*b+3*u*t*t*c+t**3*d
 
 
-def evaluate(m,d,sign,offset=.028):
+def evaluate(m,d,sign,offset=.028,cassette=False):
     i,j = [m.joint(k).bodyid[0] for k in ("yaw","elbow_hinge")]
     shoulder = d.xpos[i]
     elbow = d.xpos[j]
     fore = d.xmat[j].reshape(3,3)
     upper = d.xmat[i].reshape(3,3)
     start = shoulder+np.array([sign*.030,-.110,0])
+    if cassette:
+        start = shoulder+np.array([sign*.005,-.110,-sign*.004])
     end = elbow+fore@np.array([.275,-sign*offset,sign*.012])
     side = -upper[:,1]*sign
 
@@ -77,7 +79,7 @@ def derivatives():
         yield values
 
 
-def check(source,offset=.028):
+def check(source,offset=.028,cassette=False):
     r = json.loads(source.read_text())["rows"][0]
     p,_ = bench(r["config"]["seed"] if "seed" in r["config"] else 20310300,42,.675,
                 support=fixture("bowden","reference").mount)
@@ -88,7 +90,7 @@ def check(source,offset=.028):
         d.qpos[q] = sample[4:]
         mj.mj_forward(m,d)
         for sign in (-1,1):
-            out.append(dict(ms=sample[0],sign=sign,**evaluate(m,d,sign,offset)))
+            out.append(dict(ms=sample[0],sign=sign,**evaluate(m,d,sign,offset,cassette)))
     return out
 
 
