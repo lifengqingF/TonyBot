@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -75,6 +75,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .settle_trace import ApproachTrace
         approach = ApproachTrace(p)
         d4 = ApproachTrace(p,62)
+    if wave:
+        from .settle_trace import ApproachTrace
+        if seat!="stock" or fixture.shape!="stage2" or beat!=900:
+            raise ValueError("touch needs stock stage2")
+        touch_index = ApproachTrace(p)
+        index_rows = []
+        config["wave"] = wave
     energy = None
     if getattr(fixture,"shape","").startswith("rollback"):
         from .semantic_rollback import Energy
@@ -194,7 +201,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 if hasattr(fixture,"mm"):
                     from .semantic_reel import ReelGuard
                     if fixture.shape in STOPS:
-                        ctrl = StagedStop(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                        from .semantic_touch import Touch
+                        ctrl = (Touch if wave else StagedStop)(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                        if wave:
+                            ctrl.wave = wave
                     elif approach is not None:
                         from .semantic_settle import Settle
                         ctrl = Settle(mode,radius,pipe.cal,fixture.mm,fixture.shape)
@@ -356,7 +366,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 d.ctrl[:] = foc.apply(i,drive)
                 if interlock:
                     audit.sample(i*500,drive,foc)
+            if wave and 3970<=i*.5<=4330:
+                touch_index.before(i)
+                shaft = float(d.joint("index_flex").qvel[0])
             p.step()
+            if wave and 3970<=i*.5<=4330:
+                touch_index.after(i)
+                point = touch_index.rows[-1]
+                index_rows.append([i*.5,shaft,point["line_mJ"],point["differential_mJ"],
+                                   point["rotor_mJ"],point["depth_mm"],point["force_N"]])
             if foc is not None:
                 d.ctrl[:] = accepted
             if stop_trace is not None:
@@ -417,6 +435,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         bad.update(foc.bad)
         if interlock:
             config["interlock"] = {**supervisor.report(),**audit.report()}
+    if wave:
+        config["index_touch"] = index_rows
     if stop_trace is not None:
         config["stop_window"] = stop_trace.rows
     if approach is not None:
