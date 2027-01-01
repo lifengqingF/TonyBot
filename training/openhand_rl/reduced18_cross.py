@@ -31,7 +31,7 @@ def trial(seed,mode,params,fault=None):
     opt.sitegroup[:] = 0
     drive,ctrl = Drive(m,d),Policy(mode,params)
     task = plan(mode)
-    end = task[-1][1]+.4 if task else .5
+    end = task[-1][1]+.70 if task else .5
     bad,contact,track,frames = set(),[],[],[]
     peak = limit = compression = cushion = 0.
     sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
@@ -141,7 +141,7 @@ if __name__=="__main__":
     a.add_argument("mode",choices=["home","middle","thumb","index","cross"])
     a.add_argument("--seed",type=int,required=True)
     a.add_argument("--count",type=int,default=1)
-    a.add_argument("--params",nargs=3,type=float,default=[.55,.127,.06])
+    a.add_argument("--params",nargs=3,type=float,default=[.55,.132,.06])
     a.add_argument("--fault",choices=["order","mixed","overlap"])
     args = a.parse_args()
     rows = []

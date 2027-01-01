@@ -63,7 +63,7 @@ def test_frozen_full_matrix():
     from pathlib import Path
     from openhand_rl.reduced18_train import digest
     base = Path(__file__).resolve().parents[1]
-    records = sorted((base/"artifacts/reduced18/full-cushion").glob("*.json"))
+    records = sorted((base/"artifacts/reduced18/full-hold").glob("*.json"))
     assert len(records)==15
     for i,path in enumerate(records):
         data = json.loads(path.read_text())
@@ -71,8 +71,8 @@ def test_frozen_full_matrix():
                      "reduced18_sight.py","reduced18_matrix.py"):
             assert data["sources"][name]==digest(base/"openhand_rl"/name)
         row = data["rows"][0]
-        assert row["config"]["seed"]==20292500+i
-        assert row["params"]==[.55,.127,.06]
+        assert row["config"]["seed"]==20292600+i
+        assert row["params"]==[.55,.132,.06]
         if data["fault"]:
             assert row["abort"]==2.1 and data["fault"] in row["faults"]
             assert not row["passed"] and row["ready"]==["middle"]
@@ -82,3 +82,10 @@ def test_frozen_full_matrix():
             assert row["penetration_mm"]<=1 and row["cushion_mm"]<=3.1
             assert [e["midi"] for e in row["events"]]==[64,64,65,65,67,67]
             assert row["sustained"]==(len(row["contacts"])==3)
+            assert row["sustained"] and row["drive"]["slack_steps"]==0
+            assert [s[2] for s in row["contacts"]]==["middle_pad","thumb_pad","index_pad"]
+            assert row["drive"]["amps"]<=.75 and row["drive"]["Nm"]<=.045
+            assert all(len(frame)==5 and all(s[1]==ms-20 for s in frame)
+                       for ms,frame in row["frames"])
+    cross = [json.loads(path.read_text())["rows"][0] for path in records[7:]]
+    assert len(cross)==8 and all(row["passed"] for row in cross)

@@ -6,8 +6,8 @@ MuJoCo OpenGL backend. The measurement camera always runs, independent of
 any optional viewer. No monitor or remote service is involved.
 
 ```
-python -m openhand_rl.reduced18_matrix replay --workers 3
-python -m openhand_rl.reduced18_cross one.json cross --seed 20292107
+python -m openhand_rl.reduced18_matrix replay --workers 3 --seed 20292600 --count 8
+python -m openhand_rl.reduced18_cross one.json cross --seed 20292607
 python -m pytest -q tests/test_reduced18_full.py
 ```
 
@@ -79,7 +79,7 @@ as well. full-v1 contains initial records and partial writes when a NumPy
 boolean could not be serialized. full-replay reruns the same seeds with the
 output conversion corrected. Only complete records count.
 
-At the initial full-replay settings (seeds 20292100–112), home passed and
+At revision 53268b2 with the initial full-replay settings (seeds 20292100–112), home passed and
 two of three isolated presses passed. E4 held 135.5 ms. All three association
 faults aborted at 2.1 s after E4 with no F4 or G4. Fresh crossings 20292107–112
 passed 6/6 for events and physical gates, 0/6 sustained. Next tune the current
@@ -87,7 +87,7 @@ profile to soften bottom impact and retest on new seeds.
 
 ## Larger ordinary pads · experimental contact sensitivity
 
-Manual middle-finger development reused 20292200–20292202. full-s1..3 varied
+Reproduce this section at 0c66c24. Manual middle-finger development reused 20292200–20292202. full-s1..3 varied
 the ramp and support current. s4 increased arm damping, s5–6 increased finger
 damping, s7 added a late current pulse. None reliably removed gaps. s8 used
 softer 5 mm pads and failed nonpad contact. s9–10 increased radius to 6.5 mm
@@ -107,7 +107,7 @@ as contact sensitivity only. Prefer less penetration before claiming a design.
 
 ## Passive pad backing
 
-At this revision each tip has a passive slide along local Z, nominal 3 mm
+At b3091b1 each tip has a passive slide along local Z, nominal 3 mm
 stroke, 800 N/m spring and 3 N s/m damping. No motor or feedback channel
 was added. Pad contact priority 1, solref 0.003 1, solimp 0.55 0.70 0.001.
 Reject solver penetration above 1 mm or backing movement above 3.1 mm.
@@ -118,6 +118,34 @@ visual permission. full-p1..8 preserve the development screens on seeds
 Run python -m openhand_rl.reduced18_matrix cushion --seed 20292500 --count 8 --workers 3
 with .55 .127 .06. full-cushion retained 3/3 isolated passes and three
 correctly aborted performances. All eight crossings failed because the thumb
-touched F4 again after G4, 4.882–4.918 s at contact start or end. Two missed
+touched F4 again after G4, 4.882–4.920 s at contact start or end. Two missed
 timing. No additional key event. Peak numerical penetration under 0.78 mm.
 Next maintain thumb clearance through recovery and test a longer end window.
+
+## Current recovery policy · full-hold
+
+The commands at the top reproduce this revision. The index group retains
+an extra −0.045 A of thumb lift from the final stroke to the end. Ordinary
+stroke lead changed from 127 to 132 ms. Observe through 700 ms after the last
+scheduled onset, 300 ms longer than the preceding trials. Policy SHA-256
+849b0598a85840e88d73afe843f0e37ce2c5ddbe50da4e6456e553cab49a0dc0
+(LF normalized). Deterministic, no hidden-state training or weight files.
+
+Full-hold seeds 20292600–614 are separate from development. Home passed.
+Isolated E4, F4, G4 3/3, all sustained. All three invalid batches at 2.1 s
+latched abort, only E4 registered.
+All three count as musical failures. Fresh 20292607–614 crossings 8/8
+for event and physical gates, 8/8 for uninterrupted contact. 24 on/off
+pairs. Holds 151–176 ms, peak event error 13 ms, peak force 1.535 N or
+less, peak slide displacement 1.238 mm, solver overlap under 0.8 mm.
+Thumb pad centre passed about 14.7 mm below the distal index link centre.
+Peak 0.6955 A, 0.04173 Nm, 31.05 rad/s, 3.88 V. Tendon range 0.28–9.18 N.
+All at 2 s per beat. No instability or sampled slack in these eight runs.
+
+This is a three-note controlled simulation with opaque coloured markers,
+fixed clock, idealized mechanics and limited fixture variation. A 5 mm thumb
+pad and 6.5 mm ordinary pads use uncalibrated compliance. Marker pigment
+recognition cannot establish real-world identity robustness. No evidence yet
+for full-octave acceptance, fast playing, varying camera placement, physical
+joint force sensors or real motor safety. Next reproduce independently,
+then vary support and measure pad force/displacement before extrapolating.

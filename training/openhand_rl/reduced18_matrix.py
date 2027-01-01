@@ -14,9 +14,9 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--workers",type=int,default=2)
-    parser.add_argument("--seed",type=int,default=20292100)
-    parser.add_argument("--count",type=int,default=6)
-    parser.add_argument("--params",type=float,nargs=3,default=[.55,.127,.06])
+    parser.add_argument("--seed",type=int,default=20292600)
+    parser.add_argument("--count",type=int,default=8)
+    parser.add_argument("--params",type=float,nargs=3,default=[.55,.132,.06])
     args = parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
     jobs = []
