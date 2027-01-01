@@ -13,6 +13,8 @@ BRACE = {"brace1":(.043,.04),"brace2":(.085,.08),"brace3":(.12,.105)}
 CHARGE = {"fillA":.06,"fillB":.096,"fillC":.134}
 PAUSES = {"gap0":0.,"gap30":.030,"gap60":.060,"gap90":.090}
 REARM = {"reset5":.005,"reset12":.012,"reset19":.019,"reset26":.026}
+RESTRIKE = {"rise1":.033,"rise2":.038,"rise3":.043,"rise4":.048}
+REARM.update(RESTRIKE)
 PAUSES.update(REARM)
 BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
@@ -41,6 +43,7 @@ def plan(segment):
 class Fan:
     def __init__(self,driver,shape):
         self.yaw,offset = PROFILES[shape]
+        self.restrike = shape in RESTRIKE
         self.rearm = shape in REARM
         self.pause = PAUSES.get(shape,0.)
         self.load = CHARGE.get(shape,.096 if shape in PAUSES else 0.)
@@ -119,7 +122,7 @@ class Fan:
                 if i:
                     u += .034
                 elif len(ctrl.task)>1 and ctrl.task[-1].bar==2:
-                    end += .034
+                    end += .028 if self.restrike else .034
             if self.brace and c.name=="little":
                 pinky = max(pinky,ramp(u,-.137,.084)-ramp(end,.02,.15))
             if c.name=="thumb":
@@ -150,6 +153,9 @@ class Fan:
                         rise = ramp(x,-.180,.165)
                     if i and c.name=="little":
                         rise = ramp(u,-.052+self.pause,.060)
+                        if self.restrike:
+                            rise = ramp(u,-.052+self.pause,.032)
+                            a[j] += .119*(rise-ramp(u,.070,.090))
                     else:
                         boost = .038 if c.name=="index" else self.load
                         a[j] += boost*(ramp(u,-.096,.063)-ramp(u,.036,.089))
