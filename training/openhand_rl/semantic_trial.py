@@ -10,8 +10,11 @@ from .semantic_provider import calibration,cameras,RGB,Direct
 
 
 class Pipeline:
-    def __init__(self,m,d,opt,kind,seed,optical=None):
+    def __init__(self,m,d,opt,kind,seed,optical=None,*,centered=False):
         self.cams = cameras(m)
+        if centered:
+            for cam in self.cams:
+                cam.lookat[0] = 0.0
         self.cal = calibration(m,d,self.cams,opt)
         self.kind = kind
         self.optics = None

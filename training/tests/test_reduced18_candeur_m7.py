@@ -28,3 +28,18 @@ def test_no_prepermission_or_other_axis_change():
         if idx in (8,12):
             expected[6] = -.075
         np.testing.assert_allclose(command("deep",idx)-command(None,idx),expected,atol=1e-10)
+
+
+def test_second_system_cues_and_registration():
+    isolated = plan(dict(policy="lead",start=5,count=29))
+    joined = plan(dict(policy="lead",start=1,count=61,centered=True))
+    assert [c.midi for c in isolated] == (
+        [79,77,76,74]*2+[77,76,74,72]*2+[71,69,72,71,74,72,71,69]+[67,71,72,74,67])
+    assert [c.name for c in isolated[16:19]] == ["middle","index","ring"]
+    assert isolated[-1].on==pytest.approx(.55+28*.9)
+    for c,d in zip(isolated,joined[32:],strict=True):
+        assert (c.midi,c.name)==(d.midi,d.name)
+        assert d.on-c.on==pytest.approx(28.8)
+        assert d.column-c.column==pytest.approx(25*26.95/23.5)
+    with pytest.raises(ValueError):
+        plan(dict(policy="lead",start=5,count=30))

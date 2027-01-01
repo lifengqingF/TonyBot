@@ -39,6 +39,8 @@ def plan(spec):
             n = midi(event["pitch"])
             finger = event["printed"] or event["inferred"]
             column = -83.+26.95*("CDEFGAB".index(event["pitch"][0])+7*(int(event["pitch"][-1])-5))
+            if spec.get("centered"):
+                column += 25*26.95/23.5
             if second:
                 column -= 3*26.95
             eighth = 8*(bar["measure"]-start)+2*(event["beat"]-1)
@@ -136,6 +138,8 @@ class Opening:
             if stamp in (7540,14720) and stamp-40 in self.history and self.offset==0:
                 velocity = (x-self.history[stamp-40])/40
                 pred = x+velocity*(ms-stamp+40)
+                if self.spec.get("centered"):
+                    pred -= 25*26.95/23.5
                 if stamp==7540:
                     self.brake = float(np.clip((pred-109)*.0025,0,.028))
                 self.feedback[stamp] = (ms,x,velocity,pred)
@@ -231,6 +235,8 @@ class Opening:
             a[11] += .64*ramp(v,-.725,.125)-.235*ramp(v,-.32,.17)+.035*ramp(v,.16,.27)
             a[17] += .10*ramp(v,-.46,.12)-.53*ramp(v,-.41,.31)
             a[10] -= .045*ramp(v,-.66,.38)
+            if self.spec.get("centered"):
+                a[11] -= .065*(ramp(v,-.72,.13)-ramp(v,-.23,.21))
             a[3] += .035*(ramp(v,-.17,.084)-ramp(v,.14,.14))
         for i,c in enumerate(self.task):
             u = t-c.on
@@ -280,10 +286,12 @@ def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,seed,base,delay,rail,count,policy,start,setback,touch = job
+    out,seed,base,delay,rail,count,policy,start,setback,touch,centered = job
     spec = dict(count=count,policy=policy,start=start)
     if setback is not None:
         spec["setback_mm"] = setback
+    if centered:
+        spec["centered"] = True
     if touch:
         spec["touch"] = touch
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
@@ -311,10 +319,11 @@ if __name__=="__main__":
     parser.add_argument("--start",type=int,choices=[1,2,3,4,5],default=1)
     parser.add_argument("--setback-mm",nargs="+",type=float,default=[None])
     parser.add_argument("--touch",nargs="+",choices=["stock",*TOUCH],default=["stock"])
+    parser.add_argument("--centered",action="store_true")
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape)
+    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape,args.centered)
             for shape in args.touch for b in args.setback_mm for s in args.seed
             for n in args.count for w in args.policy]
     with ProcessPoolExecutor(max_workers=5) as pool:

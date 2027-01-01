@@ -219,7 +219,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if not (semantic in ("direct","rgb") and spacing and lead and dual and beat in (800,900)
                 and not rig and loss is None and fault in (None,"mixed","missing","ambiguous")):
             raise ValueError("unsupported semantic fixture")
-        pipe = Pipeline(m,d,opt,semantic,seed,optical)
+        pipe = Pipeline(m,d,opt,semantic,seed,optical,centered=bool(piece and piece.get("centered")))
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
         if braking:
             from .semantic_brake_control import Brake
