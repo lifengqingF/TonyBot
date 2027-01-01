@@ -1,0 +1,194 @@
+{
+  "left-drill-phrase-early2-20313210-reference.json": {
+    "seed": 20313210,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      true,
+      true
+    ],
+    "faults": [
+      [],
+      []
+    ]
+  },
+  "left-drill-phrase-early2-20313210-stackHi.json": {
+    "seed": 20313210,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      true,
+      true
+    ],
+    "faults": [
+      [],
+      []
+    ]
+  },
+  "left-drill-phrase-early2-20313211-reference.json": {
+    "seed": 20313211,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      true,
+      true
+    ],
+    "faults": [
+      [],
+      []
+    ]
+  },
+  "left-drill-phrase-early2-20313211-stackHi.json": {
+    "seed": 20313211,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      true,
+      true
+    ],
+    "faults": [
+      [],
+      []
+    ]
+  },
+  "left-drill-phrase-early2-20313300-reference.json": {
+    "seed": 20313300,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      false,
+      false
+    ],
+    "faults": [
+      [
+        "hold",
+        "timing"
+      ],
+      [
+        "hold",
+        "timing"
+      ]
+    ]
+  },
+  "left-drill-phrase-early2-20313300-stackHi.json": {
+    "seed": 20313300,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      false,
+      false
+    ],
+    "faults": [
+      [
+        "hold",
+        "timing"
+      ],
+      [
+        "hold",
+        "timing"
+      ]
+    ]
+  },
+  "left-drill-phrase-early2-20313301-reference.json": {
+    "seed": 20313301,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      false,
+      false
+    ],
+    "faults": [
+      [
+        "hold",
+        "timing"
+      ],
+      [
+        "hold",
+        "timing"
+      ]
+    ]
+  },
+  "left-drill-phrase-early2-20313301-stackHi.json": {
+    "seed": 20313301,
+    "counts": [
+      40,
+      40
+    ],
+    "key_match": true,
+    "worst_delta_ms": 0.0,
+    "spans": [
+      20,
+      20
+    ],
+    "strict": [
+      false,
+      false
+    ],
+    "faults": [
+      [
+        "hold",
+        "timing"
+      ],
+      [
+        "hold",
+        "timing"
+      ]
+    ]
+  }
+}
