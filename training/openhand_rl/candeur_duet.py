@@ -15,7 +15,32 @@ class Attack(Cue):
     bar: int
 
 
+LH_SCORE = SCORE.with_name("la_candeur_lh_v1.json")
+
+
+def left17():
+    from .piano import piano_geometry
+    # One fixed installation. Physical C4 at the centre, E4 to its right.
+    keys = {k.midi:k for k in piano_geometry(45,76)}
+    bar = json.loads(LH_SCORE.read_text(encoding="utf8"))["bars"][16]
+    notes,rest = bar["events"][:2],bar["events"][2]
+    if bar["measure"]!=17 or rest["pitch"]!="rest" or rest["beat"]!=3 or rest["duration8"]!=4:
+        raise ValueError("unexpected second ending")
+    actions = []
+    for event in notes:
+        key = midi(event["pitch"])
+        x = keys[key].x_m*1000
+        # Canonical projected column relative to the surveyed centre white key.
+        column = -83+26.95*((25-x)/23.5+2)
+        digit = FINGERS[(event["printed"] or event["inferred"])-1]
+        actions.append(Attack(key,digit,1.35+1.8*(event["beat"]-1),column,
+                              .9*event["duration8"],17))
+    return tuple(sorted(actions,key=lambda c:c.column))
+
+
 def plan(spec):
+    if spec["segment"]=="lh17":
+        return left17()
     bars = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"]
     first,last = {"chord":(10,10),"line":(9,9),"phrase":(9,12)}[spec["segment"]]
     cues = []
@@ -454,7 +479,7 @@ def run(job):
     out,segment,seed,base,shape,pad,*options = job
     delay = 20 if base=="reference" else 40
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
-    if options and options[0]:
+    if segment=="lh17" or (options and options[0]):
         spec["mirror"] = True
     if pad!=100:
         spec["pad_percent"] = pad
@@ -465,7 +490,7 @@ def run(job):
     row["mode"] = "la_candeur_duet"
     tag = "" if pad==100 else f"pad{pad}-"
     if spec.get("mirror"):
-        tag = "left-drill-"+tag
+        tag = ("left-score-" if segment=="lh17" else "left-drill-")+tag
     with (out/f"{tag}{segment}-{shape}-{seed}-{base}.json").open("x") as f:
         json.dump(dict(rows=[row],sources={p.name:digest(p) for p in SCORE.parent.glob("*.py")}),
                   f,allow_nan=False,separators=(",",":"))
@@ -476,7 +501,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])

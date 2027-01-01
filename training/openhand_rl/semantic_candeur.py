@@ -77,11 +77,16 @@ def keyboard(seed,radius,cap,support,spec):
             rig = reflect_rig(rig)
         return rig
     second = spec.get("start",1)==2
-    p = Piano(33 if left else 60,64 if left else (101 if second else 91),PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
+    score_left = spec.get("segment")=="lh17"
+    if score_left and not left:
+        raise ValueError("LH score needs reflected assembly")
+    bounds = (45,76) if score_left else (33,64) if left else (60,101 if second else 91)
+    p = Piano(*bounds,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
     p.reset(0)
-    assert abs(p.geometry[48 if left else (81 if second else 76)].x_m)<1e-8
+    assert abs(p.geometry[60 if score_left else 48 if left else (81 if second else 76)].x_m)<1e-8
+    source = SCORE.with_name("la_candeur_lh_v1.json") if score_left else SCORE
     return p,dict(seed=seed,down=down,yaw_mm=radius,cap_A=cap,**cfg,piece=spec,
-                  score_sha256=hashlib.sha256(SCORE.read_text(encoding="utf-8-sig").encode()).hexdigest())
+                  score_sha256=hashlib.sha256(source.read_text(encoding="utf-8-sig").encode()).hexdigest())
 
 
 def release_audit(task,events,contacts):

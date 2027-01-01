@@ -1,0 +1,1345 @@
+{
+  "version": 1,
+  "work": "F. Burgmüller, Op.100 No.1 La Candeur",
+  "edition": "Paris, Benoît aîné [1851], plate 410 B, BnF, IMSLP 888592, PDF p.3 printed p.2",
+  "url": "https://s9.imslp.org/files/imglnks/usimg/3/3f/IMSLP888592-PMLP7983-burgmuller_25_etudes_op.100.pdf",
+  "sha256": "253d9fdf707ca543804c1575b9c0d51544c9ff8fe2e34d78dabc08d5f0a68515",
+  "meter": "4/4",
+  "quarter_bpm": 152,
+  "play_order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "hand": "LH",
+  "order": "Within each attack pitches ascend. Finger numbers are anatomical. Clefs apply from the event onward.",
+  "bars": [
+    {
+      "measure": 1,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 2,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "A3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 3,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": "start"
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": "start"
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": "start"
+        }
+      ]
+    },
+    {
+      "measure": 4,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": "stop"
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": "stop"
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": "stop"
+        }
+      ]
+    },
+    {
+      "measure": 5,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "B2",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 6,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 7,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "D3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F#3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 8,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 4,
+          "tie": "start"
+        },
+        {
+          "beat": 1.0,
+          "pitch": "B3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": "start"
+        },
+        {
+          "beat": 3.0,
+          "pitch": "G3",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 4,
+          "tie": "stop"
+        },
+        {
+          "beat": 3.0,
+          "pitch": "B3",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": "stop"
+        },
+        {
+          "beat": 4.0,
+          "pitch": "rest",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 9,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.5,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 2.5,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 10,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.5,
+          "pitch": "A3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 4,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 2.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 2,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "E4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 2,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 11,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.5,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 2.5,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 12,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.5,
+          "pitch": "A3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 4,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "B3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 2.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "D4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 2,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "E4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 2,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 13,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "A3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "A3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 14,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 15,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "F3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "F3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 16,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.5,
+          "pitch": "E4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "F4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 2.5,
+          "pitch": "G4",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C4",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "rest",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 17,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 4,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "rest",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 18,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": 2,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "Ab4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "Ab4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 19,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": 3,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G4",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": 1,
+          "inferred": null,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 20,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "Ab4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "F4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "Ab4",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 21,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C4",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "E4",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 1.0,
+          "pitch": "G4",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 2,
+          "clef": "treble",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        },
+        {
+          "beat": 2.0,
+          "pitch": "rest",
+          "duration8": 2,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "treble",
+          "printed": null,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": 5,
+          "inferred": null,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "E3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "F3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": null
+        }
+      ]
+    },
+    {
+      "measure": 22,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 4,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.0,
+          "pitch": "C3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 3.5,
+          "pitch": "E3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 3,
+          "tie": null
+        },
+        {
+          "beat": 4.0,
+          "pitch": "F3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 2,
+          "tie": null
+        },
+        {
+          "beat": 4.5,
+          "pitch": "G3",
+          "duration8": 1,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": "start"
+        }
+      ]
+    },
+    {
+      "measure": 23,
+      "events": [
+        {
+          "beat": 1.0,
+          "pitch": "C3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 0,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 5,
+          "tie": null
+        },
+        {
+          "beat": 1,
+          "pitch": "G3",
+          "duration8": 8,
+          "voice": 1,
+          "chord_order": 1,
+          "clef": "bass",
+          "printed": null,
+          "inferred": 1,
+          "tie": "stop"
+        }
+      ]
+    }
+  ]
+}

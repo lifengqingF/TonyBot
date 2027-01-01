@@ -53,7 +53,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     left = bool(piece and piece.get("mirror"))
     if left:
         from .hand_mirror import drill,canonical_rays,currents
-        if not (duet and piece["segment"] in ("phrase","chord","line") and semantic=="direct" and not optical and rail and piece.get("centered")):
+        if not (duet and piece["segment"] in ("phrase","chord","line","lh17") and semantic=="direct" and not optical and rail and piece.get("centered")):
             raise ValueError("unsupported mirror drill")
     if piece:
         from .semantic_candeur import keyboard,Opening,plan,release_audit
@@ -203,6 +203,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     excursions = np.zeros(m.nu)
     clipped = 0
     end = task[-1].on+.70+(task[-1].hold if duet else 0.)
+    if left and piece["segment"]=="lh17":
+        end = task[-1].on+7.2  # include the entire second-ending rest
     if piece and task[-1].midi==67 and len(task)+8*(piece["start"]-1) in (61,122):
         end = task[-1].on+3.6  # last quarter plus quarter rest, detached release unchanged
     e4 = next((c.on for c in task if c.midi==64),None)
@@ -240,7 +242,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             from .semantic_provider import Direct
             rays = canonical_rays(pipe.cal)
             pipe.provider = Direct(m,rays,seed,groups=opt.geomgroup,noise=pipe.sigma)
-            config["mirror_drill"] = dict(polarity=[1]*18,canonical_image_flip=True,
+            config["left_score" if piece["segment"]=="lh17" else "mirror_drill"] = dict(polarity=[1]*18,canonical_image_flip=True,
                                           sampling_rays=[asdict(c) for c in rays])
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
         if braking:
@@ -286,7 +288,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 pipe.receiver = receiver
                 pipe.marks = {}
         assert ctrl.task==task
-        if left:
+        if left and piece["segment"]!="lh17":
             task = drill(task)
         config["witness"] = []
     elif dual:
@@ -401,7 +403,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if i%2==0:
                 request = ctrl.command(i//2)
                 if left:
-                    request = currents(request,config["mirror_drill"]["polarity"])
+                    request = currents(request,config["left_score" if piece["segment"]=="lh17" else "mirror_drill"]["polarity"])
                 if seat:
                     request = request.copy()
                     request[10] += trim(seat)
