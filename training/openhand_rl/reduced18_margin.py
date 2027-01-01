@@ -511,7 +511,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config['semantic'] = pipe.finish()
     if piece:
         config["permissions"] = ctrl.permissions
-        if piece["policy"]=="track":
+        if piece["policy"] in ("track","lead"):
             config["capture_feedback"] = ctrl.feedback
         late = release_audit(task,p.events,contact)
         for cue in task:
