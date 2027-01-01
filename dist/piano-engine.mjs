@@ -46,6 +46,15 @@ export function createPianoSim(M,xml,manifest,drive=null){
   }
   return states;
  }
- return {keys,probes,drive,dt:model.opt.timestep,advance,get states(){return states},get events(){return events},get time(){return data.time},nv:model.nv,
+ // Copy live MuJoCo geometry only when an observer requests a frame.
+ const pads=[...probes.values()].map(p=>M.mj_name2id(model,M.mjtObj.mjOBJ_GEOM.value,p.pad_geom_name));
+ function cameraFrame(){
+  const item=id=>({xyz:Array.from(data.geom_xpos.subarray(id*3,id*3+3)),
+   rotation:Array.from(data.geom_xmat.subarray(id*9,id*9+9)),
+   size:Array.from(model.geom_size.subarray(id*3,id*3+3))});
+  return {time_s:data.time,keys:keys.map((key,i)=>({white:key.white,pressed:states[i].pressed,
+   midi:key.midi,parts:key.surface_geom_ids.map(item)})),pads:pads.map(item)};
+ }
+ return {keys,probes,drive,cameraFrame,dt:model.opt.timestep,advance,get states(){return states},get events(){return events},get time(){return data.time},nv:model.nv,
    close(){buffer.delete();data.delete();model.delete();}};
 }

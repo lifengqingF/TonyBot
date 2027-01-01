@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TonyBot · 2804 接触监视器</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:3vw;color:#edf5f3;background:#0b151d;font:16px system-ui}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between}
+h1{font-size:clamp(20px,3vw,32px);margin:.45em 0}a,small{color:#74dcc7}p{color:#abc2cb;line-height:1.6}
+canvas,video{width:100%;border-radius:14px;background:#10222c;display:block;margin:14px 0}video[hidden]{display:none}
+button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #395663;padding:10px 15px;background:#18303e;border-radius:8px}
+button:disabled{opacity:.5}#sample{background:#79ead2;color:#0c252a;font-weight:650}
+#record{color:#ffb190}output{font-variant-numeric:tabular-nums}footer{margin:18px 0}a{margin-right:14px}
+</style>
+<header><div><small>TONYBOT / 2804 · LOCAL</small><h1>键盘接触监视器</h1></div><a href="piano.html?mode=2804">返回参数实验台</a></header>
+<p>实时 MuJoCo 五探针实验 · 非 R5 训练流。声音来自实际按键事件。仅录制模拟画面和合成键音，不使用麦克风。</p>
+<nav><select id="camera" aria-label="机位"><option>斜俯视</option><option>正视</option></select>
+<button disabled id="audio">开启监听</button><button disabled id="tap">单键轻触</button>
+<button disabled id="record">开始录制</button><button disabled id="sample">录制 3 秒单键测试</button></nav>
+<canvas id="view" width="1080" height="540" aria-label="模拟键盘实时机位"></canvas>
+<output id="status" role="status">加载物理模型…</output>
+<footer><a id="save" hidden>下载录像</a><a id="events" hidden>下载事件 JSON</a></footer>
+<video id="player" controls hidden playsinline></video>
+<script type="module" src="monitor.mjs"></script></html>

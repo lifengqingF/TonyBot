@@ -75,3 +75,24 @@ Both read `dist/drive2804.json`. The assumed 12 V, 0.06 Nm/A, effective 5 ohm,
 are exploratory. Measure the actual winding, spool and line before sizing hardware.
 The simplified torque-speed envelope omits switching and phase dynamics.
 Neither simulator includes long-term nylon creep or fatigue.
+
+## Local contact monitor
+
+Run `node monitor-server.mjs` or double-click `Start-TonyBot-Monitor.cmd` on
+Windows with Node 24 installed. Open http://127.0.0.1:8765/monitor.html in
+a Chromium browser. Keep this tab visible while recording. Ctrl+C stops the
+loopback-only server. Do not run another service on that port simultaneously.
+
+Choose a view and click **录制 3 秒单键测试** to record a single physical probe
+command. For longer sessions click **开始录制**, use **单键轻触** and then
+**停止录制**. Recordings stop on tab hide or at 120 seconds. The server stores
+unique WebM files in runs/monitor. The download links retain the last clip and
+a JSON event log until another capture or reload. No microphone is requested.
+
+This separate browser experiment projects live MuJoCo key and pad geometry
+from the five-probe 2804 model onto a canvas. It uses the existing piano audio
+monitor only on measured key threshold events. No planned notes or prerecorded
+scale feed the recorder. MediaRecorder uses wall time and JSON uses simulation
+time. Rendering stalls can introduce timing differences. Native R5 camera
+transport and the reduced 18-motor mechanical experiment are separate.
+Run `node test-monitor.mjs` to check motion and physical event gating.
