@@ -141,7 +141,7 @@ def currents(driver,t):
                 if driver.fan_shape in TUNE:
                     pull -= .40*(ramp(t,1.75,.45)-ramp(t,2.79,.45))
             tm,y = getattr(driver,"depth_reading",(-1000,0.))
-            if 0<=t*1000-tm<=(60 if driver.fan_shape in TUNE else 46):
+            if 0<=t*1000-tm<=46:
                 # Brake the return towards the surveyed rear target.
                 target = 76.-27.*pull
                 trim = np.clip((y-target)*.006,-.085,.085)
