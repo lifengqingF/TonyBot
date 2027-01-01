@@ -44,6 +44,8 @@ def branch(parent,source,policy,ms,n,name,hold):
     start = dict(detect_ms=ms,trusted_ms=ctrl.visual.stamp,received_ms=ctrl.visual.last,
                  depth_mm=depth,speed_mm_s=1000*p.velocity_m_s(n),
                  force_N=p._contact[n],prior_A=before.tolist(),**energy(p,name))
+    from .semantic_passive import Meter
+    meter = Meter(p.model,name)
     first_change = turn = separation = None
     worst = 0.
     active = bool(d.ncon)
@@ -63,7 +65,9 @@ def branch(parent,source,policy,ms,n,name,hold):
         if first_change is None and np.max(abs(before-d.ctrl))>1e-9:
             first_change = ms+i*.5
             start["changed_A"] = d.ctrl.tolist()
+        meter.sample(d)
         p.step()
+        meter.finish_step(d)
         now = ms+.5*(i+1)
         h = p.depth_m(n)*1000
         if h>peak:
@@ -101,13 +105,15 @@ def branch(parent,source,policy,ms,n,name,hold):
     return dict(**start,changed_ms=first_change,peak_mm=peak,peak_ms=peak_ms,
                 travel_mm=peak-depth,reverse_ms=turn,rebound_mm_s=low,
                 separated_ms=separation,contact_starts_ms=contacts,events=p.events,
-                max_N=worst,drive=motor.peak,faults=sorted(faults),
+                unload=meter.read(),max_N=worst,drive=motor.peak,faults=sorted(faults),
                 quiet=not p.events,clean=not (contacts or p.events or faults))
 
 
 def sweep(job):
-    directory,seed,profile,n,lo,hi,hold,fixture = job
-    p,cfg = bench(seed,42,.675,support=FIXTURES[fixture].mount)
+    directory,seed,profile,n,lo,hi,hold,fixture,*extra = job
+    from .semantic_passive import hardware,Meter
+    design = extra[0] if extra else "stock"
+    p,cfg = bench(seed,42,.675,support=hardware(fixture,design).mount)
     m,d = p.model,p.data
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
@@ -116,6 +122,7 @@ def sweep(job):
     drive = LimitedDrive(m,d,42,.675)
     cue = next(c for c in ctrl.task if c.midi==n)
     beat = round(1000*cue.on)
+    loading = Meter(m,cue.name)
     rows = []
     first = None
     pending = None
@@ -128,18 +135,23 @@ def sweep(job):
             rows.append(branch(p,drive,ctrl,ms,n,cue.name,hold))
         cmd = ctrl.command(ms)
         for j in range(2):
+            measure = ms>=beat-160 and not any(e['midi']==n for e in p.events)
+            if measure:
+                loading.sample(d)
             drive.apply(cmd)
             p.step()
+            if measure:
+                loading.finish_step(d)
             if p._contact[n]>0 and first is None:
                 first = ms+.5*(j+1)
     if ctrl.abort is not None or not any(e["midi"]==n for e in p.events):
-        raise ValueError("no valid nominal onset")
-    payload = dict(profile=profile,fixture=fixture,seed=seed,config=cfg,midi=n,
+        cfg["failed_onset"] = True
+    payload = dict(design=design,load=loading.read(),profile=profile,fixture=fixture,seed=seed,config=cfg,midi=n,
                    beat_ms=beat,press_mm=p.params.press_mm,horizon_ms=hold,
                    nominal_contact_ms=first,nominal_events=p.events,rows=rows,
                    hashes={f.name:digest(f) for f in Path(__file__).parent.glob("*.py")
                            if f.name.startswith(("semantic","reduced18","piano."))})
-    path = directory/f"{profile}-{n}-{lo}.json"
+    path = directory/f"{design}-{profile}-{n}-{lo}.json"
     path.write_text(json.dumps(payload,allow_nan=False))
     return path.name,len(rows),sum(r["quiet"] for r in rows)
 

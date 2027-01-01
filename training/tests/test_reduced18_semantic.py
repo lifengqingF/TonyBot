@@ -187,3 +187,36 @@ def test_brake_is_local(pose):
     assert not np.allclose(response("original",520),response("thumb14",520))
     for ms in (580,1400):
         np.testing.assert_array_equal(response("original",ms),response("thumb14",ms))
+
+
+@pytest.mark.parametrize("design",["stock","dashpot","firm","rotor","soft"])
+def test_passive_hardware(design):
+    from openhand_rl.semantic_passive import hardware,Meter
+    cfg = hardware("reference",design)
+    p,_ = bench(20310100,42,.675,support=cfg.mount)
+    m,d = p.model,p.data
+    assert m.nu==18 and m.ntendon==44 and not m.body_gravcomp.any()
+    assert np.allclose(m.actuator_ctrlrange,[-.675,.675])
+    for name in ("thumb","index"):
+        meter = Meter(m,name)
+        assert np.allclose(meter.inertia,6e-6+cfg.inertia)
+        assert np.allclose(meter.damping[:-1],.00006+cfg.extra_b)
+        assert meter.damping[-1]==cfg.pad_c
+        assert m.joint(name+"_compression").stiffness[0]==cfg.pad_k
+        d.qvel[meter.v] = 1.
+        meter.sample(d)
+        assert np.allclose(meter.heat,.5*meter.damping)
+    assert m.joint("little_compression").stiffness[0]==800
+
+
+def test_passive_retains_fixture_geometry():
+    from openhand_rl.semantic_passive import hardware
+    from openhand_rl.reduced18_nine_screen import FIXTURES
+    for name in ("reference","stackLo","stackHi"):
+        cfg = hardware(name,"stock")
+        assert cfg.yaw==FIXTURES[name].yaw
+        a,_ = bench(20310100,42,.675,support=cfg.mount)
+        b,_ = bench(20310100,42,.675,support=FIXTURES[name].mount)
+        for attr in ("dof_damping","dof_armature","jnt_stiffness","tendon_stiffness",
+                     "wrap_prm","tendon_lengthspring","geom_size"):
+            np.testing.assert_array_equal(getattr(a.model,attr),getattr(b.model,attr))
