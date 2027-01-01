@@ -58,10 +58,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             route_trace = (ReelTrace if isinstance(fixture,Reel) else HousingTrace)(m,fixture)
         else:
             route_trace = Trace(m)
+    from .semantic_settle import PROFILES
     approach = None
-    if getattr(fixture,"shape","") in ("settle","ease","fill","blend"):
+    if getattr(fixture,"shape","") in ("settle","ease","fill","blend",*PROFILES):
         from .settle_trace import ApproachTrace
         approach = ApproachTrace(p)
+        d4 = ApproachTrace(p,62)
     energy = None
     if getattr(fixture,"shape","").startswith("rollback"):
         from .semantic_rollback import Energy
@@ -308,9 +310,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 route_trace.before(d)
             if approach is not None:
                 approach.before(i)
+                d4.before(i)
             p.step()
             if approach is not None:
                 approach.after(i)
+                d4.after(i)
             if routing:
                 route_trace.sample(d)
             if fixture:
@@ -358,6 +362,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("unplanned")
     if approach is not None:
         config["g4"] = approach.rows
+        config["d4"] = d4.rows
+        config["thumb_lag"] = ctrl.lag
     if energy is not None:
         config["thumb_energy"] = energy.rows
     if routing:

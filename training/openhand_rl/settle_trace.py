@@ -4,28 +4,30 @@ import mujoco as mj
 
 
 class ApproachTrace:
-    def __init__(self,p):
+    def __init__(self,p,key=67):
+        self.note = key
+        self.start = 3900 if key==67 else 1200
         self.p = p
         m = p.model
         self.ids = [m.tendon(prefix+"index_flex_"+s).id
                     for prefix in ("in_","") for s in ("pull","return")]
         self.pad = m.geom("index_pad").id
-        self.key = m.geom("piano_key_67_surface_0").id
+        self.key = m.geom(f"piano_key_{key}_surface_0").id
         self.k = m.tendon_stiffness[self.ids]
         assert np.allclose(self.k[::2],self.k[1::2])
         self.rows = []
 
     def before(self,i):
-        if 3900<=i*.5<=4500:
+        if self.start<=i*.5<=self.start+600:
             p = self.p
             d = p.data
-            self.pre = dict(ms=i*.5,depth_mm=p.depth_m(67)*1000,
-                            key_velocity_mm_s=p.velocity_m_s(67)*1000,
+            self.pre = dict(ms=i*.5,depth_mm=p.depth_m(self.note)*1000,
+                            key_velocity_mm_s=p.velocity_m_s(self.note)*1000,
                             rotor_mJ=.003*float(d.joint("index_flex").qvel[0])**2,
                             pad_mJ=400*float(d.joint("index_compression").qpos[0])**2)
 
     def after(self,i):
-        if not 3900<=i*.5<=4500:
+        if not self.start<=i*.5<=self.start+600:
             return
         p = self.p
         m,d = p.model,p.data
@@ -39,4 +41,4 @@ class ApproachTrace:
         self.rows.append(dict(**self.pre,gap_mm=dist,
                               closing_mm_s=None if prev is None else (prev-dist)*2000,
                               line_mJ=total,differential_mJ=differential,
-                              force_N=p._contact[67],amps=float(d.ctrl[0])))
+                              force_N=p._contact[self.note],amps=float(d.ctrl[0])))

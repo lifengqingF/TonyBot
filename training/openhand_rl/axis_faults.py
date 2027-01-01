@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .reduced18_nine_screen import latency
 from .reduced18_octave_policy import DIGIT
-from .route_screen import fixture
+from .route_screen import fixture,PROFILES
 from .reduced18_margin import run
 
 
@@ -31,7 +31,7 @@ if __name__=="__main__":
     jobs = []
     for drop in cases(args.seed):
         for profile in args.profiles:
-            name = profile if profile.startswith("rollback") or profile in ("settle","ease","fill","blend") else "reel_4.4_1_"+profile
+            name = profile if profile in PROFILES or profile.startswith("rollback") or profile in ("settle","ease","fill","blend") else "reel_4.4_1_"+profile
             jobs.append((args.out/f"{name}-{drop[0]}.json",args.seed,"scale",900,42,.675,
                          None,None,"screen",fixture(name,"stackLo"),"jitter",True,None,True,True,
                          "direct",None,False,drop,"cable",True,caps))

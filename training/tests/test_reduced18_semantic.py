@@ -523,3 +523,22 @@ def test_common_adjuster_travel(name,turns):
             preload = -m.tendon_stiffness[j]*m.tendon_lengthspring[j,1]
             assert preload==pytest.approx(4.8+delta)
     assert m.nu==18
+
+
+def test_dfhold_requires_d4_permission_and_uses_optical_lag(pose):
+    from openhand_rl.semantic_settle import Settle
+    a,b = [Settle("scale",42,pose[-1],4.4,k) for k in ("ease","dfhold")]
+    np.testing.assert_allclose(a.prepare(1.381),b.prepare(1.381))
+    for ctrl in (a,b):
+        ctrl.visual.last = 1381
+        ctrl.ready.add(62)
+    assert b.command(1381)[0]-a.command(1381)[0]==pytest.approx(-.02112)
+    for ctrl in (a,b):
+        ctrl.visual.last = 1434
+    assert b.command(1434)[0]-a.command(1434)[0]==pytest.approx(.022)
+    np.testing.assert_allclose(a.prepare(3.05),b.prepare(3.05))
+    a.lag = b.lag = .5
+    delta = b.prepare(3.05)-a.prepare(3.05)
+    assert np.flatnonzero(delta).tolist()==[8]
+    assert delta[8]==pytest.approx(-.003)
+    assert 65 not in b.ready

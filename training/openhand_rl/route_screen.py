@@ -3,6 +3,7 @@ from concurrent.futures import ProcessPoolExecutor
 import argparse
 from pathlib import Path
 from .semantic_route import Route,hardware
+from .semantic_settle import PROFILES
 from .reduced18_margin import run
 from .reduced18_nine_screen import FIXTURES
 
@@ -12,7 +13,7 @@ def fixture(design,base):
         from .semantic_reel import Reel
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,
                     shape="ease",trim_turns=-.25 if design=="easeLoose" else .25)
-    if design in ("settle","ease","fill","blend"):
+    if design in PROFILES or design in ("settle","ease","fill","blend"):
         from .semantic_reel import Reel
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,shape=design)
     if design.startswith("rollback"):
@@ -67,7 +68,7 @@ if __name__=="__main__":
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
     for design in args.paths:
-        if (design in ("settle","ease","fill","blend","easeLoose","easeTight") or design.startswith(("reel","rollback"))) and not args.guard:
+        if (design in PROFILES or design in ("settle","ease","fill","blend","easeLoose","easeTight") or design.startswith(("reel","rollback"))) and not args.guard:
             p.error("reel requires --guard")
         for t in args.loss or [None]:
             drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
