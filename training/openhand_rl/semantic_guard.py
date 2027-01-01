@@ -54,4 +54,16 @@ class Guard(SemanticEight):
             a[16] -= .15*support
         elif self.abort is not None and .41<=self.abort<.55:
             a = self.last+(self.retract-self.last)*ramp(t,self.abort,.012)
+        if self.abort is not None:
+            cue = min(self.task,key=lambda c:abs(c.on-self.abort))
+            age = self.abort-cue.on
+            if .072<=age<.15:
+                flex = {"index":[0],"middle":[2],"ring":[4],"little":[6],"thumb":[9,10]}
+                for ids,start,width in [(flex[cue.name],.06,.075 if cue.name=="thumb" else .08),
+                                        ([12,14,16],.072 if cue.name=="thumb" else .070,
+                                         .063 if cue.name=="thumb" else .065)]:
+                    fraction = (1-ramp(t-cue.on,start,width))/max(1e-9,1-ramp(age-.001,start,width))
+                    a[ids] = self.retract[ids]+(self.last[ids]-self.retract[ids])*fraction
+            if cue.name!="thumb" and -.08<=age<.15:
+                a[10] -= .035*ramp(t,self.abort,.085)
         return a
