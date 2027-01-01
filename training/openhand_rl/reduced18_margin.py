@@ -457,6 +457,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 name = pads.get(a,"other")
                 key = p.key_geoms.get(b)
                 if a in pads and key is not None:
+                    if piece and piece.get("centered") and -c.dist*1000>compression:
+                        config["max_penetration_ms_digit_key"] = [i*.5,name,key]
                     compression = max(compression,float(-c.dist*1000))
                 pair = [m.geom(a).name,m.geom(b).name]
                 prior = spans.get((a,b))

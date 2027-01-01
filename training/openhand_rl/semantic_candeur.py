@@ -100,7 +100,9 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-TOUCH = {"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
+SOFT_G = {"wide":.125,"long":.145,"early":.115}
+BASS = {**dict.fromkeys(SOFT_G,.71),"lightG":.705,"lowG":.65,"mildG":.74}
+TOUCH = {**dict.fromkeys(BASS,(.075,0.)),"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
 
 
 def c6_trim(u,shape):
@@ -251,15 +253,21 @@ class Opening:
                 if 8<=i+self.offset<16 and c.name in ("thumb","little"):
                     u -= JOIN[self.spec["policy"]]
                     release = .048
-            if self.spec.get("touch")=="settled":
+            if self.spec.get("touch") in ("settled",*BASS):
                 if c.midi==84:
                     release += .004
                 elif c.name in ("middle","little"):
                     release -= .006
             if c.name=="thumb":
-                pulse = ramp(u,-.131,.09)-ramp(u,release,.075)
+                amplitude = .785
+                if c.midi==67 and self.spec.get("touch") in BASS:
+                    amplitude = BASS[self.spec["touch"]]
+                    u -= .010
+                    release = .045
+                width = SOFT_G.get(self.spec.get("touch"),.09) if c.midi==67 else .09
+                pulse = ramp(u,-.041-width,width)-ramp(u,release,.075)
                 a[9] += .362*pulse
-                a[10] += .785*pulse-.012*(ramp(u,.1,.05)-ramp(u,.19,.10))
+                a[10] += amplitude*pulse-.012*(ramp(u,.1,.05)-ramp(u,.19,.10))
                 support = ramp(u,-.083,.067)-ramp(u,.072,.063)
             else:
                 pulse = ramp(u,-.132,.11)
