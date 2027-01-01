@@ -7,25 +7,25 @@ from .semantic_views import Calibration
 from .candeur_reference import FRAME,MARKS,plane
 
 
-def pixels(cals,target,radius):
+def pixels(cals,target,scale):
     # Restrict to pixel regions on the surveyed plane. Never assume missing
     # or clipped dots have known image centres.
-    origins = np.arange(-10,11)
+    origins = np.arange(-10*scale,10*scale+1)
     offsets = np.stack(np.meshgrid(origins,origins),axis=-1).reshape(-1,2)
     footprints = []
     for c in cals:
         centers = c.project(target)[0]
-        xy = np.floor(centers)[:,None,:]+.5+offsets
+        xy = (np.floor(centers*scale)[:,None,:]+.5+offsets)/scale
         rays = np.concatenate((xy,np.full((*xy.shape[:2],1),c.focal_px)),axis=-1)@np.array(c.axes)
         xyz = np.array(c.origin_m)+rays*((.035-c.origin_m[2])/rays[:,:,2:3])
         footprints.append((xy,xyz))
     return footprints
 
 
-def trial(cal,frame,count,seed):
+def trial(cal,frame,count,seed,scale=1):
     target = FRAME if frame else MARKS
     radius = .0055 if frame else .004
-    grid = pixels(cal,target,radius)
+    grid = pixels(cal,target,scale)
     rng = np.random.default_rng(seed)
     output = []
     for _ in range(count):
@@ -36,10 +36,10 @@ def trial(cal,frame,count,seed):
             mask = np.linalg.norm(xyz-target[:,None,:]-error[:,None,:],axis=2)<radius
             for uv,selected in zip(xy,mask):
                 seen = uv[selected]
-                if len(seen)<24 or np.any(abs(seen)>=[159,79]):
+                if len(seen)<24*scale**2 or np.any(abs(seen)>=[159,79]):
                     marks.append(None)
                 else:
-                    marks.append((np.rint((seen.mean(0)+rng.normal(0,.08,2))*8)/8).tolist())
+                    marks.append((np.rint((seen.mean(0)*scale+rng.normal(0,.08,2))*8)/(8*scale)).tolist())
         # Remove only oblique view, then obscure one dot from every view.
         values = {}
         for name,obs in (("full",marks),("no_oblique",marks[:2*len(target)]+[None]*len(target)),
@@ -58,6 +58,7 @@ if __name__=="__main__":
     cfg = json.loads(source.read_text())["rows"][0]["config"]
     cal = [Calibration(**c) for c in cfg["semantic"]["calibration"]]
     rows = {label:trial(cal,frame,300,20313200) for frame,label in enumerate(("original","rigid"))}
+    rows["fine"] = trial(cal,True,300,20313200,2)
     for label,records in rows.items():
         for key in records[0]["errors"]:
             errors = [r["errors"][key] for r in records if r["errors"][key] is not None]

@@ -13,20 +13,23 @@ FRAME = np.array([(x,y,35) for x in (-115,-92,84,111) for y in (-14,-28)])*.001
 
 class RailCamera:
     """Direct provider only. Precompute pixel footprints on the static plane."""
-    def __init__(self,m,provider,seed,frame=False):
+    def __init__(self,m,provider,seed,frame=False,scale=1):
         self.m = m
         self.geom = m.geom("front_rail").id
         self.groups = provider.groups
         self.rng = np.random.default_rng(seed+540)
         self.rois = []
         self.frame = frame
+        if scale not in (1,2):
+            raise ValueError("unsupported optical sampling")
+        self.scale = scale
         targets = FRAME if frame else MARKS
         # Fixed paint registration error independent of the image noise.
         offsets = np.random.default_rng(seed+905).uniform(-.00008,.00008,(len(targets),3))
         offsets[:,2] = 0
         for c in provider.cals:
             origin = np.array(c.origin_m)
-            xy = np.indices((160,320))[::-1].reshape(2,-1).T-[159.5,79.5]
+            xy = (np.indices((160*scale,320*scale))[::-1].reshape(2,-1).T+.5)/scale-[160,80]
             rays = np.column_stack((xy,np.full(len(xy),c.focal_px)))@np.array(c.axes)
             rays /= np.linalg.norm(rays,axis=1)[:,None]
             hits = origin+rays*((.035-origin[2])/rays[:,2:3])
@@ -34,7 +37,7 @@ class RailCamera:
                 centre = target+offsets[j] if frame else target
                 visible = np.linalg.norm(hits-centre,axis=1)<(.0055 if frame else .004)
                 uv = xy[visible]
-                if len(uv)<24 or np.any(abs(uv)>=[159,79]):
+                if len(uv)<24*scale**2 or np.any(abs(uv)>=[159,79]):
                     self.rois.append(None)
                 else:
                     self.rois.append((origin,uv,rays[visible].ravel()))
@@ -51,7 +54,9 @@ class RailCamera:
                                np.empty(len(uv)),None,len(uv),2.)
                 # Reject partial dots rather than estimating an occluded centre.
                 if np.all(hits==self.geom):
-                    center = (np.rint((uv.mean(0)+self.rng.normal(0,.08,2))*8)/8).tolist()
+                    # Report in existing calibrated 320x160 units. Native centroid
+                    # uncertainty and 1/8 pixel quantization precede rescaling.
+                    center = (np.rint((uv.mean(0)*self.scale+self.rng.normal(0,.08,2))*8)/(8*self.scale)).tolist()
             observed.append(center)
         return stamp,observed
 
@@ -130,7 +135,8 @@ def fit(rows,nominal):
 
 
 class Approach:
-    def __init__(self,task,frame=False):
+    def __init__(self,task,frame=False,scale=1):
+        self.scale = scale
         self.frame = frame
         self.goals = {}
         self.rows = {}

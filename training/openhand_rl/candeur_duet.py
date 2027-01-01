@@ -131,6 +131,9 @@ SURVEY = {"ref1":(.045,.022,.020),"ref2":(.065,.040,.036),"ref3":(.085,.058,.052
 PRELOAD = {"guide1":.016,"guide2":.032,"guide3":.048}
 # M1 approach reduction, M5 ring loading addition, abort M11 lift (A).
 RIGID = {"rigid":(0.,0.,0.),"relay":(.016,.016,.060),"return":(.030,.025,.085)}
+# Native 640x320 survey with unchanged optical axes and reduced finger views.
+FINE_FRAME = {"fine":(.030,.025,.060)}
+RIGID.update(FINE_FRAME)
 PRELOAD.update(dict.fromkeys(RIGID,.032))
 SURVEY.update(dict.fromkeys(PRELOAD,(.085,.040,.036)))
 LEAD.update(dict.fromkeys(SURVEY,(.024,1.)))
@@ -149,7 +152,7 @@ class Duet(Opening):
         self.sidecar = None
         if self.survey:
             from .candeur_reference import Approach
-            self.reference = Approach(task,self.frame_gains is not None)
+            self.reference = Approach(task,self.frame_gains is not None,2 if spec["shape"] in FINE_FRAME else 1)
         self.lead = LEAD.get(spec["shape"])
         self.slew = SLEW.get(spec["shape"])
         self.probe = PROBE.get(spec["shape"])

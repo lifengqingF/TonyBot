@@ -271,7 +271,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             receiver = getattr(ctrl,"right",ctrl)
             if receiver.reference:
                 from .candeur_reference import RailCamera
-                pipe.rail = RailCamera(m,pipe.provider,seed,receiver.reference.frame)
+                pipe.rail = RailCamera(m,pipe.provider,seed,receiver.reference.frame,receiver.reference.scale)
                 pipe.receiver = receiver
                 pipe.marks = {}
         assert ctrl.task==task
