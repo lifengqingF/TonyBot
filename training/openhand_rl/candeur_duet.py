@@ -1,0 +1,161 @@
+"""Right hand, bars 9–12. Absolute score clock and grouped current requests."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from itertools import groupby
+import json
+from pathlib import Path
+import numpy as np
+from .semantic_candeur import Opening,SCORE,FINGERS,midi,Cue,FLEX,ramp
+
+
+@dataclass(frozen=True)
+class Attack(Cue):
+    hold: float
+    bar: int
+
+
+def plan(spec):
+    bars = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"]
+    first,last = {"chord":(10,10),"line":(9,9),"phrase":(9,12)}[spec["segment"]]
+    cues = []
+    for bar in bars[first-1:last]:
+        for event in bar["events"]:
+            pitch = event["pitch"]
+            finger = event["printed"] or event["inferred"]
+            column = -83+26.95*("CDEFGAB".index(pitch[0])+7*(int(pitch[-1])-5)+25/23.5)
+            eighth = 8*(bar["measure"]-first)+2*(event["beat"]-1)
+            cues.append(Attack(midi(pitch),FINGERS[finger-1],1.35+.9*eighth,
+                               column,.9*event["duration8"],bar["measure"]))
+    return tuple(cues)
+
+
+def groups(task):
+    for _,items in groupby(enumerate(task),key=lambda pair:pair[1].on):
+        yield tuple(items)
+
+
+def audit(task,events,bad):
+    """Only within a written chord may physical event order differ."""
+    used = set()
+    rows = []
+    for group in groups(task):
+        times = []
+        for i,c in group:
+            stamps = []
+            for kind,goal in (("key_on",c.on),("key_off",c.on+c.hold)):
+                matches = [(j,e["time_s"]) for j,e in enumerate(events) if j not in used
+                           and e["midi"]==c.midi and e["type"]==kind and abs(e["time_s"]-goal)<.4]
+                if len(matches)!=1:
+                    bad.add("sequence")
+                    break
+                j,t = matches[0]
+                used.add(j)
+                stamps.append(t)
+                if abs(t-goal)>.02000001:
+                    bad.add("timing")
+            if len(stamps)==2:
+                a,b = stamps
+                times.append(stamps)
+                if abs(b-a-c.hold)>.02000001:
+                    bad.add("hold")
+                rows.append(dict(index=i,key=c.midi,on_ms=1000*(a-c.on),
+                                 off_ms=1000*(b-c.on-c.hold),hold_ms=1000*(b-a)))
+        if len(times)>1 and np.max(np.ptp(times,axis=0))>.02000001:
+            bad.add("synchrony")
+    if len(used)!=len(events):
+        bad.add("sequence")
+    return rows
+
+
+class Duet(Opening):
+    def __init__(self,task,cal,spec):
+        super().__init__(task,cal,spec)
+        self.groups = tuple(groups(task))
+
+    def observe_packet(self,p):
+        points = super().observe_packet(p)
+        # Require both fingers in the same accepted exposure.
+        for group in self.groups:
+            ids = {i for i,_ in group}
+            if self.ready & ids and not ids<=self.ready:
+                self.ready -= ids
+                self.permissions[:] = [x for x in self.permissions if x[0] not in ids]
+        return points
+
+    def command(self,ms):
+        self.visual.tick(ms)
+        t = ms*.001
+        for group in self.groups:
+            if t>group[0][1].on-.14 and any(i not in self.ready for i,_ in group):
+                self.visual.fault = self.visual.fault or "unready"
+        if self.visual.fault:
+            return super().command(ms)
+        a = np.zeros(18)
+        a[:8:2] = -.05
+        a[9:11] = [-.012,-.145]
+        shift = ramp(t,.09,.62)
+        a[11],a[17] = .147*shift,-.143*shift
+        supports = []
+        for group in self.groups:
+            for i,c in group:
+                u = t-c.on
+                tail = u-(c.hold-.16)
+                j = 8 if c.name=="thumb" else FLEX[c.name]+1
+                a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
+                if i not in self.ready:
+                    continue
+                if c.name=="thumb":
+                    pulse = ramp(u,-.131,.09)-ramp(tail,.06,.075)
+                    a[9] += .362*pulse
+                    a[10] += .785*pulse-.012*(ramp(tail,.1,.05)-ramp(tail,.19,.10))
+                    supports.append(ramp(u,-.083,.067)-ramp(tail,.072,.063))
+                else:
+                    if c.name=="index":
+                        u += .003
+                        tail += .003
+                        a[0] -= .024*(ramp(u,-.096,.025)-ramp(u,-.064,.023))
+                        a[0] += .526*(ramp(u,-.135,.11)-ramp(u,-.132,.11))
+                        a[0] -= .05*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
+                        a[0] += .08*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
+                    pulse = ramp(u,-.132,.11)
+                    release = .05 if c.name=="index" else .054
+                    a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
+                    supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
+        a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
+        a[0] *= .88
+        self.last = a.copy()
+        return a
+
+
+def run(job):
+    from .route_screen import fixture
+    from .reduced18_margin import trial
+    from .reduced18_train import digest
+    out,segment,seed,base,shape = job
+    delay = 20 if base=="reference" else 40
+    spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
+    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
+                delay=str(delay),dual=True,lead=True,spacing=True,semantic="direct",routing=True,
+                axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
+                inner="ssi",rail=True,piece=spec)
+    row["mode"] = "la_candeur_duet"
+    with (out/f"{segment}-{shape}-{seed}-{base}.json").open("x") as f:
+        json.dump(dict(rows=[row],sources={p.name:digest(p) for p in SCORE.parent.glob("*.py")}),
+                  f,allow_nan=False,separators=(",",":"))
+    return job[1:],row["sustained"],row["faults"],len(row["events"])
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out",type=Path)
+    parser.add_argument("--seed",nargs="+",type=int,required=True)
+    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase"],required=True)
+    parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
+    parser.add_argument("--shape",nargs="+",choices=["stock"],default=["stock"])
+    args = parser.parse_args()
+    args.out.mkdir(parents=True)
+    jobs = [(args.out,g,s,b,w) for g in args.segment for w in args.shape for s in args.seed for b in args.base]
+    with ProcessPoolExecutor(max_workers=5) as pool:
+        for result in pool.map(run,jobs):
+            print(result,flush=True)

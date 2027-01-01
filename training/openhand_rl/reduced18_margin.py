@@ -49,10 +49,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .reduced18_case_boundary import enclose,BOXES
         inner_mount = support
         support = lambda xml: enclose(inner_mount(xml))
+    duet = piece and piece.get("policy")=="duet"
     if piece:
         from .semantic_candeur import keyboard,Opening,plan,release_audit
         if not (semantic and beat==900 and inner=="ssi" and not wave and not braking):
             raise ValueError("invalid score bench")
+        if duet:
+            from .candeur_duet import Duet as Opening,plan,audit as audit_duet
         p,config = keyboard(seed,radius,cap,support,piece)
     else:
         p,config = bench(seed,radius,cap,support=support)
@@ -186,7 +189,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     volts = np.zeros(m.nu)
     excursions = np.zeros(m.nu)
     clipped = 0
-    end = task[-1].on+.70
+    end = task[-1].on+.70+(task[-1].hold if duet else 0.)
     if piece and task[-1].midi==67 and len(task)+8*(piece["start"]-1) in (61,122):
         end = task[-1].on+3.6  # last quarter plus quarter rest, detached release unchanged
     e4 = next((c.on for c in task if c.midi==64),None)
@@ -477,7 +480,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("nonpad")
                 elif not any(c.name==name and c.midi==key for c in task):
                     bad.add("wrong_digit")
-                elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
+                elif not any(c.name==name and c.midi==key and -.19<t-c.on<(.25+c.hold-.16 if duet else .25) for c in task):
                     bad.add("unplanned")
     if foc is not None:
         if seat:
@@ -562,7 +565,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         bad.add("unreleased")
     if len(ctrl.ready)!=len(task):
         bad.add("unready")
-    if [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
+    if duet:
+        config["performed"] = audit_duet(task,p.events,bad)
+    elif [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
         bad.add("sequence")
     else:
         for j,cue in enumerate(task):
