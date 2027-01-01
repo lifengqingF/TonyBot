@@ -22,7 +22,7 @@ def link(world, pos, end, mass, balance, euler="0 0 0"):
     return body
 
 
-def assembly(kind, balance=.95, slow=False):
+def template(kind, balance=.95, slow=False):
     root = ET.Element("mujoco")
     add(root,"compiler",angle="radian",autolimits="true")
     add(root,"option",timestep=str(DT),integrator="implicitfast")
@@ -67,6 +67,11 @@ def assembly(kind, balance=.95, slow=False):
             raise ValueError("slow profile is arm-only")
         specs = [(index,p,route) for (index,_,route),p in
                  zip(specs,[2.5,4.5,2.5,3.5,2.5,2.5,2.5])]
+    return root,specs,basis
+
+
+def assembly(kind, balance=.95, slow=False):
+    root,specs,basis = template(kind,balance,slow)
     drives(root,specs)
     m = mj.MjModel.from_xml_string(ET.tostring(root,encoding="unicode"))
     return m, specs, basis
