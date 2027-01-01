@@ -122,6 +122,9 @@ EASE = {"glide":(.035,.004,.003,.010),"drift":(.065,.006,.002,.015),
 PROBE = {"p1":(.15,.035),"p2":(.20,.055),"p3":(.25,.075)}
 # Slow the pad approaches at constant pulse centre, seconds.
 SLEW = {"curve1":(.010,.012),"curve2":(.020,.024),"curve3":(.030,.036)}
+# Advance thumb approach alone, without moving release or score clocks.
+LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30)}
+SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
 PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
 EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
 HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
@@ -129,6 +132,7 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.lead = LEAD.get(spec["shape"])
         self.slew = SLEW.get(spec["shape"])
         self.probe = PROBE.get(spec["shape"])
         self.ease = EASE.get(spec["shape"])
@@ -171,6 +175,8 @@ class Duet(Opening):
                 if stamp==1260 and 1240 in self.samples:
                     mean = .5*(delta+self.samples[1240][1])
                     self.motion = float(np.clip((mean+21.8)/.85,0.,1.))
+                    if self.lead:
+                        self.motion = min(1.,self.motion/self.lead[1])
         if self.transfer and not self.visual.fault and len(self.task)==20:
             stamp = self.visual.stamp
             edge = round(self.task[10].on*1000)
@@ -217,6 +223,10 @@ class Duet(Opening):
                     continue
                 if self.transfer:
                     brake,dip,thumb,late,soften = self.transfer
+                    if self.lead and c.name=="thumb":
+                        u += self.lead[0]
+                    if self.lead and c.name=="ring" and i>=8:
+                        a[4] += .008*(ramp(u,-.046,.035)-ramp(u,.04,.06))
                     if self.ease:
                         relief_A,lead,release_lag,rest_lead = self.ease
                         if c.name=="thumb":
