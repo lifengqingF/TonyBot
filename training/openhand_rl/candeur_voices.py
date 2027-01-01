@@ -61,6 +61,9 @@ for name,(_,_,start,brake) in CENTER13.items():
     DECEL[name] = (start,brake,-.002)
 FLOAT13 = {"clear1":(1.29,.67,.08),"clear2":(1.31,.70,.087),
            "clear3":(1.34,.76,.086),"clear4":(1.30,.68,.108),"clear5":(1.31,.68,.118)}
+# M8, M12, M18 mA/mm for opt-in lateral tracking.
+ALIGN = {"lockA":(1.4,0.,0.),"lockB":(2.8,0.,0.),"lockC":(1.6,-.6,-.4)}
+FLOAT13.update(dict.fromkeys([*ALIGN,"free13"],FLOAT13["clear4"]))
 for name,(forward,stop,relief) in FLOAT13.items():
     PAIR[name] = PAIR["bend2"][:3]+(forward,)
     ROTATE[name] = ROTATE["bend2"]
@@ -244,5 +247,32 @@ def currents(driver,t):
     elif driver.spec["segment"] in ("probe","entry13","bar13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
+    if driver.fan_shape=="free13":
+        # Paired control. Keep score gates and support active but omit M7 flexion.
+        a[6] = -.05
+    if driver.fan_shape in ALIGN:
+        align(driver,t,a)
     driver.last = a.copy()
     return a
+
+
+def align(driver,t,a):
+    # Survey is already validated by the synchronized three-view tracker.
+    history = driver.feedback.get("survey",[])
+    prev = getattr(driver,"lateral",np.zeros(3))
+    goal = np.zeros(3)
+    if len(history)>=3 and 4.62<=t<=8.65:
+        stamp,_,new = history[-1]
+        oldstamp,_,old = history[-3]
+        age = t*1000-stamp
+        dt = stamp-oldstamp
+        if 0<=age<=45 and 30<=dt<=60 and "little" in new and "little" in old:
+            xy = np.array(new["little"][:2])
+            velocity = np.clip((xy-old["little"][:2])/dt,-.10,.10)
+            x,y = xy+velocity*age
+            target = 46.5-1.2*ramp(t,4.89,.10)
+            error = np.clip(target-x,-3.,6.)
+            goal = .001*np.array(ALIGN[driver.fan_shape])*error
+            goal[2] *= np.clip((y-42.)/10.,0.,1.)
+    driver.lateral = prev+np.clip(goal-prev,-.00012,.00012)
+    a[[7,11,17]] += driver.lateral
