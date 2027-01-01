@@ -51,6 +51,14 @@ for name,(turn,brake,side) in PIVOT.items():
     PAIR[name] = (.036,.072,.030-.19*turn,1.26)
     ROTATE[name] = (.072,turn,1.26)
     DECEL[name] = (5.56,brake,side)
+# Center after optical admission, unload middle flex after initial travel.
+CENTER13 = {"tip1":(.010,.035,5.56,.42),"tip2":(.015,.060,5.56,.42),
+            "tip3":(.018,.08,5.56,.42),"tip4":(.014,.045,5.67,.56),
+            "tip5":(.013,.07,5.72,.64)}
+for name,(_,_,start,brake) in CENTER13.items():
+    PAIR[name] = PAIR["bend2"]
+    ROTATE[name] = ROTATE["bend2"]
+    DECEL[name] = (start,brake,-.002)
 ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
 CALM["settle17"] = CALM["settleA"]
@@ -206,6 +214,10 @@ def currents(driver,t):
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         if driver.fan_shape in CALM:
             pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
+        if driver.fan_shape in CENTER13 and 1 in driver.ready:
+            center,off,_,_ = CENTER13[driver.fan_shape]
+            a[3] -= center*(ramp(t,5.74,.14)-ramp(t,6.76,.17))
+            a[2] -= off*(ramp(t,5.88,.075)-ramp(t,6.68,.075))
         a[12] -= strength*.55*pull
         a[14] += strength*pull
         a[16] -= .22*pull
