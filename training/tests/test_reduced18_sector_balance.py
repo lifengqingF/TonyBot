@@ -34,3 +34,21 @@ def test_reference_is_still_opt_in_independent():
     piano,_ = bench(20300002,42,.75)
     assert piano.model.ntendon==36
     assert np.isclose(piano.model.body_gravcomp.max(),.95)
+
+
+def test_local_gestures_require_visual_permission_for_strikes():
+    from openhand_rl.reduced18_margin_model import SectorPolicy
+    from openhand_rl.reduced18_clearance import ClearancePolicy
+    for beat in (1200,1000):
+        base,new = [cls("scale",beat,42) for cls in (SectorPolicy,ClearancePolicy)]
+        for t in (3.1,3.46,4.14,7.47,7.52):
+            delta = new.prepare(t)-base.prepare(t)
+            assert not delta[1:].any()
+            if beat==1200:
+                assert not delta.any()
+        if beat==1000:
+            assert new.prepare(3.1)[0]<base.prepare(3.1)[0]
+            new.ready.update([65,72])
+            assert new.prepare(3.46)[9]<base.prepare(3.46)[9]
+            assert new.prepare(7.47)[6]<base.prepare(7.47)[6]
+            assert new.prepare(7.52)[6]>base.prepare(7.52)[6]

@@ -45,6 +45,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
     drive,ctrl = LimitedDrive(m,d,radius,cap),SectorPolicy(mode,beat,radius)
+    if profile=="clearance":
+        from .reduced18_clearance import ClearancePolicy
+        ctrl = ClearancePolicy(mode,beat,radius)
     task = schedule(mode,beat)
     f4 = next(c.on for c in task if c.midi==65)
     amps = np.zeros(m.nu)
@@ -57,6 +60,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
     geoms = [[m.geom(n+"_pad").id]+[m.geom(n+f"_bone{j}").id for j in range(3)] for n in DIGITS]
     pairs = [(a,b) for j,g in enumerate(geoms) for h in geoms[:j] for a in g for b in h]
     clearance = (1.,0,0,0)
+    close = (1.,0,0,0)
+    thumb_index = [(a,b) for a in geoms[-1] for b in geoms[0]]
     arm = []
     arm_ids = [m.joint(j).qposadr[0] for j in ("yaw","pitch","roll","elbow_hinge","turn","wrist","dev")]
     bad,contact,track,frames = set(),[],[],[]
@@ -73,6 +78,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
     with mj.Renderer(m,height=160,width=320) as renderer:
         for i in range(round(end/DT)):
             t = i*DT
+            # Additional evaluator-only thumb/index measurement every physics step.
+            if support:
+                for a,b in thumb_index:
+                    dist = mj.mj_geomDistance(m,d,a,b,.1,None)
+                    if dist<close[0]:
+                        close = (dist,i/2,a,b)
             if i%40==0:
                 ms = i//2
                 if pending is not None and (loss is None or ms<round(1000*f4)+loss):
@@ -173,6 +184,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
                 bad.add("hold")
             if any(row[0]*DT>b and row[2]==name+"_pad" and row[3].startswith(f"piano_key_{cue.midi}_") for row in contact):
                 bad.add("recontact")
+    if support:
+        dist,stamp,g1,g2 = close
+        config["thumb_index_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
     dist,stamp,g1,g2 = clearance
     gap = [dist*1000,stamp,m.geom(g1).name,m.geom(g2).name]
     motors = {name:dict(peak_A=float(i),reserve_A=float(cap-i),
@@ -209,7 +223,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,required=True)
     parser.add_argument("--count",type=int,default=1)
     parser.add_argument("--workers",type=int,default=3)
-    parser.add_argument("--profile",choices=["original","passive"],default="original")
+    parser.add_argument("--profile",choices=["original","passive","clearance"],default="original")
     args = parser.parse_args()
     if args.count<1 or args.workers<1:
         parser.error("positive count and workers required")

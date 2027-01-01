@@ -65,3 +65,8 @@ failed or aborted sequences. Keep the b1b0cfc reference and fixed support.
 
 Keep the [42 mm sector](reduced18-margin.md) as an experimental comparison.
 Preserve the 25 mm benchmark and reject any clipped motor request.
+
+## D17 · Passive 42 mm assembly
+
+Use the [passive sector experiments](reduced18-passive-sector.md) to compare
+local coupled springs and faster grouped currents. Preserve the original default.
