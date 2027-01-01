@@ -24,13 +24,16 @@ def mount(xml,keys,cfg,radius,cap):
     return ET.tostring(root,encoding="unicode")
 
 
-def bench(seed,radius,cap):
+def bench(seed,radius,cap,*,support=None):
     rng = np.random.default_rng(seed)
     cfg = dict(offset=rng.uniform(-.001,.001),gap=rng.uniform(.004,.005),
                stiffness=rng.uniform(1300,1500))
     down = rng.uniform(46,54)
+    def assemble(xml,keys):
+        rig = mount(xml,keys,cfg,radius,cap)
+        return support(rig) if support else rig
     piano = Piano(55,72,PianoKeyParams(downweight_g=down),dt=DT,
-                  augment_xml=lambda xml,keys:mount(xml,keys,cfg,radius,cap))
+                  augment_xml=assemble)
     piano.reset(0)
     return piano,dict(seed=seed,down=down,yaw_mm=radius,cap_A=cap,**cfg)
 

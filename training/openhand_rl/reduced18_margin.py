@@ -32,8 +32,14 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None):
-    p,config = bench(seed,radius,cap)
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
+    from .reduced18_sector_balance import passive
+    support = passive if profile!="original" else None
+    p,config = bench(seed,radius,cap,support=support)
+    if support:
+        config.update(profile=profile,branches=p.model.ntendon)
+        if p.model.ntendon!=44 or p.model.nu!=18 or p.model.body_gravcomp.any():
+            raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
     cam = camera(m)
     opt = mj.MjvOption()
@@ -182,8 +188,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None):
 
 
 def run(job):
-    path,seed,mode,beat,radius,cap,fault,loss = job
-    row = trial(seed,mode,beat,radius,cap,fault,loss)
+    path,seed,mode,beat,radius,cap,fault,loss,profile = job
+    row = trial(seed,mode,beat,radius,cap,fault,loss,profile)
     hashes = {**sources(),**{p.name:digest(p) for p in Path(__file__).parent.glob("reduced18*.py")}}
     payload = dict(sources=hashes,fault=fault or ("loss" if loss is not None else None),rows=[row])
     encoded = json.dumps(payload,allow_nan=False,separators=(",",":"))
@@ -203,6 +209,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,required=True)
     parser.add_argument("--count",type=int,default=1)
     parser.add_argument("--workers",type=int,default=3)
+    parser.add_argument("--profile",choices=["original","passive"],default="original")
     args = parser.parse_args()
     if args.count<1 or args.workers<1:
         parser.error("positive count and workers required")
@@ -212,7 +219,7 @@ if __name__=="__main__":
         fault = ("mixed","order","overlap")[i%3] if args.mode=="association" else None
         loss = (-30,10,50,90,110,130,150,170)[i%8] if args.mode=="loss" else None
         mode = "cross" if args.mode=="loss" else "scale" if args.mode=="association" else args.mode
-        jobs.append((args.directory/f"{i:02}-{args.mode}.json",args.seed+i,mode,args.beat,args.radius,args.cap,fault,loss))
+        jobs.append((args.directory/f"{i:02}-{args.mode}.json",args.seed+i,mode,args.beat,args.radius,args.cap,fault,loss,args.profile))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for result in pool.map(run,jobs):
             print(*result,flush=True)
