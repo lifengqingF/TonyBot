@@ -46,3 +46,9 @@ predates the extra worst-joint name and timestamp log.
 Retime fixed 20308501 but D4 lasted 180.5 ms on 20308502, so only
 2/3 passed. The held batch sustained 8/8, 150.5–179 ms holds, worst
 14.5 ms event error and 3.274 mm minimum gap. Retain the known failure.
+
+Use 3ac0f08 for the first retime and held runs. Final D4 attack lead
+is 2.5 ms. Run the same scale commands with seeds 20308500 (count 3)
+and 20308700 (count 8) for confirm and fresh. Both sustained all trials.
+Fresh holds 144.5–172 ms, worst event error exactly 20 ms, minimum gap
+2.687 mm at ring/little. Keep this as a nominal comparison only.

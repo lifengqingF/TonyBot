@@ -39,7 +39,7 @@ class Eight(Nine):
                 continue
             v = t-cue.on
             start = {62:.132,71:.126,72:.131}[cue.midi]
-            advance = .005 if cue.midi==62 else .004
+            advance = .0025 if cue.midi==62 else .004
             channel = {62:0,71:4,72:6}[cue.midi]
             a[channel] += .526*(ramp(v+advance,-start,.11)-ramp(v,-start,.11))
             support = ramp(v+advance,.075-start,.055)-ramp(v,.075-start,.055)
