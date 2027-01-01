@@ -91,7 +91,7 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-TOUCH = {"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
+TOUCH = {"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
 
 
 def c6_trim(u,shape):
@@ -229,6 +229,11 @@ class Opening:
                 if 8<=i+self.offset<16 and c.name in ("thumb","little"):
                     u -= JOIN[self.spec["policy"]]
                     release = .048
+            if self.spec.get("touch")=="settled":
+                if c.midi==84:
+                    release += .004
+                elif c.name in ("middle","little"):
+                    release -= .006
             if c.name=="thumb":
                 pulse = ramp(u,-.131,.09)-ramp(u,release,.075)
                 a[9] += .362*pulse
