@@ -9,6 +9,10 @@ VOICES = {"voice1":(.134,.32,.00),"voice2":(.108,.36,.035),
           "voice3":(.090,.38,.052)}
 
 
+EXTEND = {"reach13a":.070,"reach13b":.130}
+VOICES.update(dict.fromkeys(EXTEND,VOICES["voice2"]))
+
+
 def score():
     from .candeur_duet import Attack
     bar = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"][12]
@@ -66,5 +70,12 @@ def currents(driver,t):
             a[FLEX[c.name]] += .59*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
         support = max(support,ramp(u,-.095,.075)-ramp(end,-.09,.07))
     a[[12,14,16]] = np.array([-.45,-elbow,-.15])*support
+    if driver.fan_shape in EXTEND and 0 in driver.ready:
+        # Advance the bent elbow while compensating pitch during the lower entry.
+        # Scheduled rise can start before the black-key permission. No flex override.
+        h = ramp(t,1.48,.32)-ramp(t,2.35,.28)
+        j = EXTEND[driver.fan_shape]*h
+        a[14] -= j
+        a[12] += .82*j
     driver.last = a.copy()
     return a
