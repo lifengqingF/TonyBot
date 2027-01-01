@@ -95,3 +95,15 @@ def test_1800_qualification_and_headroom():
         r = json.loads(path.read_text())["rows"][0]
         assert not r["late_contacts"] and not r["clipped"]
         assert all(min(v.values())>=0 for v in r["motors"].values())
+
+
+@pytest.mark.parametrize("beat",[1800,1500,1200])
+def test_yaw_and_current_limits_without_plant(beat):
+    c = Tempo("scale",beat)
+    c.ready.update(s.midi for s in c.task)
+    peak = np.zeros(18)
+    for ms in range(0,1250+beat*7,5):
+        c.visual.last = ms
+        peak = np.maximum(peak,abs(c.command(ms)))
+    assert peak.max()<=.75
+    assert peak[11]==pytest.approx(.6955 if beat==1800 else .7315)

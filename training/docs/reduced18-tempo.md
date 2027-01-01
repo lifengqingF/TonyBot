@@ -89,3 +89,44 @@ First 1500 ms attempt tempo-1500-a, 20296500–507, failed 0/8.
 The thumb clipped the G4 surface while pressing F4 and the index
 was not visually aligned in time for G4. Late recontacts scored even
 with missing events. Stop acceleration until this stage passes.
+
+## Faster repositioning
+
+The 1500 ms baseline (193d5cb) failed all trials. The next candidate began
+shoulder yaw 170 ms after E4 and F4, ahead of thumb opposition and deviation.
+Two focused crossings (tempo-1500-p1, 20296500–501) passed. The complete
+tempo-1500-b batch (20296700–707) achieved 5/8. Three trials had extra
+index-pad contact on A4 during G4 without an additional key event.
+These runs predate the local index correction below.
+
+At 1500 ms only, subtract up to 22 mA of index spread from 290 ms before
+G4 and ease out 150–390 ms after onset. Both development crossings at
+20296703–704 passed (tempo-1500-p2). No changes to key thresholds, beat,
+support, image permissions or contact guards.
+
+Yaw now peaks at 0.7315 A (0.04389 Nm). The remaining 0.0185 A is only
+2.47% of the nominal current limit or 0.00111 Nm at the spool. This reduces
+ideal differential line reserve to 0.222 N and axis reserve to 0.00555 Nm
+before losses. Any physically realized support needs to avoid significant
+parasitic yaw. No passive spring model was fitted here.
+
+tempo-1500-c, seeds 20296900–907, eliminated wrong-digit contact but
+only 4/8 sustained passes. C5 was up to 20.5 ms early, with three long
+holds and two gaps. The next revision reduces C5 advance from 10 to 5 ms
+at 1500 ms and below. The 1800 ms controller is unchanged. Intermediate
+profiles can be reconstructed from the final schedule at 1500 ms by using
+10 ms C5 advance for candidate c and also removing the 22 mA index
+correction for candidate b. Source digests are in each trial.
+
+## 1500 ms qualification
+
+tempo-1500-d (20297100–107) 8/8 complete sustained. Holds 150–174 ms,
+worst event error 12 ms, peak 1.729 N, minimum sampled finger gap 2.205 mm.
+Peak 0.7315 A, 3.876 V and 2.029 rad, branch tension 0.289–9.394 N.
+LF-normalized policy SHA-256
+685910a6c5cbc84630c97f242ea5d2863ee191e1c981fc0e438ba00e66b7545c.
+
+```
+python -m openhand_rl.reduced18_tempo d1500 scale --beat 1500 --seed 20297100 --count 8 --workers 4
+python -m openhand_rl.tempo_audit d1500
+```
