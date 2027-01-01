@@ -1,0 +1,216 @@
+"""Independent scoring of real weighted-key contacts on the full motor rig."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+import mujoco as mj
+import numpy as np
+from .reduced18_full import DIGITS,camera,layout
+
+from .reduced18_drive import Drive,DT
+from .reduced18_sight import detect
+
+from .reduced18_train import sources,digest
+
+
+from .reduced18_octave import bench,corrupt
+from .reduced18_tempo_policy import Tempo,schedule
+from .reduced18_drive import KT,MAX_I,P,MOTORS
+
+
+def after_release(events,contacts):
+    """Audit every registered release, including an interrupted sequence."""
+    late = []
+    for e in events:
+        if e["type"]!="key_off":
+            continue
+        prefix = f"piano_key_{e['midi']}_"
+        for start,end,a,b in contacts:
+            if b.startswith(prefix) and end*DT>e["time_s"]+1e-9:
+                late.append(dict(midi=e["midi"],off=e["time_s"],start=start*DT,
+                                 end=end*DT,geom=a,kind="new" if start*DT>e["time_s"]+1e-9 else "continued"))
+    return late
+
+
+def trial(seed,mode,beat,fault=None,loss=None):
+    p,config = bench(seed)
+    m,d = p.model,p.data
+    cam = camera(m)
+    opt = mj.MjvOption()
+    opt.sitegroup[:] = 0
+    drive,ctrl = Drive(m,d),Tempo(mode,beat)
+    task = schedule(mode,beat)
+    f4 = next(c.on for c in task if c.midi==65)
+    amps = np.zeros(m.nu)
+    volts = np.zeros(m.nu)
+    excursions = np.zeros(m.nu)
+    clipped = 0
+    end = task[-1].on+.70
+    e4 = next((c.on for c in task if c.midi==64),None)
+    need_under = e4 is not None and any(c.midi==65 for c in task)
+    geoms = [[m.geom(n+"_pad").id]+[m.geom(n+f"_bone{j}").id for j in range(3)] for n in DIGITS]
+    pairs = [(a,b) for j,g in enumerate(geoms) for h in geoms[:j] for a in g for b in h]
+    clearance = (1.,0,0,0)
+    arm = []
+    arm_ids = [m.joint(j).qposadr[0] for j in ("yaw","pitch","roll","elbow_hinge","turn","wrist","dev")]
+    bad,contact,track,frames = set(),[],[],[]
+    peak = limit = compression = cushion = 0.
+    sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
+    pads = {m.geom(n+"_pad").id:n for n in DIGITS}
+    pending = None
+    wrist = d.site("wrist_B").xpos.copy()
+    crossing = None
+    pitch = []
+    spans = {}
+    passed_under = False
+    prev = None
+    with mj.Renderer(m,height=160,width=320) as renderer:
+        for i in range(round(end/DT)):
+            t = i*DT
+            if i%40==0:
+                ms = i//2
+                if pending is not None and (loss is None or ms<round(1000*f4)+loss):
+                    if fault and ms==20*round((f4-.45)*50) and len(pending)==5:
+                        pending = corrupt(pending,fault)
+                    ctrl.observe(ms,pending)
+                    frames.append([ms,[[s.name,s.capture,round(s.u,2),round(s.v,2)] for s in pending]])
+                renderer.update_scene(d,camera=cam,scene_option=opt)
+                pending = detect(renderer.render(),ms)
+                for a,b in pairs:
+                    dist = mj.mj_geomDistance(m,d,a,b,.1,None)
+                    if dist<clearance[0]:
+                        clearance = (dist,ms,a,b)
+                arm.append([ms,*((d.site("wrist_B").xpos-wrist)*1000).round(3).tolist(),
+                            *d.qpos[arm_ids].round(6).tolist()])
+                if ms%200==0:
+                    track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
+            if i%2==0:
+                request = ctrl.command(i//2)
+            if np.max(abs(request))>MAX_I+1e-10:
+                bad.add("request")
+            drive.apply(request)
+            clipped += int(np.any(abs(d.ctrl-request)>1e-9))
+            np.maximum(amps,abs(d.ctrl),out=amps)
+            np.maximum(volts,abs(KT*d.qvel[drive.v]+P["phase_resistance_ohm"]*d.ctrl),out=volts)
+            np.maximum(excursions,abs(d.qpos[drive.q]),out=excursions)
+            p.step()
+            peak = max(peak,sum(p._contact.values()))
+            q = d.qpos[len(p.notes):-18]
+            lo,hi = m.jnt_range[len(p.notes):-18].T
+            cushion = max(cushion,float(d.qpos[sliders].max()*1000))
+            limit = max(limit,float(np.maximum(lo-q,q-hi).max()))
+            pitch.append(float(d.joint("wrist").qpos[0]))
+            delta = (d.geom("thumb_pad").xpos-d.geom("index_pad").xpos)*1000
+            if need_under and e4+.25<t<f4-.15:
+                if prev is not None and prev<0<=delta[0] and delta[2]<-8:
+                    site = d.geom("thumb_pad").xpos
+                    bone = d.geom("index_bone2").xpos
+                    crossing = dict(t=t,thumb_minus_index_mm=delta.tolist(),
+                                    thumb_minus_distal_mm=((site-bone)*1000).tolist())
+                    passed_under = abs(site[1]-bone[1])<.018 and site[2]<bone[2]-.008
+                prev = delta[0]
+            for c in d.contact:
+                a,b = map(int,c.geom)
+                if a in p.key_geoms:
+                    a,b = b,a
+                name = pads.get(a,"other")
+                key = p.key_geoms.get(b)
+                if a in pads and key is not None:
+                    compression = max(compression,float(-c.dist*1000))
+                pair = [m.geom(a).name,m.geom(b).name]
+                prior = spans.get((a,b))
+                if prior is None or prior[1]<i-1:
+                    spans[a,b] = [i,i,*pair]
+                    contact.append(spans[a,b])
+                else:
+                    prior[1] = i
+                if key is None:
+                    bad.add("collision")
+                elif name=="other":
+                    bad.add("nonpad")
+                elif not any(c.name==name and c.midi==key for c in task):
+                    bad.add("wrong_digit")
+                elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
+                    bad.add("unplanned")
+    late = after_release(p.events,contact)
+    if late:
+        bad.add("recontact")
+    if clipped:
+        bad.add("limiter")
+    if ctrl.visual.fault:
+        bad.add(ctrl.visual.fault)
+    if need_under and not passed_under:
+        bad.add("no_under")
+    if cushion>3.1 or compression>1:
+        bad.add("pad_travel")
+    if peak>4:
+        bad.add("force")
+    if limit>.005:
+        bad.add("joint")
+    if drive.peak["rad"]>5 or drive.peak["slack_steps"]:
+        bad.add("drive")
+    if any(d.warning.number) or abs(d.time-end)>1e-6:
+        bad.add("physics")
+    if any(p._pressed.values()) or max(p._contact.values())>.01:
+        bad.add("unreleased")
+    if len(ctrl.ready)!=len(task):
+        bad.add("unready")
+    if [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
+        bad.add("sequence")
+    else:
+        for j,cue in enumerate(task):
+            name,on = cue.name,cue.on
+            a,b = [e["time_s"] for e in p.events[2*j:2*j+2]]
+            if max(abs(a-on),abs(b-on-.16))>.02000001:
+                bad.add("timing")
+            if abs(b-a-.16)>.02000001:
+                bad.add("hold")
+            if any(row[0]*DT>b and row[2]==name+"_pad" and row[3].startswith(f"piano_key_{cue.midi}_") for row in contact):
+                bad.add("recontact")
+    dist,stamp,g1,g2 = clearance
+    gap = [dist*1000,stamp,m.geom(g1).name,m.geom(g2).name]
+    motors = {name:dict(peak_A=float(i),reserve_A=float(MAX_I-i),
+                  reserve_Nm=float(KT*(MAX_I-i)),reserve_V=float(P["bus_V"]-v),
+                  reserve_rad=float(P["spool_limit"]-q)) for name,i,v,q in zip(MOTORS,amps,volts,excursions)}
+    return dict(beat_ms=beat,motors=motors,clipped=clipped,late_contacts=late,loss_ms=loss,
+                config=config,mode=mode,task=[asdict(c) for c in task],events=p.events,peak_N=peak,
+                arm=arm,min_gap=gap,
+                crossing=crossing,wrist_pitch_rad=[min(pitch),max(pitch)],
+                cushion_mm=cushion,penetration_mm=compression,limit=limit,drive=drive.peak,under=bool(passed_under),contacts=contact,track=track,
+                frames=frames,abort=ctrl.abort,ready=sorted(ctrl.ready),faults=sorted(bad),
+                passed=not bad,sustained=not bad and len(contact)==len(task))
+
+
+def run(job):
+    path,seed,mode,beat,fault,loss = job
+    row = trial(seed,mode,beat,fault,loss)
+    hashes = {**sources(),**{p.name:digest(p) for p in Path(__file__).parent.glob("reduced18*.py")}}
+    payload = dict(sources=hashes,fault=fault or ("loss" if loss is not None else None),rows=[row])
+    encoded = json.dumps(payload,allow_nan=False,separators=(",",":"))
+    with path.open("x",encoding="utf8",newline="\n") as f:
+        f.write(encoded)
+    return seed,row["passed"],row["sustained"],row["faults"],len(row["late_contacts"])
+
+
+if __name__=="__main__":
+    from concurrent.futures import ProcessPoolExecutor
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory",type=Path)
+    parser.add_argument("mode",choices=["scale","cross","loss","association"])
+    parser.add_argument("--beat",type=int,choices=[2000,1800,1500,1200],required=True)
+    parser.add_argument("--seed",type=int,required=True)
+    parser.add_argument("--count",type=int,default=1)
+    parser.add_argument("--workers",type=int,default=3)
+    args = parser.parse_args()
+    if args.count<1 or args.workers<1:
+        parser.error("positive count and workers required")
+    args.directory.mkdir(parents=True,exist_ok=False)
+    jobs = []
+    for i in range(args.count):
+        fault = ("mixed","order","overlap")[i%3] if args.mode=="association" else None
+        loss = (-30,10,50,90,110,130,150,170)[i%8] if args.mode=="loss" else None
+        mode = "cross" if args.mode=="loss" else "scale" if args.mode=="association" else args.mode
+        jobs.append((args.directory/f"{i:02}-{args.mode}.json",args.seed+i,mode,args.beat,fault,loss))
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        for result in pool.map(run,jobs):
+            print(*result,flush=True)
