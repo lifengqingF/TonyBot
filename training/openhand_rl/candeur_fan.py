@@ -8,6 +8,10 @@ FINGERS = {1:("little","ring","index"),2:("little","middle","thumb")}
 PROFILES = {"fan1":(.11,.0),"fan2":(.14,.0),"fan3":(.08,.0)}
 
 
+SPREAD = {"arc1":(.10,.0),"arc2":(.10,.015),"arc3":(.10,.035)}
+PROFILES.update(SPREAD)
+
+
 def plan(segment):
     from .piano import piano_geometry
     from .candeur_duet import Attack
@@ -29,8 +33,13 @@ def plan(segment):
 
 class Fan:
     def __init__(self,driver,shape):
-        self.yaw,self.pause = PROFILES[shape]
+        self.yaw,offset = PROFILES[shape]
+        self.pause = 0.
+        self.arc = shape in SPREAD
+        self.offset = offset
         self.bias = dict.fromkeys(("index","middle","ring","little","thumb"),0.)
+        if self.arc:
+            self.bias.update(index=-.040,middle=-.034,ring=-.037,little=.061,thumb=.055)
         self.visible = {}
         self.windows = {}
         self.estimates = {}
@@ -48,9 +57,11 @@ class Fan:
             if not cues or name not in points:
                 continue
             # Pre-position free digits, including the second triad, throughout m1.
-            if 600<=ms<=cues[0].on*1000-140:
+            if (960 if self.arc else 600)<=ms<=cues[0].on*1000-140:
                 err = ctrl.visual.points[name][0]-cues[0].column
                 gain = .00032 if name=="thumb" else -.00036
+                if self.arc:
+                    gain *= .38
                 self.bias[name] = float(np.clip(self.bias[name]+gain*err,-.065,.065))
         if stamp not in ctrl.reference.goals:
             return
@@ -79,7 +90,7 @@ class Fan:
         shift = ramp(t,.09,.62)
         a[11],a[17] = self.yaw*shift,-.143*shift
         for name,bias in self.bias.items():
-            a[8 if name=="thumb" else FLEX[name]+1] = bias
+            a[8 if name=="thumb" else FLEX[name]+1] = bias*ramp(t,.12,.56)
         support = 0.
         for i,c in enumerate(ctrl.task):
             if i not in ctrl.ready:
@@ -94,6 +105,17 @@ class Fan:
                 pulse = ramp(x,-.178,.105)-ramp(end,-.105,.085)
                 a[9] += .385*pulse
                 a[10] += .705*pulse
+            elif self.arc:
+                j = FLEX[c.name]
+                lead = {"index":.030,"middle":.036,"little":.014,"ring":.006}[c.name]
+                if i and c.name=="little":
+                    rise = ramp(u,-.052+self.pause,.060)
+                else:
+                    rise = ramp(x+lead,-.164,.168)
+                lift = ramp(end,-.128,.134)
+                a[j] += .56*(rise-lift)
+                a[j] += self.offset*(ramp(u,-.087,.043)-ramp(u,.028,.059))
+                a[j] -= .052*(ramp(u,.060,.125)-ramp(end,-.155,.090))
             else:
                 j = FLEX[c.name]
                 rising = ramp(x,-.155,.125)
