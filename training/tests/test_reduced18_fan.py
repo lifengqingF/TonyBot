@@ -22,3 +22,16 @@ def test_missing_approach_aborts():
     driver.command(1146)
     assert driver.abort==pytest.approx(1.146)
     assert driver.visual.fault=="missing_pad"
+
+
+def test_second_rise_only_after_permission():
+    import numpy as np
+    spec = dict(policy="duet",segment="lhCC",shape="line3")
+    driver = Duet(plan(spec),None,spec)
+    driver.visual.tick = lambda ms: None
+    driver.ready.add(0)
+    driver.fan.estimates = {"1350little":[24.,0.],"8550little":[-6.,0.]}
+    driver.command(8411)
+    assert driver.visual.fault=="unready"
+    assert driver.abort==pytest.approx(8.411)
+    assert np.isfinite(driver.command(8550)).all()
