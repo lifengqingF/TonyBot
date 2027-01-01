@@ -113,8 +113,16 @@ HANDOFF = {"lift":(.045,.045,.016,.012,.012),
            "float":(.10,.105,.045,.030,.036)}
 
 
+# Arrival support relief, thumb approach advance, release adjustment and
+# extra onset lead on a dyad from rest. Time parameters are seconds.
+EASE = {"glide":(.035,.004,.003,.010),"drift":(.065,.006,.002,.015),
+        "brake":(.100,.008,.001,.020)}
+HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
+
+
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.ease = EASE.get(spec["shape"])
         self.transfer = HANDOFF.get(spec["shape"])
         self.samples = {}
         self.motion = None
@@ -190,6 +198,18 @@ class Duet(Opening):
                     continue
                 if self.transfer:
                     brake,dip,thumb,late,soften = self.transfer
+                    if self.ease:
+                        relief_A,lead,release_lag,rest_lead = self.ease
+                        if c.name=="thumb":
+                            u += lead
+                            if i in (7,17):
+                                tail -= release_lag
+                        if c.hold>1 and i<8:
+                            u += rest_lead
+                            if c.name=="index":
+                                a[0] -= .018*(ramp(u,-.113,.05)-ramp(u,-.056,.05))
+                        if c.name=="ring" and i>=8:
+                            a[4] += .008*(ramp(u,-.042,.035)-ramp(u,.040,.06))
                     if c.name=="ring":
                         a[4] += brake*(ramp(tail,.119,.045)-ramp(tail,.200,.105))
                         if i>=8:
@@ -217,7 +237,7 @@ class Duet(Opening):
                         a[FLEX[c.name]] -= line[2]*(ramp(u,.03,.1)-ramp(tail,.035,.080))
                 if len(group)==2:
                     if written:
-                        u += (.022 if c.name=="index" else (.049 if self.transfer else .041)) if i>=8 else .052
+                        u += (.022 if c.name=="index" else (.049 if self.transfer and not self.ease else .041)) if i>=8 else .052
                     else:
                         u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
@@ -270,6 +290,11 @@ class Duet(Opening):
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
         a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
+        if self.ease and len(self.task)==20:
+            for i in (2,3,6,7,10,12,13,16,17):
+                u = t-self.task[i].on
+                if i in self.ready:
+                    a[16] += self.ease[0]*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
         a[14] -= extra
         a[0] *= .88
         self.last = a.copy()
