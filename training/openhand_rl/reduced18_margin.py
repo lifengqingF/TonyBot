@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -109,7 +109,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError(interlock)
         if start:
             foc.spec = replace(foc.spec,motor=motor,start_ms=start,fault="crc",bad_frames=8)
-        supervisor,audit = Interlock(link),Audit()
+        if posture:
+            if not wave or link!="relief":
+                raise ValueError("unload requires relief and wave")
+            config["posture"] = posture
+            unload_rows = []
+        supervisor,audit = Interlock(link,posture),Audit()
         if seat:
             thumb_return = ReturnTrace(drive,seat)
     if axis_caps is not None:
@@ -378,6 +383,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 if thumb_note:
                     pre = [i*.5,p.depth_m(thumb_note)*1000,*d.qvel[drive.v[8:10]].tolist()]
             p.step()
+            if posture and foc.trip_us is not None and (i%10==0 or i==15099):
+                unload_rows.append([i*.5,*d.geom("thumb_pad").xpos.tolist(),
+                                    *[float(d.joint(n).qpos[0]) for n in ("op","pronation","mcp","ip","abd")],
+                                    float(p._contact[65]),float(sum(p._contact.values())),
+                                    *accepted[8:].tolist()])
             if wave and thumb_note:
                 stretch = np.maximum(0,d.ten_length[pair_ids]-m.tendon_lengthspring[pair_ids,1])
                 diff = 250*line_k[::2]*(stretch[::2]-stretch[1::2])**2
@@ -447,6 +457,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         bad.update(foc.bad)
         if interlock:
             config["interlock"] = {**supervisor.report(),**audit.report()}
+    if posture:
+        config["unload_rows"] = unload_rows
+        config["end_total_N"] = float(sum(p._contact.values()))
     if wave:
         config["index_touch"] = index_rows
         config["thumb_touch"] = hand_rows

@@ -71,7 +71,11 @@ if __name__=="__main__":
     p.add_argument("--seat",nargs="+",choices=CASES)
     from .semantic_touch import WAVES
     p.add_argument("--wave",nargs="+",choices=WAVES)
+    from .reduced18_group_trip import UNLOAD
+    p.add_argument("--posture",nargs="+",choices=UNLOAD)
     args = p.parse_args()
+    if args.posture and not args.wave:
+        p.error("--posture requires --wave")
     if args.wave and (args.seat!=["stock"] or args.paths!=["stage2"]):
         p.error("--wave requires --seat stock --paths stage2")
     if args.seat and args.links!=["relief"]:
@@ -108,6 +112,9 @@ if __name__=="__main__":
     if args.wave:
         jobs = [(args.out/f"{job[0].stem}-{wave}.json",*job[1:],wave)
                 for job in jobs for wave in args.wave]
+    if args.posture:
+        jobs = [(args.out/f"{job[0].stem}-{item}.json",*job[1:],item)
+                for job in jobs for item in args.posture]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)

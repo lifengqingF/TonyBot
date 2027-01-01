@@ -10,9 +10,33 @@ LINKS = {"single":(None,None,None),"group":(500,500,None),
          "lost":(None,None,"all")}
 
 
+# M9, M10, M12, M14, M16, M18 targets in A. None preserves relief.
+UNLOAD = {
+    "relief":None,
+    "arc":(-.335,-.012,None,None,None,None),
+    "sweep":(-.335,-.012,-.092,None,None,.04),
+    "tilt":(-.334,-.012,-.093,.21,.21,.04),
+    "fold":(-.337,.028,-.090,None,None,.025),
+}
+
+
+def unload(link,elapsed,origin,standard):
+    spec = UNLOAD[link]
+    if spec is None:
+        return standard
+    for j,goal in zip((8,9,11,13,15,17),spec):
+        if goal is None:
+            continue
+        start,width = (45000,250000) if j!=9 else (0,60000)
+        u = max(0.,min(1.,(elapsed-start)/width))
+        standard[j] = origin[j]+(goal-origin[j])*u*u*(3-2*u)
+    return standard
+
+
 class Interlock:
     """Only the trip timestamp, failed channel and command history are visible."""
-    def __init__(self,link):
+    def __init__(self,link,posture=None):
+        self.posture = posture
         self.link = link
         self.notify = self.apply = self.origin = self.target = None
 
@@ -46,6 +70,8 @@ class Interlock:
             self.origin[motor-1] = a[motor-1] = 0.
         u = min(1.,(us-self.apply)/60000.)
         out = self.origin+(self.target-self.origin)*(u*u*(3-2*u))
+        if self.posture and motor==11:
+            out = unload(self.posture,us-self.apply,self.origin,out)
         if missing=="arm":
             out[11:] = request[11:]
         return out
