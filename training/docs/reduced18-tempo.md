@@ -130,3 +130,44 @@ LF-normalized policy SHA-256
 python -m openhand_rl.reduced18_tempo d1500 scale --beat 1500 --seed 20297100 --count 8 --workers 4
 python -m openhand_rl.tempo_audit d1500
 ```
+
+## 1200 ms
+
+Initial tempo-1200-a 20297200–207 at 2f3bf30 failed 0/8. Thumb overshoot
+on G4 while playing F4, recontact and missed G4 preparation. One trial
+lost a marker identity. The 1200 ms candidate now starts the shoulder turn
+150 ms after E4 over 280 ms and 130 ms after F4 over 290 ms. All frames
+are still checked for association. Only for F4, ignore early horizontal
+corrections until 340 ms before onset, then halve the visual correction
+increment. No change to the visual readiness test. The 20297200–202
+focused retests in tempo-1200-p1 passed 3/3 including sustained contact.
+
+```
+python -m openhand_rl.reduced18_tempo b1200 scale --beat 1200 --seed 20297300 --count 8 --workers 4
+python -m openhand_rl.tempo_audit b1200
+python -m openhand_rl.reduced18_tempo loss1200 loss --beat 1200 --seed 20297400 --count 8
+python -m openhand_rl.reduced18_tempo check1200 scale --beat 1200 --seed 20297500 --count 8 --workers 4
+python -m openhand_rl.tempo_audit check1200
+python -m openhand_rl.tempo_report review.html b1200 check1200
+python -m openhand_rl.octave_report individual.html b1200
+```
+
+LF-normalized policy SHA-256 2c94cd177eee6f55dfac916461f15557d77f3235d9a6482a7a66df833cc37ce4.
+tempo-1200-b 20297300–307 8/8 sustained. Holds 146.5–169 ms, worst
+event error 15 ms. Peak 1.709 N and sampled gap 2.000 mm. Current peak
+0.7315 A (M12), voltage peak 3.853 V, travel 2.031 rad, branches
+0.363–9.396 N. All eight separate F4 dropouts (tempo-1200-loss
+20297400–407) failed the music, with no observed recontact, collision,
+slack or other physical faults. Abort outcomes apply to the isolated
+three-note crossing and tested loss windows only.
+
+These are limited trials, not physical accuracy estimates. A two-millimetre
+simulated separation cannot establish hardware clearance from camera
+measurements. No calibration or three-camera precision is assumed.
+
+The first eight covered only 49.17–53.53 g. Additional tempo-1200-check
+20297500–507 with the identical controller covered 46.9–52.4 g and passed
+8/8 sustained, 152.5–174.5 ms holds, 12 ms worst error, peak 1.697 N.
+Combined 16/16 fresh scales, 128 registered press/release pairs. Two
+independent batches, not a 100-trial qualification. No trial faster than
+1200 ms. Avoid increasing shoulder yaw current without mechanical checks.

@@ -20,6 +20,14 @@ class Tempo(Octave):
         self.beat = beat/1000
         self.retract = None
 
+    def observe(self,ms,spots):
+        previous = self.bias[65]
+        super().observe(ms,spots)
+        if self.beat==1.2:
+            # The pad is still moving rapidly during the early frames.
+            dt = self.e+self.beat-ms*.001
+            self.bias[65] = previous if dt>.34 else previous+.5*(self.bias[65]-previous)
+
     def prepare(self,t):
         a = np.zeros(18)
         a[:8:2] = -.05
@@ -36,6 +44,9 @@ class Tempo(Octave):
             # before image-based alignment, with no change to the event clock.
             yaw1 = ramp(t,self.e+.17,.46)
             yaw2 = ramp(t,self.e+self.beat+.17,.40)
+            if self.beat==1.2:
+                yaw1 = ramp(t,self.e+.15,.28)
+                yaw2 = ramp(t,self.e+self.beat+.13,.29)
             a[11] = -10.7*(.028*yaw1+.037*yaw2)
             a[11] -= .045*(ramp(t,self.e+.17,.23)-ramp(t,self.e+.60,.27))
             a[11] -= .036*(ramp(t,self.e+self.beat+.21,.33)-ramp(t,self.e+self.beat+.85,.29))

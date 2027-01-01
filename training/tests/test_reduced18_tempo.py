@@ -107,3 +107,49 @@ def test_yaw_and_current_limits_without_plant(beat):
         peak = np.maximum(peak,abs(c.command(ms)))
     assert peak.max()<=.75
     assert peak[11]==pytest.approx(.6955 if beat==1800 else .7315)
+
+
+def test_f4_early_detections_are_validated_but_do_not_drive_1200_bias():
+    c = Tempo("scale",1200)
+    spots = tuple(Spot(n,3690,25*i,0) for i,n in enumerate(NAMES))
+    c.observe(3710,spots)
+    assert not c.visual.fault and c.bias[65]==0
+    c.observe(3730,spots)
+    assert c.visual.fault=="order" and c.bias[65]==0
+
+
+def test_failed_stages_block_progression():
+    from pathlib import Path
+    from openhand_rl.tempo_audit import audit
+    base = Path(__file__).resolve().parents[1]/"artifacts/reduced18"
+    for name in ["1800-a","1800-c","1500-a","1500-b","1500-c","1200-a"]:
+        assert not audit(base/("tempo-"+name))["stage_pass"]
+    for name in ["1800-d","1500-d"]:
+        assert audit(base/("tempo-"+name))["stage_pass"]
+
+
+def test_frozen_fast_scale_and_abort_results():
+    import json
+    from pathlib import Path
+    from openhand_rl.tempo_audit import audit
+    from openhand_rl.reduced18_train import digest
+    root = Path(__file__).resolve().parents[1]
+    seen = set()
+    for batch in ("tempo-1200-b","tempo-1200-check","tempo-1200-loss"):
+        directory = root/"artifacts/reduced18"/batch
+        assert audit(directory)["stage_pass"]==(batch!="tempo-1200-loss")
+        for path in directory.glob("*.json"):
+            record = json.loads(path.read_text())
+            for name in ("reduced18_tempo.py","reduced18_tempo_policy.py"):
+                assert record["sources"][name]==digest(root/"openhand_rl"/name)
+            row = record["rows"][0]
+            seed = row["config"]["seed"]
+            assert seed not in seen
+            seen.add(seed)
+            assert not row["late_contacts"] and not after_release(row["events"],row["contacts"])
+            if not record["fault"]:
+                assert row["motors"]["shoulder_yaw"]["reserve_A"]==pytest.approx(.0185)
+            if record["fault"]:
+                assert set(row["faults"])=={"stale","unready","sequence"}
+                assert row["abort"] is not None and all(e["midi"]!=67 for e in row["events"])
+    assert len(seen)==24

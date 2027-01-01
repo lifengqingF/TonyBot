@@ -54,3 +54,9 @@ out-of-order or overlapping identities before new actions.
 Use [octave validation](reduced18-octave.md) at 2 s per note. Full assembly
 has a separate G3–C5 keyboard entry point. Keep the original three-note
 benchmark frozen. Apply the same physical, timing and sustained gates.
+
+## D15 · Staged octave qualification
+
+Use [tempo runs](reduced18-tempo.md) for 1800 through 1200 ms. Advance only
+on fresh sustained full-scale passes. Inspect post-release contact even for
+failed or aborted sequences. Keep the b1b0cfc reference and fixed support.
