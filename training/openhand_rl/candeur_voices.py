@@ -17,6 +17,8 @@ BLACK = {"key1":(.019,.59,.010),"key2":(.012,.55,.012),"key3":(.021,.63,.014)}
 # Second stage loads the raised key gently after early take-up.
 SOFT = {"feather":(.175,.49,.010),"velvet":(.192,.53,.012),"evenK":(.160,.46,.008)}
 BLACK.update({k:(0.,g,e) for k,(_,g,e) in SOFT.items()})
+SOFT["feather30"] = SOFT["feather"]
+BLACK["feather30"] = (-.030,.49,.010)
 VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
 
 
