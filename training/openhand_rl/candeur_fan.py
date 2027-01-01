@@ -27,6 +27,10 @@ BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
 TOUCH = {"bed1":(.16,.105),"bed2":(.21,.090),"bed3":(.26,.075)}
 FLOAT = {"low1":(.10,.140),"low2":(.13,.130),"low3":(.16,.12)}
+# Index pickup, thumb lead (s), other digit pickup, second ramp width (s)
+PHASE = {"padA":(.600,.020,.638,.148),"padB":(.615,.032,.620,.155),
+         "padC":(.628,.042,.605,.162)}
+FLOAT.update({k:(.10,v[3]) for k,v in PHASE.items()})
 TOUCH.update(FLOAT)
 SPREAD.update(dict.fromkeys(TOUCH,(.10,.0)))
 PROFILES.update(SPREAD)
@@ -63,6 +67,7 @@ def observed_return(samples,off_ms):
 
 class Fan:
     def __init__(self,driver,shape):
+        self.phase = PHASE.get(shape)
         self.soft = shape in FLOAT
         self.touch = TOUCH.get(shape)
         self.yaw,offset = PROFILES[shape]
@@ -173,6 +178,11 @@ class Fan:
                 rise2 = ramp(x,-.138,width)
                 if self.soft:
                     x += {"index":-.016,"ring":.018,"middle":.013,"thumb":.017,"little":.022}[c.name]
+                    if self.phase:
+                        x += {"index":.012,"ring":.009,"middle":.016,
+                              "thumb":self.phase[1],"little":.009}[c.name]
+                        if c.name in ("index","thumb"):
+                            width = .14
                     rise1 = ramp(x,-.178,.089)
                     rise2 = ramp(x,-.136,width)
                 if c.name=="little":
@@ -183,12 +193,18 @@ class Fan:
                     if self.soft:
                         a[9] += .066*(ramp(u,-.108,.092)-ramp(u,.03,.1))
                         a[10] += .068*(ramp(u,-.108,.092)-ramp(u,.03,.1))
+                    if self.phase:
+                        boost = ramp(x,-.124,.100)-ramp(u,.030,.115)
+                        a[9] += .023*boost
+                        a[10] += .029*boost
                     a[9] += .395*pulse
                     a[10] += .707*pulse-.060*(ramp(end,-.096,.08)-ramp(end,.12,.24))
                 else:
                     j = FLEX[c.name]
                     lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
                     full = .57 if self.soft and c.name=="index" else .658
+                    if self.phase:
+                        full = self.phase[0 if c.name=="index" else 2]
                     a[j] += rise*rise1+(full-rise)*rise2-full*lift
                     a[j] -= (full-.508)*(ramp(u,.03,.13)-ramp(end,-.155,.115))
                 support = max(support,ramp(u,-.15,.12)-ramp(end,-.096,.085))
