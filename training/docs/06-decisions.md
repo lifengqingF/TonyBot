@@ -70,3 +70,8 @@ Preserve the 25 mm benchmark and reject any clipped motor request.
 
 Use the [passive sector experiments](reduced18-passive-sector.md) to compare
 local coupled springs and faster grouped currents. Preserve the original default.
+
+## D18 · Mechanical tolerance screen
+
+Keep the [matched mechanical screen](reduced18-tolerance.md) separate from
+nominal qualification. Flag narrow sampled gaps independently of contact faults.

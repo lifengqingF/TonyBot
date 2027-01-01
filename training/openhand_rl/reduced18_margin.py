@@ -36,7 +36,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
-        if profile!="clearance":
+        if profile not in ("clearance","spread"):
             raise ValueError("tolerances require the passive clearance profile")
         support = fixture.mount
     p,config = bench(seed,radius,cap,support=support)
@@ -57,6 +57,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if profile=="clearance":
         from .reduced18_clearance import ClearancePolicy
         ctrl = ClearancePolicy(mode,beat,radius)
+    if profile=="spread":
+        from .reduced18_spread import SpreadPolicy
+        ctrl = SpreadPolicy(mode,beat,radius)
     task = schedule(mode,beat)
     f4 = next(c.on for c in task if c.midi==65)
     amps = np.zeros(m.nu)

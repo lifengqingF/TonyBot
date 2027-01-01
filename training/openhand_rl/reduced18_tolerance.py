@@ -53,6 +53,7 @@ if __name__=="__main__":
     parser.add_argument("--count",type=int,default=4)
     parser.add_argument("--workers",type=int,default=6)
     parser.add_argument("--cases",nargs="+",choices=list(CASES),default=list(CASES))
+    parser.add_argument("--spread",action="store_true")
     args = parser.parse_args()
     if args.count<1 or len(set(args.cases))!=len(args.cases):
         parser.error("positive count and distinct cases required")
@@ -62,7 +63,7 @@ if __name__=="__main__":
         folder.mkdir(exist_ok=False,parents=True)
         for i in range(args.count):
             jobs.append((folder/f"{i:02}-scale.json",args.seed+i,"scale",1000,42,.675,
-                         None,None,"clearance",CASES[case]))
+                         None,None,"spread" if args.spread else "clearance",CASES[case]))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0].parent.name,result,flush=True)

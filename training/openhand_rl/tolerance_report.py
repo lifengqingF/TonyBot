@@ -8,20 +8,23 @@ from .tempo_audit import strict
 
 def audit(path):
     batches = {}
-    sources = None
+    sources = profile = None
     for folder in sorted(p for p in path.iterdir() if p.is_dir()):
         runs = [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
         if not runs:
             raise ValueError(f"empty profile {folder.name}")
         if sources is None:
             sources = runs[0]["sources"]
+            profile = runs[0]["rows"][0]["config"]["profile"]
+            if profile not in ("clearance","spread"):
+                raise ValueError("unsupported profile")
         if any(d["sources"]!=sources or d["fault"] or len(d["rows"])!=1 for d in runs):
             raise ValueError("mixed source or fault injection")
         rows = [d["rows"][0] for d in runs]
         f = rows[0]["config"]["fixture"]
         for r in rows:
             c = r["config"]
-            if (c["fixture"]!=f or c["branches"]!=44 or c["profile"]!="clearance"
+            if (c["fixture"]!=f or c["branches"]!=44 or c["profile"]!=profile
                     or c["cap_A"]!=.675 or c["yaw_mm"]!=42 or r["beat_ms"]!=1000):
                 raise ValueError("mixed protocol")
         batches[folder.name] = rows

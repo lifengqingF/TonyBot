@@ -70,3 +70,33 @@ span 8.437 mm. Maximum absolute take-up was 8.313 mm, accumulated spool
 motion 11.083 mm and peak line speed 13.47 mm/s. The logs give min, max
 and accumulated absolute motion per coordinate, integrated from samples
 at each 0.5 ms step. Each maximum may come from a different run.
+
+## Motor-only correction experiments
+
+The original profile remains the default. The opt-in spread variant uses
+the same task, camera gate, support and evaluator. It applies timed shaping
+currents in the existing hand group without any fixture identification.
+
+    python -m openhand_rl.reduced18_tolerance DEV --seed 20302002 --count 2 --spread --cases high yawHi yawLo
+    python -m openhand_rl.reduced18_tolerance NEW --seed 20302100 --spread --cases reference low high yawLo yawHi heavy
+    python -m openhand_rl.tolerance_report NEW recheck.html
+
+The two development fixtures had already been used in the original screen.
+First attempt sector-adjust passed 4/6. The added thumb lift brought the
+thumb within .521 mm of the middle finger and did not resolve the oversized
+sector failures. Its exact policy is archived as reduced18_spread.py.txt
+inside that run directory. Use it as openhand_rl/reduced18_spread.py in
+a disposable clone for that replay. Second attempt sector-adjust-b passed
+6/6 by shaping thumb opposition (+.010 A), index spread (−.021 A) and
+ring spread (+.006 A). Minimum sampled gap was 1.913 mm at the little
+and ring pads. Neither development set is independent validation.
+
+The frozen second attempt passed 23/24 on the six-profile sector-recheck
+with new seeds 20302100–103. The only failure was yawLo 20302101. G4
+never got visual permission. The index did not strike and the sequence
+failed. The ring and little pads reached 1.121 mm at 6260 ms. Minimum
+thumb/index separation was 3.002 mm. All 16 runs with the 42 mm radius
+passed, with minimum all-finger sampling of 2.075 mm. This is a targeted
+recheck on different fixtures and fewer cases, not a paired improvement
+estimate. Do not promote this policy or advance to 900 ms. Check the
+effective loaded sector radius and visual G4 approach before retesting.
