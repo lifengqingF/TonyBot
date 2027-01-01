@@ -16,6 +16,10 @@ REARM = {"reset5":.005,"reset12":.012,"reset19":.019,"reset26":.026}
 RESTRIKE = {"rise1":.033,"rise2":.038,"rise3":.043,"rise4":.048}
 RETURN = {"line1":(.028,.050,.040),"line2":(.030,.050,.040),
           "line3":(.032,.046,.055),"line4":(.034,.046,.055)}
+# First value is the nominal articulation in seconds, second the symmetric
+# mechanical M7 branch preload in newtons. No feedback from the key evaluator.
+WATCH = {"watch":(0.,4.8),"short":(.100,4.8),"loose":(.100,4.4),"taut":(.100,5.2)}
+RETURN.update(dict.fromkeys(WATCH,(.032,.059,.042)))
 RESTRIKE.update({k:v[0] for k,v in RETURN.items()})
 REARM.update(RESTRIKE)
 PAUSES.update(REARM)
@@ -47,11 +51,26 @@ def plan(segment):
     return tuple(task)
 
 
+def observed_return(samples,off_ms):
+    """Optical proxy for a cleared pad. Key-off is checked independently."""
+    if len(samples)<3:
+        return False
+    t,receipt,h = samples[-1]
+    prev,_,old = samples[-2]
+    return (t>=off_ms and t-prev==20 and 0<=receipt-t<=45 and h>=10
+            and h-old>=1.0 and any(x[2]<0 for x in samples[:-2]))
+
+
 class Fan:
     def __init__(self,driver,shape):
         self.soft = shape in FLOAT
         self.touch = TOUCH.get(shape)
         self.yaw,offset = PROFILES[shape]
+        self.watch = WATCH.get(shape)
+        if self.watch and driver.spec["segment"]!="lhCC":
+            raise ValueError("optical release is an isolated C3 experiment")
+        self.retry_ms = None
+        self.lift_samples = []
         self.width,self.boost = RETURN.get(shape,(0.,.032,.119))[1:]
         self.restrike = shape in RESTRIKE
         self.rearm = shape in REARM
@@ -64,6 +83,9 @@ class Fan:
         if self.arc:
             self.bias.update(index=-.040,middle=-.034,ring=-.037,little=.061,thumb=.055)
 
+        if self.watch:
+            for stamp in range(8240,8761,20):
+                driver.reference.goals[stamp] = (8550,stamp-8550)
         self.windows = {}
         self.estimates = {}
         # Collect both free and active pads using the surveyed reference.
@@ -94,6 +116,16 @@ class Fan:
             ctrl.visual.fault = "survey"
             return
         ctrl.reference.frames[stamp] = ctrl.sidecar[1]
+        if self.watch and goal==8550 and self.retry_ms is None:
+            if "little" not in points or sum(any(f.label=="little" and f.status=="visible" and f.confidence>=.5
+                  for f in v.features) for v in p.views)<2:
+                ctrl.visual.fault = "missing_lift"
+                return
+            self.lift_samples.append([stamp,ms,float(1000*points["little"][2]-datum[0])])
+            if observed_return(self.lift_samples,8550-1000*self.watch[0]):
+                self.retry_ms = ms
+        if rel not in (-290,-270,-250):
+            return
         for name in ("thumb","ring","middle","index","little"):
             if name not in points or sum(any(f.label==name and f.status=="visible" and f.confidence>=.5
                 for f in v.features) for v in p.views)<2:
@@ -124,6 +156,11 @@ class Fan:
             estimate = self.estimates.get(str(round(c.on*1000))+c.name)
             if estimate is None:
                 continue
+            if self.watch:
+                if i==0:
+                    end += self.watch[0]
+                elif self.retry_ms is None:
+                    continue
             h,v = estimate
             ref = 12 if c.name=="thumb" else 24
             correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
@@ -158,7 +195,7 @@ class Fan:
                 continue
             if self.rearm and c.name=="little":
                 if i:
-                    u += .034
+                    u = (ms-self.retry_ms)*.001-.088 if self.watch else u+.034
                 elif len(ctrl.task)>1 and ctrl.task[-1].bar==2:
                     end += .028 if self.restrike else .034
             if self.brace and c.name=="little":
@@ -192,13 +229,15 @@ class Fan:
                     if i and c.name=="little":
                         rise = ramp(u,-.052+self.pause,.060)
                         if self.restrike:
-                            rise = ramp(u,-.052+self.pause,self.width)
-                            a[j] += self.boost*(rise-ramp(u,.070,.090))
+                            rise = (ramp(ms*.001,self.retry_ms*.001,self.width) if self.watch
+                                    else ramp(u,-.052+self.pause,self.width))
+                            a[j] += self.boost*(rise-ramp(ms*.001-self.retry_ms*.001 if self.watch else u,.070,.090))
                     else:
                         boost = .038 if c.name=="index" else self.load
                         a[j] += boost*(ramp(u,-.096,.063)-ramp(u,.036,.089))
                 a[j] += .56*(rise-lift)
-                a[j] += self.offset*(ramp(u,-.087,.043)-ramp(u,.028,.059))
+                if not (self.watch and i):
+                    a[j] += self.offset*(ramp(u,-.087,.043)-ramp(u,.028,.059))
                 a[j] -= .052*(ramp(u,.060,.125)-ramp(end,-.155,.090))
             else:
                 j = FLEX[c.name]

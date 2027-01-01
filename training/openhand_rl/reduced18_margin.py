@@ -73,6 +73,18 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
+    watch = None
+    if duet and piece["segment"]=="lhCC":
+        from .candeur_fan import WATCH
+        watch = WATCH.get(piece["shape"])
+        if watch:
+            for side in ("pull","return"):
+                j = m.tendon("little_flex_"+side).id
+                k = m.tendon_stiffness[j]
+                if abs(m.tendon_lengthspring[j,1]*k+4.8)>1e-5:
+                    raise ValueError("unknown M7 preload")
+                m.tendon_lengthspring[j,1] = -watch[1]/k
+            config["release_study"] = dict(gap_s=watch[0],preload_N=watch[1],k_N_m=float(k))
     if duet and "pad_percent" in piece:
         config["pad_stiffness_N_m"] = {}
         for name in DIGITS:
@@ -614,6 +626,19 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if getattr(receiver,"phase",None):
             config["phase"] = dict(samples=receiver.trend,gain=receiver.advance)
         config["performed"] = audit_duet(task,p.events,bad)
+        if watch:
+            study = config["release_study"]
+            retry = ctrl.fan.retry_ms
+            offs = [e["time_s"]*1000 for e in p.events if e["type"]=="key_off" and e["midi"]==48]
+            study["after_off_ms"] = retry-offs[0] if retry and offs else None
+            if not retry or not offs or retry<=offs[0]:
+                bad.add("unverified_return")
+            if watch[0]:
+                from dataclasses import replace
+                faults = set()
+                study["alternate_events"] = audit_duet((replace(task[0],hold=task[0].hold-watch[0]),task[1]),p.events,faults)
+                study["alternate_musical_faults"] = sorted(faults)
+                bad.add("articulation_study")
     elif [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
         bad.add("sequence")
     else:
