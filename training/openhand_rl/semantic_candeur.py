@@ -46,11 +46,12 @@ def plan(spec):
             eighth = 8*(bar["measure"]-start)+2*(event["beat"]-1)
             cues.append(Cue(n,FINGERS[finger-1],.55+.9*eighth,column))
     if spec.get("repeat"):
-        if start!=1 or spec.get("touch")!="paired" or not 62<=spec["count"]<=69:
-            raise ValueError("first repeat through bar one only")
+        full = spec["count"]==122 and spec.get("adaptive") and spec.get("centered")
+        if start!=1 or spec.get("touch")!="paired" or not (full or 62<=spec["count"]<=69):
+            raise ValueError("unsupported repeat configuration")
         from dataclasses import replace
-        assert json.loads(SCORE.read_text(encoding="utf-8-sig"))["play_order"][8]==1
-        cues.extend([replace(c,on=c.on+64*.9) for c in cues[:8]])
+        assert json.loads(SCORE.read_text(encoding="utf-8-sig"))["play_order"][:16]==list(range(1,9))*2
+        cues.extend([replace(c,on=c.on+64*.9) for c in cues[:61 if full else 8]])
     if start!=2 and 8*(start-1)+spec["count"]>32 and spec.get("policy")!="lead":
         raise ValueError("m5-8 require lead")
     if spec.get("policy") not in RETURNS and spec["count"]>16:
@@ -140,15 +141,19 @@ class Approach:
             weight = np.clip((z-38.5)/3.5,0.,1.) * np.clip((.34-speed)/.15,0.,1.)
             self.advance = float(.014*weight)
 
-    def phase(self,u):
+    def phase(self,u,thumb=False):
         # Advance the rising segment only. Resume the stock release clock.
-        return u+self.advance*(1-ramp(u,-.012,.052))
+        lead = self.advance
+        if thumb:
+            lead += .004*float(np.clip((lead-.010)/.004,0.,1.))
+        return u+lead*(1-ramp(u,-.012,.052))
 
 
 class Opening:
     def __init__(self,task,cal,spec):
         self.task,self.cal,self.spec = task,cal,spec
         self.approach = Approach() if spec.get("adaptive") else None
+        self.second = Approach() if len(task)==122 else None
         self.ready,self.permissions,self.bias = set(),[],np.zeros(len(task))
         self.visual,self.abort = Tracker(),None
         self.last = np.zeros(18)
@@ -162,18 +167,25 @@ class Opening:
         self.feedback = {}
         self.offset = 8*(spec.get("start",1)-1) if spec["policy"] in RETURNS else 0
 
+    def origin(self,ms):
+        # Score clock only. Trackers, permissions and motor state stay absolute.
+        return 57600 if self.second and ms>=57600 else 0
+
+    def written(self,i):
+        return i%61 if self.second else i+self.offset
+
     def estimate_landing(self,points,stamp,receipt):
         # Three inactive fingers, camera-derived x only. Target white key centres in mm.
-        relative = stamp-self.arrival
+        relative = stamp-self.arrival-self.origin(stamp)
         if relative not in (-190,-150):
             return
         columns = {"index":-94.,"ring":-47.,"little":-23.5}
         if not all(name in points for name in columns):
             return
         x = float(np.median([1000*points[n][0]-goal for n,goal in columns.items()]))
-        self.landing[relative] = x
-        if relative==-150 and -190 in self.landing:
-            velocity = (x-self.landing[-190])/40
+        self.landing[stamp] = x
+        if relative==-150 and stamp-40 in self.landing:
+            velocity = (x-self.landing[stamp-40])/40
             predicted = x+velocity*50
             gain = LAND[self.spec["touch"]]
             self.trim = gain*float(np.clip((2-predicted)/4,0,1))
@@ -191,25 +203,27 @@ class Opening:
         if self.visual.fault or ms-self.visual.stamp>45:
             self.visual.fault = self.visual.fault or "age"
             return {}
+        base = self.origin(self.visual.stamp)
         if self.approach:
-            self.approach.observe(points,self.visual.stamp,ms)
+            detector = self.second if base else self.approach
+            detector.observe(points,self.visual.stamp-base,ms-base)
         if self.spec.get("touch") in LAND and len(self.task)+self.offset>48:
             self.estimate_landing(points,self.visual.stamp,ms)
         if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
-                and self.visual.stamp==9300 and all(n in points for n in ("middle","ring"))):
+                and self.visual.stamp==9300+base and all(n in points for n in ("middle","ring"))):
             # Two idle pads above A5 and B5 while preparing G5.
             dx = .5*(1000*(points["middle"][0]+points["ring"][0])-70.5-94)
             self.right_trim = float(np.clip((dx+2.5)*.0056,0,.030))
-            self.feedback[9300] = (ms,dx,self.right_trim)
+            self.feedback[9300+base] = (ms,dx,self.right_trim)
         if self.spec["policy"] in RETURNS and "little" in points:
             stamp = self.visual.stamp
             x = self.visual.points["little"][0]
-            if stamp in (7540,14720) and stamp-40 in self.history and self.offset==0:
+            if stamp-base in (7540,14720) and stamp-40 in self.history and self.offset==0:
                 velocity = (x-self.history[stamp-40])/40
                 pred = x+velocity*(ms-stamp+40)
                 if self.spec.get("centered"):
                     pred -= 25*26.95/23.5
-                if stamp==7540:
+                if stamp-base==7540:
                     self.brake = float(np.clip((pred-109)*.0025,0,.028))
                 self.feedback[stamp] = (ms,x,velocity,pred)
             self.history = {k:v for k,v in self.history.items() if stamp-k<=40}
@@ -219,12 +233,12 @@ class Opening:
             if .10<=dt<=.49 and c.name in points:
                 err = self.visual.points[c.name][0]-c.column
                 gain = .0005 if c.name=="thumb" else -.0012
-                bound = .016 if 8<=i+self.offset<16 and self.spec["policy"] in SWINGS else .05
+                bound = .016 if 8<=self.written(i)<16 and self.spec["policy"] in SWINGS else .05
                 if self.spec["policy"] in FLAT and (c.midi==71 or (i and self.task[i-1].midi==71)):
                     bound = .012
-                if self.spec["policy"] in ("track","lead") and i+self.offset==16:
+                if self.spec["policy"] in ("track","lead") and self.written(i)==16:
                     bound = .022
-                if 48<=i+self.offset<61:
+                if 48<=self.written(i)<61:
                     bound = .015
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
@@ -236,27 +250,32 @@ class Opening:
 
     def command(self,ms):
         t = ms*.001
+        base = self.origin(ms)
+        clock = ms-base
+        approach = self.second if base else self.approach
         self.visual.tick(ms)
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
         if self.spec["policy"] in ("track","lead") and self.offset==0:
             for idx,stamp in ((8,7540),(16,14720)):
-                if len(self.task)>idx and ms>stamp+45 and stamp not in self.feedback:
+                if len(self.task)>idx and clock>stamp+45 and stamp+base not in self.feedback:
                     self.visual.fault = self.visual.fault or "missing_trajectory"
         if (self.spec.get("touch") in LAND and len(self.task)+self.offset>48
-                and ms>self.arrival-105 and self.arrival-150 not in self.feedback):
+                and clock>self.arrival-105 and self.arrival-150+base not in self.feedback):
             self.visual.fault = self.visual.fault or "missing_trajectory"
         if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
-                and ms>9345 and 9300 not in self.feedback):
+                and clock>9345 and 9300+base not in self.feedback):
             self.visual.fault = self.visual.fault or "missing_trajectory"
-        if self.approach and ms>43805 and self.approach.advance is None:
+        if approach and clock>43805 and approach.advance is None:
             self.visual.fault = self.visual.fault or "missing_approach"
         if self.visual.fault:
             if self.abort is None:
                 self.abort = t
             a[[1,3,5,7,8,11,17]] = self.last[[1,3,5,7,8,11,17]]
             return self.last+(a-self.last)*ramp(t,self.abort,.075)
+        absolute = t
+        t = clock*.001
         policy = self.spec["policy"]
         moving = len(self.task)>8 and self.offset==0
         shift = ramp(t,7.09,.38) if moving else 0.
@@ -291,15 +310,15 @@ class Opening:
                     if self.spec["policy"] in FLAT:
                         a[11] -= .068*(ramp(v,7.03,.13)-ramp(v,7.52,.22))
                         a[10] -= .065*(ramp(v,7.06,.12)-ramp(v,7.68,.23))
-                    if self.spec["policy"] in ("track","lead") and 14720 in self.feedback:
-                        correction = np.clip((25-self.feedback[14720][-1])*.002,-.010,.014)
+                    if self.spec["policy"] in ("track","lead") and 14720+base in self.feedback:
+                        correction = np.clip((25-self.feedback[14720+base][-1])*.002,-.010,.014)
                         a[7] += correction*(ramp(t,14.77,.080)-ramp(t,15.09,.14))
                     if self.spec["policy"]=="lead":
                         a[17] += .118*(ramp(t,14.505,.088)-ramp(t,14.675,.08))
                     a[7] += .043*(ramp(v,7.58,.084)-ramp(v,7.89,.14))
             for cue in self.task:
                 if cue.midi==71 and cue.name=="index":
-                    v = t-cue.on
+                    v = absolute-cue.on
                     if self.spec["policy"]=="lead":
                         a[8] += .031*(ramp(v,.49,.12)-ramp(v,.75,.11))
                         a[17] += .055*(ramp(v,-.50,.09)-ramp(v,-.23,.08))
@@ -319,30 +338,32 @@ class Opening:
                 a[11] -= .065*(ramp(v,-.72,.13)-ramp(v,-.23,.21))
             a[11] -= self.trim*ramp(v,-.10,.16)
             a[3] += .035*(ramp(v,-.17,.084)-ramp(v,.14,.14))
-        if self.spec.get("repeat"):
+        if self.spec.get("repeat") and not base:
             # After m8 final release. Ease back to centre before the repeated m1.
             home = ramp(t,55.05,1.52)
             a[11] -= (.44-self.trim)*home
             a[17] += .43*home
             a[10] += .045*home
         for i,c in enumerate(self.task):
-            u = t-c.on
+            if self.second and (i>=61)!=bool(base):
+                continue
+            u = absolute-c.on
             j = 8 if c.name=="thumb" else FLEX[c.name]+1
             a[j] += self.bias[i]*(1-ramp(u,.32,.4))
-            if self.spec.get("touch") in SLOW_A and i+self.offset in (11,15):
+            if self.spec.get("touch") in SLOW_A and self.written(i) in (11,15):
                 # Park unused digits inward during F5, before C6 preparation.
                 park = ramp(u,-.43,.16)-ramp(u,.21,.16)
                 a[7] -= .023*park
                 a[5] -= .011*park
             if i not in self.ready:
                 continue
-            if self.approach and i in (49,55,56,60):
-                u = self.approach.phase(u)
+            if approach and self.written(i) in (49,55,56,60):
+                u = approach.phase(u,c.name=='thumb')
             release = .06
             if self.spec["policy"] in JOIN:
                 if c.name=="index":
                     u += .003
-                if 8<=i+self.offset<16 and c.name in ("thumb","little"):
+                if 8<=self.written(i)<16 and c.name in ("thumb","little"):
                     u -= JOIN[self.spec["policy"]]
                     release = .048
             if self.spec.get("touch") in ("settled",*BASS):
@@ -354,11 +375,11 @@ class Opening:
                 if c.midi==69 and self.spec.get("touch")=="paired":
                     u += .006
                     release += .006
-                if i+self.offset==48:
+                if self.written(i)==48:
                     u -= .006
                 elif c.midi==71 and c.name=="middle" and self.spec["touch"] in CATCH:
                     u -= .006
-                if c.name=="thumb" and i+self.offset in (21,29):
+                if c.name=="thumb" and self.written(i) in (21,29):
                     release -= .003
             if c.name=="thumb":
                 if i in self.opposition:
@@ -378,7 +399,7 @@ class Opening:
                 a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(u,release,.08))
                 if c.midi==84 and c.name=="little" and self.spec.get("touch"):
                     a[6] += c6_trim(u,self.spec["touch"])
-                if i+self.offset==48 and self.spec.get("touch") in CATCH:
+                if self.written(i)==48 and self.spec.get("touch") in CATCH:
                     a[2] -= .034*(ramp(u,-.101,.025)-ramp(u,-.073,.025))
                 if c.name=="index" and policy!="first":
                     a[0] -= .024*(ramp(u,-.096,.025)-ramp(u,-.064,.023))
