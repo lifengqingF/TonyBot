@@ -139,6 +139,10 @@ SETTLE = {"coast":(.018,0.),"catch":(.018,.028),"float7":(.035,.045)}
 ENTRY = {"soft1":.012,"soft2":.026,"soft3":.040,"soft4":.055}
 ENTRY.update({"early1":-.009,"early2":-.018,"early3":-.027})
 SETTLE.update(dict.fromkeys(ENTRY,(.018,.028)))
+# At most 32 ms more lead on later thumb, index and ring approaches.
+PHASE = {"phase1":(.022,.020,.009),"phase2":(.030,.027,.014)}
+ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
+SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
 RIGID.update(FINE_FRAME)
 PRELOAD.update(dict.fromkeys(RIGID,.032))
@@ -150,8 +154,24 @@ EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
 HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 
+def approach_gain(samples):
+    if set(samples)!={-30,-10,10}:
+        return None
+    age,h = np.asarray([samples[k] for k in (-30,-10,10)]).T
+    if not np.isfinite([age,h]).all() or min(age)<0 or max(age)>45:
+        return None
+    speed = (h[-1]-h[0])/40
+    if not -.25<=speed<=0 or abs(h[1]-h.mean())>1.5:
+        return None
+    # Estimate height at +10 ms using exposure time. Older packets add deadband.
+    return float(np.clip((h.mean()+20*speed-38.2-.005*max(age))/1.55,0,1))
+
+
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
+        self.trend = {}
+        self.advance = None
         self.entry = ENTRY.get(spec["shape"],0.)
         self.settle = SETTLE.get(spec["shape"])
         self.frame_gains = RIGID.get(spec["shape"])
@@ -200,6 +220,18 @@ class Duet(Opening):
         if self.reference and not self.visual.fault:
             if not self.reference.observe(p,points,self.cal,self.sidecar):
                 self.visual.fault = "survey"
+        if self.phase and not self.visual.fault:
+            # First single attack calibrates later motion, without detecting key state.
+            first = round(self.task[0].on*1000)
+            dt = p.views[0].capture_ms-first
+            if dt in (-30,-10,10):
+                name = self.task[0].name
+                valid = sum(any(f.label==name and f.status=="visible" and f.confidence>=.5
+                                for f in v.features) for v in p.views)
+                if name in points and valid>=2:
+                    self.trend[dt] = (p.receipt_ms-first-dt,float(points[name][2]*1000))
+                if dt==10:
+                    self.advance = approach_gain(self.trend)
         if not self.reference and self.probe and not self.visual.fault and len(self.task)==2:
             stamp = self.visual.stamp
             if stamp in (1240,1260) and all(k in points for k in ("index","middle")):
@@ -231,6 +263,8 @@ class Duet(Opening):
             self.visual.fault = self.visual.fault or "missing_transfer"
         if not self.reference and self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
             self.visual.fault = self.visual.fault or "missing_transfer"
+        if self.phase and ms>=round(self.task[0].on*1000)+56 and self.advance is None:
+            self.visual.fault = self.visual.fault or "missing_phase"
         t = ms*.001
         for group in self.groups:
             if t>group[0][1].on-.14 and any(i not in self.ready for i,_ in group):
@@ -326,6 +360,11 @@ class Duet(Opening):
                         if c.name=="ring":
                             a[4] -= soften*(ramp(u,-.121,.044)-ramp(u,-.074,.039))
                         a[FLEX[c.name]] += late*(ramp(u,-.032,.041)-ramp(u,.042,.080))
+                if self.phase and self.advance is not None:
+                    if c.name=="thumb":
+                        u += self.advance*self.phase[0]
+                    elif len(group)==2:
+                        u += self.advance*self.phase[1 if c.name=="index" else 2]
                 if len(group)==1 and line:
                     u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
                     if boost_pair and c.name=="thumb":
