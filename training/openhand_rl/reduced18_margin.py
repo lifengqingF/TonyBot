@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -50,6 +50,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         yaw_q = m.joint("yaw").qposadr[0]
         rotor_q = m.joint("shoulder_yaw").qposadr[0]
         samples = []
+    if routing:
+        from .semantic_route import Trace
+        route_trace = Trace(m)
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
@@ -257,7 +260,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             np.maximum(amps,abs(d.ctrl),out=amps)
             np.maximum(volts,abs(KT*d.qvel[drive.v]+P["phase_resistance_ohm"]*d.ctrl),out=volts)
             np.maximum(excursions,abs(d.qpos[drive.q]),out=excursions)
+            if routing:
+                route_trace.before(d)
             p.step()
+            if routing:
+                route_trace.sample(d)
             if fixture:
                 samples.append((d.qpos[yaw_q],d.qpos[rotor_q],d.qvel[rotor_q]))
             peak = max(peak,sum(p._contact.values()))
@@ -301,6 +308,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if routing:
+        config['route'] = route_trace.finish()
     if fixture:
         angles,spool,speed = np.array(samples).T
         def travel(values):

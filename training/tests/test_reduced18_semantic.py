@@ -251,3 +251,35 @@ def test_mass_screen(design):
             refs = m.qpos_spring.copy()
         else:
             np.testing.assert_allclose(m.qpos_spring,refs)
+
+
+@pytest.mark.parametrize("design",["ideal","0","10","sheave","trim"])
+def test_m17_path(design):
+    from openhand_rl.route_screen import fixture
+    from openhand_rl.semantic_route import Trace
+    from openhand_rl.route_bench import survey
+    p,_ = bench(20310300,42,.675,support=fixture(design,"reference").mount)
+    m,d = p.model,p.data
+    assert (m.nu,m.ntendon)==(18,44)
+    trace = Trace(m)
+    trace.before(d)
+    trace.sample(d)
+    np.testing.assert_allclose(trace.rows[0][2:4],[2.5,2.5])
+    assert m.tendon_num[trace.ids[0]]==(2 if design=="ideal" else 9)
+    s = survey(m)
+    for axis,r in [("wrist_pitch",5),("wrist",-12)]:
+        np.testing.assert_allclose(s[axis][10][3:],[r,-r],atol=1e-7)
+    for key in trace.columns:
+        # Check the measured Jacobian against independent centered differences.
+        j = m.joint(key).qposadr[0]
+        lengths = []
+        for angle in [-1e-6,1e-6]:
+            mj.mj_resetData(m,d)
+            d.qpos[j] = angle
+            mj.mj_forward(m,d)
+            lengths.append(d.ten_length[trace.ids])
+        np.testing.assert_allclose((lengths[1]-lengths[0])*5e8,s[key][10][3:],atol=1e-5)
+    if design in ("sheave","trim"):
+        np.testing.assert_allclose(s["elbow_hinge"][-1][1:],[3,3,6,6],atol=1e-6)
+    if design=="0":
+        np.testing.assert_allclose(s["elbow_hinge"][-1][1:],[0,0,0,0],atol=1e-6)

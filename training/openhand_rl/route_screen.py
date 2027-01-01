@@ -1,0 +1,38 @@
+"""Compare fixed and spatial M17 on identical frozen semantic trials."""
+from concurrent.futures import ProcessPoolExecutor
+import argparse
+from pathlib import Path
+from .semantic_route import Route,hardware
+from .reduced18_margin import run
+from .reduced18_nine_screen import FIXTURES
+
+
+def fixture(design,base):
+    if design in ("sheave","trim"):
+        from .route_wrap import Sheave
+        return Sheave(base,0.,FIXTURES[base].yaw,6.,design=="trim")
+    if design=="ideal":
+        return hardware(base,"balanced")
+    return Route(base,float(design),FIXTURES[base].yaw)
+
+
+if __name__=="__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("out",type=Path)
+    p.add_argument("--seed",required=True,type=int)
+    p.add_argument("--base",default="reference",choices=["reference","stackHi","stackLo"])
+    p.add_argument("--paths",nargs="+",default=["ideal","0","10"])
+    p.add_argument("--loss",nargs="+",type=int)
+    p.add_argument("--workers",type=int,default=5)
+    args = p.parse_args()
+    jobs = []
+    args.out.mkdir(exist_ok=False,parents=True)
+    for design in args.paths:
+        for t in args.loss or [None]:
+            drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
+            jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
+                         None,"screen",fixture(design,args.base),"20",True,None,True,True,
+                         "direct",None,False,drop,"thumb14",True))
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        for job,result in zip(jobs,pool.map(run,jobs)):
+            print(job[0],result,flush=True)
