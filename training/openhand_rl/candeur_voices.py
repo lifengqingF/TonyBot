@@ -64,8 +64,12 @@ FLOAT13 = {"clear1":(1.29,.67,.08),"clear2":(1.31,.70,.087),
 # M8, M12, M18 mA/mm for opt-in lateral tracking.
 ALIGN = {"lockA":(1.4,0.,0.),"lockB":(2.8,0.,0.),"lockC":(1.6,-.6,-.4)}
 FAST = {"aimA":(7.,0.,0.),"aimB":(11.,0.,0.),"aimC":(7.,-1.,-.7)}
+SAMPLE = {"trackA":(4.,0.,0.),"trackB":(6.,0.,0.),"trackC":(5.,-.45,-.35)}
+FAST.update(SAMPLE)
 ALIGN.update(FAST)
 FRONT = {"landA":(.36,.070,.19),"landB":(.48,.095,.25)}
+GUIDE = {"laneA":(.35,.01,.13),"laneB":(.40,.005,.10),"laneC":(.33,.018,.09)}
+FRONT.update(GUIDE)
 FLOAT13.update(dict.fromkeys([*ALIGN,"free13",*FRONT],FLOAT13["clear4"]))
 for name,(forward,stop,relief) in FLOAT13.items():
     PAIR[name] = PAIR["bend2"][:3]+(forward,)
@@ -168,7 +172,7 @@ def currents(driver,t):
             u += .017
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
         if driver.fan_shape in CALM and c.midi==79:
-            width = CALM[driver.fan_shape]
+            width = .175 if driver.fan_shape in SAMPLE else CALM[driver.fan_shape]
             load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
             a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in SOFT and c.midi in (75,78):
@@ -246,8 +250,15 @@ def currents(driver,t):
             pull = pull + draw*enter
             a[1] += spread*enter
             a[17] -= turn*enter
-            a[7] -= .058*enter
-            a[5] += .052*enter
+            if driver.fan_shape in GUIDE:
+                a[3] += .018*enter
+                a[5] += .018*enter
+                if driver.spec["segment"]=="hold13":
+                    a[1] += .014*enter
+                    a[7] -= .022*enter
+            else:
+                a[7] -= .058*enter
+                a[5] += .052*enter
         if driver.spec["segment"]=="bar13":
             # Unwind the white-row draw for the second upper-voice pitch.
             pull *= 1-ramp(t,7.95,.75)
@@ -274,9 +285,12 @@ def align(driver,t,a):
     prev = getattr(driver,"lateral",np.zeros(3))
     goal = np.zeros(3)
     if len(history)>=3 and 4.62<=t<=8.65:
-        stamp,_,new = history[-1]
+        stamp,receipt,new = history[-1]
         oldstamp,_,old = history[-3]
         age = t*1000-stamp
+        if driver.fan_shape in SAMPLE and 0<=t*1000-receipt<=30:
+            # Hold a command between valid exposures, never predict beyond receipt.
+            age = receipt-stamp
         dt = stamp-oldstamp
         if 0<=age<=45 and 30<=dt<=60 and "little" in new and "little" in old:
             xy = np.array(new["little"][:2])
@@ -297,5 +311,9 @@ def unload(driver,t):
         driver.abort = t
     a = driver.last.copy()
     a[:8:2] += (-.05-a[:8:2])*ramp(t,driver.abort,.09)
-    a[[12,14,16]] += (np.array([.18,.12,.12])-a[[12,14,16]])*ramp(t,driver.abort,.24)
+    target = [.18,.12,.12]
+    if getattr(driver,"fan_shape",None) in GUIDE:
+        target = [.24,-.18,.27]
+        a[6] -= .044*ramp(t,driver.abort,.055)
+    a[[12,14,16]] += (np.array(target)-a[[12,14,16]])*ramp(t,driver.abort,.24)
     return a

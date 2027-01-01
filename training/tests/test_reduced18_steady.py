@@ -1,0 +1,46 @@
+from types import SimpleNamespace as NS
+import numpy as np
+import pytest
+from openhand_rl import candeur_voices as v
+from openhand_rl.candeur_duet import plan
+
+
+def test_error_sign_slew_and_stale_decay():
+    d = NS(fan_shape="aimA",feedback={"survey":[
+        (s,s+20,{"little":[40.,52.,69.]}) for s in (4740,4760,4780)]})
+    a = np.zeros(18)
+    v.align(d,4.8,a)
+    assert a[7]==pytest.approx(.00045)
+    assert np.count_nonzero(a)==1
+    v.align(d,4.84,np.zeros(18))
+    assert np.allclose(d.lateral,0.)
+
+
+@pytest.mark.parametrize("segment",["hold13","index13"])
+def test_written_d5_approach(segment):
+    spec = dict(segment=segment,shape="landA",pose="long")
+    task = plan(spec)
+    assert task[-1].on==pytest.approx(6.8)
+    assert task[-1].hold==pytest.approx(.9)
+    assert task[-1].midi==74
+    if segment=="hold13":
+        assert task[0].on+task[0].hold==pytest.approx(8.6)
+
+
+@pytest.mark.parametrize("z,allow",[(.061,False),(.071,True)])
+def test_height_reserve(z,allow):
+    spec = dict(segment="index13",shape="landA",pose="long")
+    d = NS(spec=spec,task=plan(spec),feedback={},ready={0},fan_shape="landA",
+           permissions=[[0,74,6600,6580,1]])
+    v.observe(d,NS(receipt_ms=6600,views=[NS(capture_ms=6580)]),
+              {"index":np.array([-.024,.044,z])})
+    assert bool(d.ready)==allow
+
+
+def test_unload_preserves_last_command_at_trip():
+    d = NS(abort=None,last=np.full(18,.1))
+    assert np.allclose(v.unload(d,6.66),d.last)
+    late = v.unload(d,6.96)
+    assert late[6]==pytest.approx(-.05)
+    assert late[7]==pytest.approx(.1)
+    assert d.abort==6.66
