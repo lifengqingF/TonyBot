@@ -81,6 +81,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("touch needs stock stage2")
         touch_index = ApproachTrace(p)
         index_rows = []
+        hand_rows = []
+        pair_ids = [m.tendon(name+"_"+side).id for name in MOTORS[8:10]
+                    for side in ("pull","return")]
+        line_k = m.tendon_stiffness[pair_ids]
         config["wave"] = wave
     energy = None
     if getattr(fixture,"shape","").startswith("rollback"):
@@ -369,7 +373,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if wave and 3970<=i*.5<=4330:
                 touch_index.before(i)
                 shaft = float(d.joint("index_flex").qvel[0])
+            if wave:
+                thumb_note = 60 if 380<=i*.5<=740 else 65 if 3080<=i*.5<=3570 else None
+                if thumb_note:
+                    pre = [i*.5,p.depth_m(thumb_note)*1000,*d.qvel[drive.v[8:10]].tolist()]
             p.step()
+            if wave and thumb_note:
+                stretch = np.maximum(0,d.ten_length[pair_ids]-m.tendon_lengthspring[pair_ids,1])
+                diff = 250*line_k[::2]*(stretch[::2]-stretch[1::2])**2
+                hand_rows.append([*pre,*diff.tolist(),p._contact[thumb_note]])
             if wave and 3970<=i*.5<=4330:
                 touch_index.after(i)
                 point = touch_index.rows[-1]
@@ -437,6 +449,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             config["interlock"] = {**supervisor.report(),**audit.report()}
     if wave:
         config["index_touch"] = index_rows
+        config["thumb_touch"] = hand_rows
     if stop_trace is not None:
         config["stop_window"] = stop_trace.rows
     if approach is not None:

@@ -3,7 +3,8 @@ from .reduced18_visual_policy import ramp
 from .semantic_stop import StagedStop
 
 # thumb early and late mA, share on M10, percent unload on M9, G4 mA
-WAVES = dict(base=(0,0,0,0,0),soft=(30,36,.46,0,0),wide=(55,65,.46,0,0),
+WAVES = dict(pair=(40,55,.25,2,20),broad=(55,65,.46,0,20),
+             base=(0,0,0,0,0),soft=(30,36,.46,0,0),wide=(55,65,.46,0,0),
              share=(40,55,.25,2,0),index=(0,0,0,0,20),deep=(0,0,0,0,40))
 
 
