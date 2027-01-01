@@ -125,6 +125,9 @@ SLEW = {"curve1":(.010,.012),"curve2":(.020,.024),"curve3":(.030,.036)}
 # Advance thumb approach alone, without moving release or score clocks.
 LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30),
         "handoff":(.024,.20)}
+# M1 isolated rise, M1 and M7 early deceleration in A.
+SURVEY = {"ref1":(.045,.022,.020),"ref2":(.065,.040,.036),"ref3":(.085,.058,.052)}
+LEAD.update(dict.fromkeys(SURVEY,(.024,1.)))
 SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
 PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
 EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
@@ -133,6 +136,12 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.survey = SURVEY.get(spec["shape"])
+        self.reference = None
+        self.sidecar = None
+        if self.survey:
+            from .candeur_reference import Approach
+            self.reference = Approach(task)
         self.lead = LEAD.get(spec["shape"])
         self.slew = SLEW.get(spec["shape"])
         self.probe = PROBE.get(spec["shape"])
@@ -168,7 +177,10 @@ class Duet(Opening):
                 if shape in TRANSFER and c.hold>1 and i>=8:
                     limit = .044 if shape==FINAL else .032
                 self.bias[i] = min(limit,max(-limit,self.bias[i]))
-        if self.probe and not self.visual.fault and len(self.task)==2:
+        if self.reference and not self.visual.fault:
+            if not self.reference.observe(p,points,self.cal,self.sidecar):
+                self.visual.fault = "survey"
+        if not self.reference and self.probe and not self.visual.fault and len(self.task)==2:
             stamp = self.visual.stamp
             if stamp in (1240,1260) and all(k in points for k in ("index","middle")):
                 delta = 1000*(points["index"][2]-points["middle"][2])
@@ -178,7 +190,7 @@ class Duet(Opening):
                     self.motion = float(np.clip((mean+21.8)/.85,0.,1.))
                     if self.lead:
                         self.motion = min(1.,self.motion/self.lead[1])
-        if self.transfer and not self.visual.fault and len(self.task)==20:
+        if not self.reference and self.transfer and not self.visual.fault and len(self.task)==20:
             stamp = self.visual.stamp
             edge = round(self.task[10].on*1000)
             if stamp-edge in (-150,-110) and all(k in points for k in ("little","middle","ring")):
@@ -192,9 +204,12 @@ class Duet(Opening):
 
     def command(self,ms):
         self.visual.tick(ms)
-        if self.probe and len(self.task)==2 and ms>1305 and self.motion is None:
+        if self.reference and any(ms>=t and i not in self.reference.estimates
+                                  for i,t in self.reference.deadlines.items()):
+            self.visual.fault = self.visual.fault or "missing_survey"
+        if not self.reference and self.probe and len(self.task)==2 and ms>1305 and self.motion is None:
             self.visual.fault = self.visual.fault or "missing_transfer"
-        if self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
+        if not self.reference and self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
             self.visual.fault = self.visual.fault or "missing_transfer"
         t = ms*.001
         for group in self.groups:
@@ -222,6 +237,15 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if self.reference:
+                    if i in self.reference.estimates:
+                        trim = self.reference.estimates[i]["trim"]
+                        if len(self.task)==2:
+                            a[0] += (self.survey[0]+.025*trim)*(ramp(u,-.044,.032)-ramp(u,.020,.075))
+                        else:
+                            a[FLEX[c.name]] -= (.012-.010*trim)*(ramp(u,-.044,.019)-ramp(u,-.017,.032))
+                    if c.hold==.9 and (c.name=="index" or i==10):
+                        a[FLEX[c.name]] -= self.survey[1+int(i==10)]*(ramp(u,-.094,.033)-ramp(u,-.047,.046))
                 if self.transfer:
                     brake,dip,thumb,late,soften = self.transfer
                     if self.lead and c.name=="thumb":
@@ -344,15 +368,18 @@ def run(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,segment,seed,base,shape = job
+    out,segment,seed,base,shape,pad = job
     delay = 20 if base=="reference" else 40
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
+    if pad!=100:
+        spec["pad_percent"] = pad
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=str(delay),dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
                 inner="ssi",rail=True,piece=spec)
     row["mode"] = "la_candeur_duet"
-    with (out/f"{segment}-{shape}-{seed}-{base}.json").open("x") as f:
+    tag = "" if pad==100 else f"pad{pad}-"
+    with (out/f"{tag}{segment}-{shape}-{seed}-{base}.json").open("x") as f:
         json.dump(dict(rows=[row],sources={p.name:digest(p) for p in SCORE.parent.glob("*.py")}),
                   f,allow_nan=False,separators=(",",":"))
     return job[1:],row["sustained"],row["faults"],len(row["events"])
@@ -365,9 +392,10 @@ if __name__=="__main__":
     parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase","bridge"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
+    parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,g,s,b,w) for g in args.segment for w in args.shape for s in args.seed for b in args.base]
+    jobs = [(args.out,g,s,b,w,pad) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
             print(result,flush=True)

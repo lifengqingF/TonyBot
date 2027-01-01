@@ -35,6 +35,8 @@ class Pipeline:
         start = perf_counter()
         if self.kind=="direct":
             views = self.provider.capture(d,stamp)
+            if hasattr(self,"rail") and stamp in self.receiver.reference.goals:
+                self.marks[stamp] = self.rail.capture(d,stamp)
         else:
             images = []
             for cam in self.cams:
@@ -61,6 +63,8 @@ class Pipeline:
             views = tuple(replace(v,features=tuple(Feature(f.label,"missing") if f.label==fault else f
                                                     for f in v.features)) for v in views)
         packet = Packet(ms,views)
+        if hasattr(self,"rail"):
+            self.receiver.sidecar = self.marks.pop(views[0].capture_ms,None)
         points = ctrl.observe_packet(packet)
         self.samples.append((packet,points))
 

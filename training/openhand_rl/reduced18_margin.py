@@ -68,6 +68,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
+    if duet and "pad_percent" in piece:
+        config["pad_stiffness_N_m"] = {}
+        for name in DIGITS:
+            j = m.joint(name+"_compression").id
+            m.jnt_stiffness[j] *= piece["pad_percent"]/100
+            config["pad_stiffness_N_m"][name] = float(m.jnt_stiffness[j])
     survey = None
     if piece and "setback_mm" in piece:
         from .candeur_install import Survey
@@ -261,6 +267,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config.update(guard=guard,drop=drop)
         if piece:
             ctrl = Opening(task,pipe.cal,piece)
+        if duet:
+            receiver = getattr(ctrl,"right",ctrl)
+            if receiver.reference:
+                from .candeur_reference import RailCamera
+                pipe.rail = RailCamera(m,pipe.provider,seed)
+                pipe.receiver = receiver
+                pipe.marks = {}
         assert ctrl.task==task
         config["witness"] = []
     elif dual:
@@ -575,6 +588,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         bad.add("unready")
     if duet:
         config["transfer"] = dict(samples=ctrl.samples,correction=ctrl.motion)
+        if receiver.reference:
+            config["rail_vision"] = vars(receiver.reference)
         config["performed"] = audit_duet(task,p.events,bad)
     elif [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
         bad.add("sequence")
