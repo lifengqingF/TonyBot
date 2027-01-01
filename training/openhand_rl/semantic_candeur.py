@@ -100,7 +100,7 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-LAND = {"sense":.032,"nudge":.022}
+LAND = {"align":.026,"sense":.032,"nudge":.022}
 SOFT_G = {**dict.fromkeys(LAND,.120),"wide":.125,"long":.145,"early":.115}
 BASS = {**dict.fromkeys(SOFT_G,.71),"lightG":.705,"lowG":.65,"mildG":.74}
 TOUCH = {**dict.fromkeys(BASS,(.075,0.)),"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
@@ -285,6 +285,11 @@ class Opening:
                     release += .004
                 elif c.name in ("middle","little"):
                     release -= .006
+            if self.spec.get("touch")=="align":
+                if i+self.offset==48:
+                    u -= .006
+                if c.name=="thumb" and i+self.offset in (21,29):
+                    release -= .003
             if c.name=="thumb":
                 amplitude = .785
                 if c.midi==67 and self.spec.get("touch") in BASS:
@@ -308,6 +313,9 @@ class Opening:
                     if policy in ("slow","dip","soft"):
                         a[0] -= {"slow":.05,"dip":.075,"soft":.032}[policy]*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                     a[0] -= .60*(ramp(u,.05,.08)-ramp(u,.06,.08)) if policy in ("slow","dip","soft","push","press") else 0.
+                    if c.midi==69 and self.spec.get("touch")=="align":
+                        a[0] -= .025*(ramp(u,-.092,.021)-ramp(u,-.061,.018))
+                        strength -= .015
                     a[0] += strength*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
                 support = ramp(u,-.057,.055)-ramp(u,.07,.065)
                 a[10] -= .045*(ramp(u,.115,.05)-ramp(u,.43,.15))
