@@ -79,6 +79,8 @@ GLIDE = {"arc":(.15,-.004),"soft":(.17,.006),"press":(.14,-.015),
          "even":(.11,-.022),"low":(.13,-.002)}
 BALANCE = {"dual":(.15,-.021,.04),"dual2":(.16,-.021,.03),"dual3":(.15,-.012,.06),
            "dual4":(.13,-.016,.04),"dual5":(.17,-.014,.05)}
+STAGE = {"pad1":.16,"pad2":.21,"pad3":.26,"pad4":.31,"pad5":.36}
+BALANCE.update(dict.fromkeys(STAGE,(.145,-.012,.035)))
 GLIDE.update({k:v[:2] for k,v in BALANCE.items()})
 SHAPES.update(dict.fromkeys(GLIDE,(.134,.38,0.,0.,.060)))
 
@@ -155,6 +157,12 @@ class Duet(Opening):
                         a[0] -= .05*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                         a[0] += .08*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
                     pulse = ramp(u,end-width,width) if glide else ramp(u,-.132,.11)
+                    if glide and self.spec["shape"] in STAGE:
+                        fraction = STAGE[self.spec["shape"]]
+                        start = -.09 if c.name=="index" else -.08
+                        pulse = fraction*ramp(u,-.175,.085)+(1-fraction)*ramp(u,start,.075)
+                        if c.name=="ring":
+                            a[4] -= .04*(ramp(tail,-.18,.09)-ramp(tail,.05,.08))
                     if glide and balance:
                         force = balance[2] if c.name=="index" else -balance[2]
                         a[FLEX[c.name]] += force*(pulse-ramp(u,.055,.09))
