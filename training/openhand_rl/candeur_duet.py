@@ -135,6 +135,9 @@ RIGID = {"rigid":(0.,0.,0.),"relay":(.016,.016,.060),"return":(.030,.025,.085)}
 FINE_FRAME = {"fine":(.030,.025,.060)}
 # M7 braking magnitude, M1 pickup just before expected note-on (A).
 SETTLE = {"coast":(.018,0.),"catch":(.018,.028),"float7":(.035,.045)}
+# Additional early deceleration before the index lands, then restore loading.
+ENTRY = {"soft1":.012,"soft2":.026,"soft3":.040,"soft4":.055}
+SETTLE.update(dict.fromkeys(ENTRY,(.018,.028)))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
 RIGID.update(FINE_FRAME)
 PRELOAD.update(dict.fromkeys(RIGID,.032))
@@ -148,6 +151,7 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.entry = ENTRY.get(spec["shape"],0.)
         self.settle = SETTLE.get(spec["shape"])
         self.frame_gains = RIGID.get(spec["shape"])
         self.preload = PRELOAD.get(spec["shape"])
@@ -260,6 +264,7 @@ class Duet(Opening):
                     if i==10 and c.name=="little":
                         a[6] -= coast*(ramp(u,-.114,.034)-ramp(u,-.068,.043))
                     if c.hold>1 and c.name=="index":
+                        a[0] -= self.entry*(ramp(u,-.139,.040)-ramp(u,-.095,.045))
                         a[0] += pickup*(ramp(u,-.046,.022)-ramp(u,-.004,.046))
                 if self.frame_gains and len(self.task)==20 and c.hold>1:
                     dip,load,_ = self.frame_gains
