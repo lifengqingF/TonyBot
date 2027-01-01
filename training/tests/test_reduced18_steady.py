@@ -44,3 +44,12 @@ def test_unload_preserves_last_command_at_trip():
     assert late[6]==pytest.approx(-.05)
     assert late[7]==pytest.approx(.1)
     assert d.abort==6.66
+
+
+def test_rail_endpoint_beyond_front_corner():
+    from openhand_rl.candeur_install import tip_gap
+    lo,hi = (0,0,0),(10,10,10)
+    assert tip_gap((5,-3,14),lo,hi,6)==pytest.approx((-1,20**.5-3))
+    assert tip_gap((5,13,14),lo,hi,6)==pytest.approx((-1,13+20**.5))
+    assert tip_gap((5,5,5),lo,hi,6)==(-11,11)
+    assert tip_gap((19,5,5),lo,hi,6)==(3,0)

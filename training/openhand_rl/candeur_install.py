@@ -23,6 +23,19 @@ def install(xml, setback):
     return ET.tostring(root,encoding="unicode")
 
 
+def tip_gap(point,lo,hi,radius):
+    """Signed endpoint sphere to box. Required translation is along negative Y."""
+    x,y,z = point
+    dx,dy,dz = [max(a-v,v-b,0.) for v,a,b in zip(point,lo,hi)]
+    distance = math.hypot(dx,dy,dz)
+    if not distance:
+        distance = max(max(a-v,v-b) for v,a,b in zip(point,lo,hi))
+    transverse = math.hypot(dx,dz)
+    shift = (max(0.,y-lo[1]+math.sqrt(max(0.,radius**2-transverse**2)))
+             if distance<radius and transverse<radius else 0.)
+    return distance-radius,shift
+
+
 class Survey:
     def __init__(self,m,rail):
         self.tip = m.geom("wrist_adapter").id
@@ -45,13 +58,9 @@ class Survey:
         axis = d.geom_xmat[j,2::3]
         x,y,z = d.geom_xpos[j]*1000 + (self.half if axis[1]>0 else -self.half)*axis
         lo,hi = BOXES["front_rail"]
-        if not (lo[0]<x<hi[0] and y<hi[1] and z>hi[2]):
-            raise ValueError("tip outside front corner calculation")
-        dy,dz = max(0.,lo[1]-y),z-hi[2]
-        dist = math.hypot(dy,dz)-self.radius
+        dist,shift = tip_gap((x,y,z),lo,hi,self.radius)
         if dist < self.min_tip[0]:
             self.min_tip = [dist,ms,x,y,z]
-        shift = math.sqrt(max(0.,self.radius**2-dz**2))+y-lo[1] if dz<self.radius else 0.
         if shift>self.required[0]:
             self.required = [shift,ms]
         for (a,b),record in self.pairs.items():
