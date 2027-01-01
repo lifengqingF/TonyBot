@@ -8,6 +8,13 @@ from .reduced18_nine_screen import FIXTURES
 
 
 def fixture(design,base):
+    if design in ("easeLoose","easeTight"):
+        from .semantic_reel import Reel
+        return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,
+                    shape="ease",trim_turns=-.25 if design=="easeLoose" else .25)
+    if design in ("settle","ease","fill","blend"):
+        from .semantic_reel import Reel
+        return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,shape=design)
     if design.startswith("rollback"):
         from .semantic_reel import Reel
         name,rate = design.split("_")
@@ -60,7 +67,7 @@ if __name__=="__main__":
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
     for design in args.paths:
-        if design.startswith(("reel","rollback")) and not args.guard:
+        if (design in ("settle","ease","fill","blend","easeLoose","easeTight") or design.startswith(("reel","rollback"))) and not args.guard:
             p.error("reel requires --guard")
         for t in args.loss or [None]:
             drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None

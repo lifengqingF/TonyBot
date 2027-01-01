@@ -13,6 +13,7 @@ class Reel(Housing):
     shape: str = "stock"
     rate: float = 1.
     thumb_rate: float = 1.
+    trim_turns: float = 0.
 
     def mount(self,xml):
         root = ET.fromstring(super().mount(xml))
@@ -27,6 +28,13 @@ class Reel(Housing):
                     preload = -float(line.get("stiffness"))*float(line.get("springlength").split()[1])
                     line.set("stiffness",str(new))
                     line.set("springlength",f"-1.5 {-preload/new}")
+            if self.trim_turns:
+                # Same measured displacement at both ferrules. No dynamic compensation.
+                ks = [float(x.get("stiffness")) for x in (source,dest)]
+                delta = .00075*self.trim_turns/sum(1/k for k in ks)
+                for line,k in zip((source,dest),ks):
+                    end = float(line.get("springlength").split()[1])
+                    line.set("springlength",f"-1.5 {end-delta/k}")
         if self.thumb_rate!=1.:
             lines = [line for line in root.find("tendon") if line.get("name","").startswith("thumb_")]
             assert len(lines)==6

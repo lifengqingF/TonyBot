@@ -472,3 +472,54 @@ def test_rollback_energy_matches_native_lines(rate):
     assert e.rows[0]["line_mJ"]==pytest.approx(500*np.dot(x*x,m.tendon_stiffness[e.lines]))
     np.testing.assert_allclose(-m.tendon_lengthspring[e.lines,1]*m.tendon_stiffness[e.lines],
                                [3.,3.,3.,3.,4.5,4.5])
+
+
+def test_ease_only_changes_permitted_g4_approach(pose):
+    from openhand_rl.semantic_settle import Settle
+    a,b = [Settle("scale",42,pose[-1],4.4,k) for k in ("settle","ease")]
+    for ctrl in (a,b):
+        ctrl.visual.last = 4085
+    np.testing.assert_allclose(a.command(4085),b.command(4085))
+    for ctrl in (a,b):
+        ctrl.ready.add(67)
+    diff = b.command(4085)-a.command(4085)
+    assert np.flatnonzero(diff).tolist()==[0]
+    assert diff[0]==pytest.approx(-.0176)
+    np.testing.assert_allclose(a.prepare(4.15),b.prepare(4.15))
+    assert a.variant_name==b.variant_name=="rollback2"
+
+
+def test_index_energy_and_gap_at_rest():
+    from openhand_rl.route_screen import fixture
+    from openhand_rl.settle_trace import ApproachTrace
+    p,_ = bench(20311400,42,.675,support=fixture("ease","reference").mount)
+    trace = ApproachTrace(p)
+    trace.before(7800)
+    p.step()
+    trace.after(7800)
+    row = trace.rows[0]
+    assert row["line_mJ"]>0
+    assert row["differential_mJ"]==pytest.approx(0.,abs=1e-8)
+    assert row["gap_mm"]>0 and row["force_N"]==0
+    assert row["closing_mm_s"] is None
+
+
+def test_optional_skin_delay_and_sampling_phase():
+    from openhand_rl.settle_report import skin
+    rows = [{"ms":t*.5,"force_N":v} for t,v in enumerate((.31,0.,4.5,.36))]
+    assert list(skin(rows,0))==[(2.,16),(3.,200)]
+    assert list(skin(rows,1))==[(2.5,0),(3.5,18)]
+
+
+@pytest.mark.parametrize("name,turns",[("easeLoose",-.25),("easeTight",.25)])
+def test_common_adjuster_travel(name,turns):
+    from openhand_rl.route_screen import fixture
+    p,cfg = bench(20311301,42,.675,support=fixture(name,"stackHi").mount)
+    m = p.model
+    delta = .00075*turns/(1/cfg["stiffness"]+1/12000.)
+    for prefix in ("in_",""):
+        for suffix in ("pull","return"):
+            j = m.tendon(prefix+"index_flex_"+suffix).id
+            preload = -m.tendon_stiffness[j]*m.tendon_lengthspring[j,1]
+            assert preload==pytest.approx(4.8+delta)
+    assert m.nu==18

@@ -58,6 +58,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             route_trace = (ReelTrace if isinstance(fixture,Reel) else HousingTrace)(m,fixture)
         else:
             route_trace = Trace(m)
+    approach = None
+    if getattr(fixture,"shape","") in ("settle","ease","fill","blend"):
+        from .settle_trace import ApproachTrace
+        approach = ApproachTrace(p)
     energy = None
     if getattr(fixture,"shape","").startswith("rollback"):
         from .semantic_rollback import Energy
@@ -158,7 +162,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 from .semantic_cable_guard import CableGuard
                 if hasattr(fixture,"mm"):
                     from .semantic_reel import ReelGuard
-                    if fixture.shape.startswith("rollback"):
+                    if approach is not None:
+                        from .semantic_settle import Settle
+                        ctrl = Settle(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                    elif fixture.shape.startswith("rollback"):
                         from .semantic_rollback import Rollback
                         ctrl = Rollback(mode,radius,pipe.cal,fixture.mm)
                         ctrl.variant_name = fixture.shape
@@ -299,7 +306,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             np.maximum(excursions,abs(d.qpos[drive.q]),out=excursions)
             if routing:
                 route_trace.before(d)
+            if approach is not None:
+                approach.before(i)
             p.step()
+            if approach is not None:
+                approach.after(i)
             if routing:
                 route_trace.sample(d)
             if fixture:
@@ -345,6 +356,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if approach is not None:
+        config["g4"] = approach.rows
     if energy is not None:
         config["thumb_energy"] = energy.rows
     if routing:
