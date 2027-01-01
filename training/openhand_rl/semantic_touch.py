@@ -3,7 +3,7 @@ from .reduced18_visual_policy import ramp
 from .semantic_stop import StagedStop
 
 # thumb early and late mA, share on M10, percent unload on M9, G4 mA
-CADENCE = {"phase":(0,0,0,0,14),"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
+CADENCE = {"follow":(0,0,0,0,14),"phase":(0,0,0,0,14),"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
 WAVES = dict(**CADENCE,pair=(40,55,.25,2,20),broad=(55,65,.46,0,20),
              base=(0,0,0,0,0),soft=(30,36,.46,0,0),wide=(55,65,.46,0,0),
              share=(40,55,.25,2,0),index=(0,0,0,0,20),deep=(0,0,0,0,40))
@@ -44,6 +44,12 @@ class Cadence(Touch):
 
     def observe_packet(self,packet):
         points = super().observe_packet(packet)
+        if self.wave=="follow" and not self.visual.fault and "index" in points:
+            v = packet.views[0]
+            marker = v.features[0]
+            if (v.capture_ms==3800 and marker.status=="visible" and marker.confidence>=.4
+                    and 0<=packet.receipt_ms-v.capture_ms<=45):
+                self.sight[3800] = (marker.center_px[0],marker.confidence,packet.receipt_ms)
         if self.visual.fault or "thumb" not in points:
             return points
         v = packet.views[0]
@@ -54,7 +60,7 @@ class Cadence(Touch):
         return points
 
     def lead_ms(self,note):
-        if self.wave=="phase":
+        if self.wave in ("phase","follow"):
             # Compensate for our own head start before estimating delayed descent.
             first = min(11.,max(0.,30*(self.sight.get(360,(-7.,))[0]+6.875)))
             if note==60:
@@ -78,3 +84,12 @@ class Cadence(Touch):
                 gain = ramp(u,-.18,.030)-ramp(u,.005,.050)
                 return t+.001*gain*self.lead_ms(c.midi)
         return t
+
+
+    def prepare(self,t):
+        a = super().prepare(t)
+        if self.wave=="follow" and self.abort is None and not self.visual.fault:
+            # Only spread correction here. Raw readiness is checked independently.
+            x = self.sight.get(3800,(2.,))[0]
+            a[1] += min(.007,max(0.,.002*(2.-x)))*(ramp(t,3.85,.09)-ramp(t,4.06,.09))
+        return a

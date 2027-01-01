@@ -52,3 +52,15 @@ def test_rail_is_fixed_collidable_geometry():
     assert np.fromstring(rail.get("pos"),sep=" ")[2]+np.fromstring(
         rail.get("size"),sep=" ")[2]==pytest.approx(.035)
     assert not root.findall(".//actuator")
+
+def test_follow_alignment_never_grants_strike(monkeypatch):
+    monkeypatch.setattr(Touch,"prepare",lambda self,t:np.zeros(18))
+    obj=fake()
+    obj.wave="follow"
+    obj.abort=None
+    obj.sight={3800:(-9.,.8,3840)}
+    a=obj.prepare(3.97)
+    assert a[1]==pytest.approx(.007) and np.count_nonzero(a)==1
+    assert not obj.ready and not obj.prepare(4.16).any()
+    obj.abort=3.9
+    assert not obj.prepare(3.97).any()
