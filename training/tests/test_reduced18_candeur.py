@@ -79,8 +79,9 @@ def test_return_score_audit():
         plan(dict(policy="join",count=32))
 
 
-def test_missing_motion_estimate_latches_before_attack():
-    spec = dict(policy="track",count=32)
+@pytest.mark.parametrize("policy", ["track","lead"])
+def test_missing_motion_estimate_latches_before_attack(policy):
+    spec = dict(policy=policy,count=32)
     ctrl = Opening(plan(spec),None,spec)
     ctrl.visual.last = ctrl.visual.stamp = 7580
     ctrl.command(7586)
@@ -89,3 +90,15 @@ def test_missing_motion_estimate_latches_before_attack():
     ctrl.feedback[7540] = (7580,100,.2,116)
     ctrl.command(7590)
     assert ctrl.visual.fault == "missing_trajectory"
+
+def test_pair_count_does_not_grant_clearance():
+    from openhand_rl.candeur_audit import audit
+    root = SCORE.parent.parent/"artifacts"/"reduced18"
+    def read(folder):
+        path = next((root/folder).glob("20312310-*.json"))
+        return audit(json.loads(path.read_text())["rows"][0])
+    clean, rail = read("rt-fresh"), read("rt-case")
+    assert clean["pairs"] == rail["pairs"] == 32
+    assert clean["strict"] and not rail["strict"]
+    assert rail["spans"] == 56
+    assert read("rt-stack")["missing"] == [17]
