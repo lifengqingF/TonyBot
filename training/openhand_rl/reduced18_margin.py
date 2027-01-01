@@ -32,15 +32,24 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
+    if fixture:
+        if profile!="clearance":
+            raise ValueError("tolerances require the passive clearance profile")
+        support = fixture.mount
     p,config = bench(seed,radius,cap,support=support)
     if support:
         config.update(profile=profile,branches=p.model.ntendon)
         if p.model.ntendon!=44 or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
+    if fixture:
+        config["fixture"] = asdict(fixture)
+        yaw_q = m.joint("yaw").qposadr[0]
+        rotor_q = m.joint("shoulder_yaw").qposadr[0]
+        samples = []
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
@@ -111,6 +120,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
             np.maximum(volts,abs(KT*d.qvel[drive.v]+P["phase_resistance_ohm"]*d.ctrl),out=volts)
             np.maximum(excursions,abs(d.qpos[drive.q]),out=excursions)
             p.step()
+            if fixture:
+                samples.append((d.qpos[yaw_q],d.qpos[rotor_q],d.qvel[rotor_q]))
             peak = max(peak,sum(p._contact.values()))
             q = d.qpos[len(p.notes):-18]
             lo,hi = m.jnt_range[len(p.notes):-18].T
@@ -149,6 +160,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if fixture:
+        angles,spool,speed = np.array(samples).T
+        def travel(values):
+            return [float(values.min()),float(values.max()),float(np.abs(np.diff(values)).sum())]
+        config["geometry"] = dict(yaw_rad=travel(angles),sector_mm=travel(angles*radius*fixture.yaw),
+                                  spool_mm=travel(spool*5),peak_mm_s=float(abs(speed).max()*5))
     late = after_release(p.events,contact)
     if late:
         bad.add("recontact")
@@ -202,8 +219,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original'):
 
 
 def run(job):
-    path,seed,mode,beat,radius,cap,fault,loss,profile = job
-    row = trial(seed,mode,beat,radius,cap,fault,loss,profile)
+    path,seed,mode,beat,radius,cap,fault,loss,profile,*fixture = job
+    row = trial(seed,mode,beat,radius,cap,fault,loss,profile,*fixture)
     hashes = {**sources(),**{p.name:digest(p) for p in Path(__file__).parent.glob("reduced18*.py")}}
     payload = dict(sources=hashes,fault=fault or ("loss" if loss is not None else None),rows=[row])
     encoded = json.dumps(payload,allow_nan=False,separators=(",",":"))
