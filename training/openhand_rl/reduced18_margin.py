@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -129,6 +129,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("unsupported semantic fixture")
         pipe = Pipeline(m,d,opt,semantic,seed,optical)
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
+        if guard:
+            from .semantic_guard import Guard
+            if beat!=800 or mode!="scale":
+                raise ValueError("guard requires 800 ms scale")
+            ctrl = Guard(mode,radius,pipe.cal)
+        config.update(guard=guard,drop=drop)
         assert ctrl.task==task
         config["witness"] = []
     elif dual:
@@ -183,6 +189,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 _,pending,alt = queue.pop(0) if queue and queue[0][0]==ms else (None,None,None)
                 if semantic and pending is not None:
                     inject = fault if ms==round(1000*f4)-150 else None
+                    if drop is not None and ms==drop[0]:
+                        inject = drop[1]
                     pipe.deliver(ctrl,ms,pending,inject)
                     primary = spots(pipe.samples[-1][0].views[0])
                     frames.append([ms,[[s.name,s.capture,s.u,s.v] for s in primary]])

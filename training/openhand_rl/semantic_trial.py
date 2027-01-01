@@ -54,6 +54,9 @@ class Pipeline:
             views = tuple(replace(v,features=(*v.features[:-1],Feature("thumb","missing"))) for v in views)
         if fault=="ambiguous":
             views = tuple(replace(v,features=(*v.features[:-1],Feature("thumb","ambiguous"))) for v in views)
+        if fault in ("index","middle","ring","little","thumb"):
+            views = tuple(replace(v,features=tuple(Feature(f.label,"missing") if f.label==fault else f
+                                                    for f in v.features)) for v in views)
         packet = Packet(ms,views)
         points = ctrl.observe_packet(packet)
         self.samples.append((packet,points))
