@@ -51,7 +51,11 @@ def keyboard(seed,radius,cap,support,spec):
                stiffness=rng.uniform(1300,1500))
     down = rng.uniform(46,54)
     def assemble(xml,keys):
-        return support(mount(xml,keys,cfg,radius,cap))
+        rig = support(mount(xml,keys,cfg,radius,cap))
+        if "setback_mm" in spec:
+            from .candeur_install import install
+            rig = install(rig,spec["setback_mm"])
+        return rig
     second = spec.get("start",1)==2
     p = Piano(60,101 if second else 91,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
     p.reset(0)
@@ -242,15 +246,18 @@ def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,seed,base,delay,rail,count,policy,start = job
+    out,seed,base,delay,rail,count,policy,start,setback = job
     spec = dict(count=count,policy=policy,start=start)
+    if setback is not None:
+        spec["setback_mm"] = setback
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
                 inner="ssi",rail=rail,piece=spec)
     row["mode"] = "la_candeur_rh"
     names = {p.name:digest(p) for p in SCORE.parent.glob("*.py")}
-    with (out/f"{seed}-m{start}-{base}-{delay}-{policy}-{count}.json").open("x") as f:
+    tag = "" if setback is None else f"sb{setback:g}-"
+    with (out/f"{tag}{seed}-m{start}-{base}-{delay}-{policy}-{count}.json").open("x") as f:
         json.dump(dict(rows=[row],sources=names),f,allow_nan=False,separators=(",",":"))
     return seed,policy,count,row["sustained"],row["faults"],len(row["events"])
 
@@ -264,10 +271,11 @@ if __name__=="__main__":
     parser.add_argument("--base",default="reference")
     parser.add_argument("--delay",default="20")
     parser.add_argument("--start",type=int,choices=[1,2,3,4],default=1)
+    parser.add_argument("--setback-mm",nargs="+",type=float,default=[None])
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start) for s in args.seed
+    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b) for b in args.setback_mm for s in args.seed
             for n in args.count for w in args.policy]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(simulate,jobs):

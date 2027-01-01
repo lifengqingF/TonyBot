@@ -63,6 +63,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
+    survey = None
+    if piece and "setback_mm" in piece:
+        from .candeur_install import Survey
+        survey = Survey(m,rail)
     if fixture:
         config["fixture"] = asdict(fixture)
         yaw_q = m.joint("yaw").qposadr[0]
@@ -442,6 +446,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                                     thumb_minus_distal_mm=((site-bone)*1000).tolist())
                     passed_under = abs(site[1]-bone[1])<.018 and site[2]<bone[2]-.008
                 prev = delta[0]
+            if survey:
+                survey.sample(m,d,i*.5)
             for c in d.contact:
                 a,b = map(int,c.geom)
                 if a in p.key_geoms:
@@ -510,6 +516,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if semantic:
         config['semantic'] = pipe.finish()
     if piece:
+        if survey:
+            config["installation"] = survey.report(m)
         config["permissions"] = ctrl.permissions
         if piece["policy"] in ("track","lead"):
             config["capture_feedback"] = ctrl.feedback
