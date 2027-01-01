@@ -46,3 +46,34 @@ def test_recovery_preserves_inactive_lift():
     assert np.allclose(after[:8:2],before[:8:2])
     assert c.abort==pytest.approx(2.411)
     assert np.array_equal(c.command(4000),after)
+
+
+def test_final_stroke_and_fault_after_release_start():
+    c = Tempo("scale",1800)
+    c.ready.add(72)
+    c.visual.last = 13150
+    assert 0<c.command(13150)[6]<=.75
+    c = Tempo("cross",1800)
+    c.ready.add(65)
+    c.visual.last = 2440
+    a = c.command(2470)
+    b = c.command(2471)
+    end = c.command(2500)
+    assert c.abort==pytest.approx(2.471)
+    assert a[10]>=b[10]>end[10] and end[9]<0
+
+
+def test_post_release_failure_preserved():
+    import json
+    from pathlib import Path
+    from openhand_rl.tempo_audit import audit
+    root = Path(__file__).resolve().parents[1]/"artifacts/reduced18"
+    first = audit(root/"tempo-1800-a")
+    assert not first["stage_pass"] and first["sustained"]==7
+    r = json.loads((root/"tempo-1800-loss/04-loss.json").read_text())["rows"][0]
+    assert after_release(r["events"],r["contacts"])==r["late_contacts"]
+    assert len(r["late_contacts"])==5 and "recontact" in r["faults"]
+    for path in (root/"tempo-1800-b-loss").glob("*.json"):
+        row = json.loads(path.read_text())["rows"][0]
+        assert not row["passed"] and row["abort"] is not None
+        assert not row["late_contacts"]

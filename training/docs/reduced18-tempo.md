@@ -32,3 +32,14 @@ tempo-1800-loss (20296100–107) preserved inactive lift during a 75 ms
 retraction. All eight failed musical acceptance as intended. At 20296104
 the F4 pad remained in contact at release and touched four more times.
 Keep this physical failure. Next test a bounded scheduled withdrawal.
+
+At 853ae0d the baseline failed continuous contact on C5. Next subtract up
+to 18 mA from the approach. For camera loss during the F4 release only,
+retain the decreasing part of the commanded envelope, with frozen lateral
+positioning and inactive lifts. The earlier 75 ms fallback still applies
+outside the release phase. tempo-1800-b preserves a pre-score C5 exception,
+corrected by computing time from ms. The exception did not affect the separate
+crossing dropout trials. tempo-1800-b-loss (20296300–307) had eight intended
+aborts without physical contact faults. tempo-1800-c 20296200–207 retained
+eight continuous contact intervals each but four C5 timing/hold failures
+(21–23 ms late). 4/8 qualified. Do not advance on this candidate.

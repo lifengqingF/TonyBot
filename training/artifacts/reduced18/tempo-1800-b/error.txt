@@ -1,0 +1,1 @@
+Scale evaluation stopped before scoring C5. UnboundLocalError in the little finger current correction, t used before assignment. No output rows. Fixed via command time ms*0.001. Repeated same seeds in tempo-1800-c.

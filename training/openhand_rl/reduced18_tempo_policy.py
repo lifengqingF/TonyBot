@@ -48,7 +48,11 @@ class Tempo(Octave):
     def command(self,ms):
         self.visual.tick(ms)
         if not self.visual.fault:
-            return super().command(ms)
+            a = super().command(ms)
+            if self.beat<2 and 72 in self.ready:
+                u = ms*.001-self.task[-1].on
+                a[6] -= .018*(ramp(u,-.12,.08)-ramp(u,-.018,.038))
+            return a
         t = ms*.001
         if self.abort is None:
             self.abort = t
@@ -58,4 +62,14 @@ class Tempo(Octave):
             self.retract[10] = min(self.last[10],self.retract[10])
             self.retract[1:8:2] = self.last[1:8:2]
             self.retract[[8,11,17]] = self.last[[8,11,17]]
-        return self.last+(self.retract-self.last)*ramp(t,self.abort,.075)
+        out = self.last+(self.retract-self.last)*ramp(t,self.abort,.075)
+        # If F4 is already in its release phase, complete its decreasing
+        # command envelope. Never start a new strike or restore load.
+        f = next(c.on for c in self.task if c.midi==65)
+        age = self.abort-f
+        if 65 in self.ready and .06<=age<.19:
+            for ids,begin,width in [([9,10],.06,.075),([12,14,16],.072,.063)]:
+                weight = (1-ramp(t-f,begin,width))/max(1e-9,1-ramp(age-.001,begin,width))
+                rest = self.retract[ids]
+                out[ids] = rest+(self.last[ids]-rest)*weight
+        return out
