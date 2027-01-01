@@ -412,6 +412,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 if thumb_note:
                     pre = [i*.5,p.depth_m(thumb_note)*1000,*d.qvel[drive.v[8:10]].tolist()]
             p.step()
+            if duet and drive.peak["slack_steps"] and "first_slack" not in config:
+                config["first_slack"] = [i*.5,m.tendon(int(np.argmin(drive.tensions()))).name]
             if posture and foc.trip_us is not None and (i%10==0 or i==15099):
                 unload_rows.append([i*.5,*d.geom("thumb_pad").xpos.tolist(),
                                     *[float(d.joint(n).qpos[0]) for n in ("op","pronation","mcp","ip","abd")],

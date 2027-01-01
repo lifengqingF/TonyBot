@@ -83,6 +83,10 @@ STAGE = {"pad1":.16,"pad2":.21,"pad3":.26,"pad4":.31,"pad5":.36}
 BOOST = {"push1":(.020,.025),"push2":(.040,.045),"push3":(.060,.065),
          "push4":(.085,.09),"push5":(.11,.11)}
 ADVANCE = {"cue1":.035,"cue2":.043,"cue3":.050}
+# Single-note transition delay, thumb load and sustained flex reduction.
+LINE = {"song1":(.018,.71,.06),"song2":(.024,.68,.10),
+        "song3":(.026,.65,.14),"song4":(.022,.74,.08)}
+ADVANCE.update(dict.fromkeys(LINE,.050))
 BOOST.update(dict.fromkeys(ADVANCE,(.020,.025)))
 STAGE.update(dict.fromkeys(BOOST,.27))
 BALANCE.update(dict.fromkeys(STAGE,(.145,-.012,.035)))
@@ -126,6 +130,7 @@ class Duet(Opening):
         yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
+        line = LINE.get(self.spec["shape"])
         balance = BALANCE.get(self.spec["shape"])
         extra = 0.
         for group in self.groups:
@@ -136,6 +141,10 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if len(group)==1 and line:
+                    u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
+                    if c.name!="thumb":
+                        a[FLEX[c.name]] -= line[2]*(ramp(u,.03,.1)-ramp(tail,.035,.080))
                 if len(group)==2:
                     u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
@@ -146,7 +155,7 @@ class Duet(Opening):
                 if c.name=="thumb":
                     pulse = ramp(u,-.131,.09)-ramp(tail,.06,.075)
                     a[9] += .362*pulse
-                    a[10] += .785*pulse-.012*(ramp(tail,.1,.05)-ramp(tail,.19,.10))
+                    a[10] += (line[1] if line else .785)*pulse-.012*(ramp(tail,.1,.05)-ramp(tail,.19,.10))
                     supports.append(ramp(u,-.083,.067)-ramp(tail,.072,.063))
                 else:
                     glide = len(group)==2 and self.spec["shape"] in GLIDE
