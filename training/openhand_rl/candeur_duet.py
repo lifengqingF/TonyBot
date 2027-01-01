@@ -166,6 +166,8 @@ ENTRY.update({"early1":-.009,"early2":-.018,"early3":-.027})
 SETTLE.update(dict.fromkeys(ENTRY,(.018,.028)))
 # At most 32 ms more lead on later thumb, index and ring approaches.
 PHASE = {"phase1":(.022,.020,.009),"phase2":(.030,.027,.014)}
+PRESS = {"assist1":.05,"assist2":.10,"assist3":.15}
+PHASE.update(dict.fromkeys(PRESS,(.016,.014,.008)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
 SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
@@ -194,6 +196,7 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.press = PRESS.get(spec["shape"],0.)
         self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
         self.trend = {}
         self.advance = None
@@ -466,6 +469,16 @@ class Duet(Opening):
                 if i in self.ready:
                     gain = .150 if self.slew and i==10 else self.ease[0]
                     a[16] += gain*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
+        if self.press and self.advance:
+            for group in self.groups:
+                i,c = group[0]
+                if i not in self.ready:
+                    continue
+                u = t-c.on
+                if c.name=="thumb" or len(group)==2:
+                    a[16] -= self.press*self.advance*(ramp(u,-.078,.045)-ramp(u,.016,.068))
+                if i==10:
+                    a[6] += .006*self.advance*(ramp(u,-.114,.034)-ramp(u,-.068,.043))
         a[14] -= extra
         a[0] *= .88
         self.last = a.copy()
