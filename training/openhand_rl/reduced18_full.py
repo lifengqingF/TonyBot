@@ -45,13 +45,24 @@ def build(xml,keys,offset,gap,stiffness):
                 if geom.get("name")==name+"_pad":
                     geom.set("rgba",PIGMENT[i])
                     if i<4:
-                        geom.set("solref",".009 1")
+                        geom.set("solref",".003 1")
                         geom.set("size",".0065")
                 else:
                     geom.set("name",name+f"_bone{j}")
             for joint in digit.iter("joint"):
                 joint.set("solreflimit",".0015 1")
                 joint.set("solimplimit",".99 .999 .0001")
+            distal = digit.find("body/body")
+            pad = distal.find("geom[@name='"+name+"_pad']")
+            distal.remove(pad)
+            backing = add(distal,"body",name=name+"_cushion",pos=pad.get("pos"))
+            add(backing,"joint",name=name+"_compression",type="slide",axis="0 0 1",
+                range="-.0002 .003",stiffness="800",damping="3",solreflimit=".0015 1")
+            pad.set("pos","0 0 0")
+            pad.set("priority","1")
+            pad.set("solref",".003 1")
+            pad.set("solimp",".55 .70 .001")
+            backing.append(pad)
             palm.append(digit)
         return specs
     root = ET.fromstring(thumb(xml,keys,0,gap,stiffness,mount))

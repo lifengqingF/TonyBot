@@ -104,3 +104,20 @@ sustained. Worst timing error 10 ms. Peak simulated pad penetration reached
 4.32 mm in these four trials, a substantial fraction of a 6.5 mm radius.
 This is solver overlap, not a measured compression curve. Treat these results
 as contact sensitivity only. Prefer less penetration before claiming a design.
+
+## Passive pad backing
+
+At this revision each tip has a passive slide along local Z, nominal 3 mm
+stroke, 800 N/m spring and 3 N s/m damping. No motor or feedback channel
+was added. Pad contact priority 1, solref 0.003 1, solimp 0.55 0.70 0.001.
+Reject solver penetration above 1 mm or backing movement above 3.1 mm.
+A small advance current begins up to 190 ms before an ordinary strike after
+visual permission. full-p1..8 preserve the development screens on seeds
+20292400–404, including early excessive penetration and contact gaps.
+
+Run python -m openhand_rl.reduced18_matrix cushion --seed 20292500 --count 8 --workers 3
+with .55 .127 .06. full-cushion retained 3/3 isolated passes and three
+correctly aborted performances. All eight crossings failed because the thumb
+touched F4 again after G4, 4.882–4.918 s at contact start or end. Two missed
+timing. No additional key event. Peak numerical penetration under 0.78 mm.
+Next maintain thumb clearance through recovery and test a longer end window.

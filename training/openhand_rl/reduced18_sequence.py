@@ -78,7 +78,10 @@ class Policy:
                 support = ramp(u,-.069,.067)-ramp(u,.072,.063)
             else:
                 amp,start,release = self.params
-                pulse = ramp(u,-start,.11)-ramp(u,release,.08)
+                lead = ramp(u,-.19,.09)
+                pulse = ramp(u,-start,.11)
+                a[2 if name=="middle" else 0] += .074*(lead-pulse)
+                pulse -= ramp(u,release,.08)
                 a[2 if name=="middle" else 0] += (amp+.05)*pulse
                 a[10] -= .045*(ramp(u,.115,.05)-ramp(u,.24,.08))
                 support = ramp(u,-start+.075,.055)-ramp(u,release+.01,.065)

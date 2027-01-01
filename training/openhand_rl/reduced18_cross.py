@@ -33,7 +33,8 @@ def trial(seed,mode,params,fault=None):
     task = plan(mode)
     end = task[-1][1]+.4 if task else .5
     bad,contact,track,frames = set(),[],[],[]
-    peak = limit = compression = 0.
+    peak = limit = compression = cushion = 0.
+    sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
     pads = {m.geom(n+"_pad").id:n for n in DIGITS}
     pending = None
     wrist = d.site("wrist_B").xpos.copy()
@@ -63,6 +64,7 @@ def trial(seed,mode,params,fault=None):
             peak = max(peak,sum(p._contact.values()))
             q = d.qpos[len(p.notes):-18]
             lo,hi = m.jnt_range[len(p.notes):-18].T
+            cushion = max(cushion,float(d.qpos[sliders].max()*1000))
             limit = max(limit,float(np.maximum(lo-q,q-hi).max()))
             pitch.append(float(d.joint("wrist").qpos[0]))
             delta = (d.geom("thumb_pad").xpos-d.geom("index_pad").xpos)*1000
@@ -101,6 +103,8 @@ def trial(seed,mode,params,fault=None):
         bad.add(ctrl.visual.fault)
     if mode=="cross" and not passed_under:
         bad.add("no_under")
+    if cushion>3.1 or compression>1:
+        bad.add("pad_travel")
     if peak>4:
         bad.add("force")
     if limit>.005:
@@ -126,7 +130,7 @@ def trial(seed,mode,params,fault=None):
                 bad.add("recontact")
     return dict(config=config,mode=mode,params=params,task=task,events=p.events,peak_N=peak,
                 crossing=crossing,wrist_pitch_rad=[min(pitch),max(pitch)],
-                penetration_mm=compression,limit=limit,drive=drive.peak,under=bool(passed_under),contacts=contact,track=track,
+                cushion_mm=cushion,penetration_mm=compression,limit=limit,drive=drive.peak,under=bool(passed_under),contacts=contact,track=track,
                 frames=frames,abort=ctrl.abort,ready=sorted(ctrl.ready),faults=sorted(bad),
                 passed=not bad,sustained=not bad and len(contact)==len(task))
 
@@ -137,7 +141,7 @@ if __name__=="__main__":
     a.add_argument("mode",choices=["home","middle","thumb","index","cross"])
     a.add_argument("--seed",type=int,required=True)
     a.add_argument("--count",type=int,default=1)
-    a.add_argument("--params",nargs=3,type=float,default=[.45,.13,.057])
+    a.add_argument("--params",nargs=3,type=float,default=[.55,.127,.06])
     a.add_argument("--fault",choices=["order","mixed","overlap"])
     args = a.parse_args()
     rows = []
