@@ -222,7 +222,7 @@ def test_passive_retains_fixture_geometry():
             np.testing.assert_array_equal(getattr(a.model,attr),getattr(b.model,attr))
 
 
-@pytest.mark.parametrize("design",["polymer","composite","aluminum","balanced","fingers","preload","rate","combined"])
+@pytest.mark.parametrize("design",["polymer","composite","aluminum","balanced","fingers","preload","rate","tuned","combined"])
 def test_mass_screen(design):
     from openhand_rl.semantic_mass import Mass,VARIANTS,tube
     for seed in [20310200,20310201]:

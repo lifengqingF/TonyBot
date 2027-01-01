@@ -12,6 +12,7 @@ from .reduced18_nine_screen import FIXTURES
 VARIANTS = dict(polymer=dict(density=1200),composite=dict(density=1600),
                 aluminum=dict(density=2700),balanced=dict(density=1200,trim=True),
                 fingers=dict(link=.85),preload=dict(preload=.90),rate=dict(rate=1.20),
+                tuned=dict(density=1200,rate=1.20,trim=True),
                 combined=dict(density=1200,link=.85,preload=.90,rate=1.20,trim=True))
 
 
