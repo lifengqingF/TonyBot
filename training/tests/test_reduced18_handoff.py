@@ -62,3 +62,26 @@ def test_motion_trim_changes_only_arriving_motor():
     upper = ctrl.command(15710)
     assert np.flatnonzero(lower-upper).tolist()==[6]
     assert 0 < lower[6]-upper[6] <= .018001
+
+
+def test_isolated_probe_cannot_substitute_for_permission():
+    ctrl,packet = make()
+    spec = dict(policy="duet",segment="chord",shape="p1")
+    isolated = Duet(plan(spec),ctrl.cal,spec)
+    for stamp in (1240,1260):
+        isolated.observe_packet(packet(stamp,40))
+    assert 0 <= isolated.motion <= 1
+    assert not isolated.ready
+    isolated.command(1300)
+    assert isolated.visual.fault=="unready"
+
+
+def test_late_isolated_probe_does_not_apply_current():
+    ctrl,packet = make()
+    spec = dict(policy="duet",segment="chord",shape="p2")
+    isolated = Duet(plan(spec),ctrl.cal,spec)
+    isolated.ready.update([0,1])
+    isolated.observe_packet(packet(1260,40))
+    isolated.command(1306)
+    assert isolated.visual.fault=="missing_transfer"
+    assert isolated.abort==pytest.approx(1.306)

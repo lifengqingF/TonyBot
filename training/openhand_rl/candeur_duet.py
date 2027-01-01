@@ -117,11 +117,16 @@ HANDOFF = {"lift":(.045,.045,.016,.012,.012),
 # extra onset lead on a dyad from rest. Time parameters are seconds.
 EASE = {"glide":(.035,.004,.003,.010),"drift":(.065,.006,.002,.015),
         "brake":(.100,.008,.001,.020)}
+# Wrist assistance for closing the loaded transfer, plus optically
+# conditioned index follow-through on isolated chords.
+PROBE = {"p1":(.15,.035),"p2":(.20,.055),"p3":(.25,.075)}
+EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
 HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.probe = PROBE.get(spec["shape"])
         self.ease = EASE.get(spec["shape"])
         self.transfer = HANDOFF.get(spec["shape"])
         self.samples = {}
@@ -154,6 +159,14 @@ class Duet(Opening):
                 if shape in TRANSFER and c.hold>1 and i>=8:
                     limit = .044 if shape==FINAL else .032
                 self.bias[i] = min(limit,max(-limit,self.bias[i]))
+        if self.probe and not self.visual.fault and len(self.task)==2:
+            stamp = self.visual.stamp
+            if stamp in (1240,1260) and all(k in points for k in ("index","middle")):
+                delta = 1000*(points["index"][2]-points["middle"][2])
+                self.samples[stamp] = [p.receipt_ms,float(delta)]
+                if stamp==1260 and 1240 in self.samples:
+                    mean = .5*(delta+self.samples[1240][1])
+                    self.motion = float(np.clip((mean+21.8)/.85,0.,1.))
         if self.transfer and not self.visual.fault and len(self.task)==20:
             stamp = self.visual.stamp
             edge = round(self.task[10].on*1000)
@@ -168,6 +181,8 @@ class Duet(Opening):
 
     def command(self,ms):
         self.visual.tick(ms)
+        if self.probe and len(self.task)==2 and ms>1305 and self.motion is None:
+            self.visual.fault = self.visual.fault or "missing_transfer"
         if self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
             self.visual.fault = self.visual.fault or "missing_transfer"
         t = ms*.001
@@ -205,6 +220,8 @@ class Duet(Opening):
                             if i in (7,17):
                                 tail -= release_lag
                         if c.hold>1 and i<8:
+                            if self.probe and self.motion is not None and c.name=="index":
+                                a[0] += self.motion*self.probe[1]*(ramp(u,-.044,.032)-ramp(u,.020,.075))
                             u += rest_lead
                             if c.name=="index":
                                 a[0] -= .018*(ramp(u,-.113,.05)-ramp(u,-.056,.05))
