@@ -22,6 +22,15 @@ class CableGuard(Brake):
         a = super().prepare(t)
         u = t-self.e
         a[0] -= .067*self.lift*(ramp(u,.21,.10)-ramp(u,.58,.17))
+        if 65 in self.ready:
+            f = u-self.beat
+            delta = ramp(f,-.101,.09)-ramp(f,-.113,.09)
+            a[9] += .362*delta
+            a[10] += .785*delta
+            support = ramp(f,-.053,.067)-ramp(f,-.065,.067)
+            a[12] -= .45*support
+            a[14] -= .32*support
+            a[16] -= .15*support
         return a
 
     def command(self,ms):
@@ -31,8 +40,8 @@ class CableGuard(Brake):
             if .41<=self.abort<.55:
                 a[10] -= .035*ramp(t,self.abort+.022,.073)
             if -.095<=self.abort-self.e-self.beat<0:
-                a = self.last+(self.retract-self.last)*ramp(t,self.abort,.030)
-                a[8] += .080*ramp(t,self.abort,.065)
-                a[3] += .030*ramp(t,self.abort,.075)
-                a[1] += .005*ramp(t,self.abort,.075)
+                a = self.last+(self.retract-self.last)*ramp(t,self.abort,.015)
+                a[8] += .017*ramp(t,self.abort,.065)
+                a[3] -= .042*ramp(t,self.abort,.075)
+                a[1] -= .033*ramp(t,self.abort,.075)
         return a
