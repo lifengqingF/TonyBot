@@ -1,6 +1,7 @@
 """Predeclared clocked current shaping after semantic strike permission."""
 from .reduced18_visual_policy import ramp
 from .semantic_stop import StagedStop
+from .reduced18_octave_policy import FLEX
 
 # thumb early and late mA, share on M10, percent unload on M9, G4 mA
 CADENCE = {"follow":(0,0,0,0,14),"phase":(0,0,0,0,14),"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
@@ -86,8 +87,33 @@ class Cadence(Touch):
         return t
 
 
-    def prepare(self,t):
+    def prepare(self,now):
+        if self.abort is not None or self.visual.fault:
+            return super().prepare(now)
+        t = self.attack_clock(now)
         a = super().prepare(t)
+        # Offset only the rising terms added by Octave.command after prepare.
+        # The original release and clock checks remain on actual time.
+        if t!=now:
+            for c in self.task:
+                u = now-c.on
+                if c.midi not in self.ready or not -.18<u<.055:
+                    continue
+                def difference(start,width):
+                    return ramp(t-c.on,start,width)-ramp(u,start,width)
+                if c.name=="thumb":
+                    advance = .014 if c.midi==60 else 0.
+                    pulse = difference(-.117-advance,.09)
+                    a[9] += .362*pulse
+                    a[10] += .785*pulse
+                    support = difference(-.069-advance,.067)
+                else:
+                    start = .126 if c.midi>=69 else .132
+                    a[FLEX[c.name]] += .074*difference(-.19,.09)+.526*difference(-start,.11)
+                    support = difference(-start+.075,.055)
+                a[12] -= .45*support
+                a[14] -= .32*support
+                a[16] -= .15*support
         if self.wave=="follow" and self.abort is None and not self.visual.fault:
             # Only spread correction here. Raw readiness is checked independently.
             x = self.sight.get(3800,(2.,))[0]
