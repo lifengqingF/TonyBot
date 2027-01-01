@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -60,7 +60,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("nine is a 900 ms sector-only development profile")
         if profile=="screen":
             from .reduced18_nine_screen import Screen,latency
-            ctrl = Screen(mode,radius)
+            if lead:
+                from .reduced18_install import Lead
+                ctrl = Lead(mode,radius)
+                config["lead"] = True
+            else:
+                ctrl = Screen(mode,radius)
         else:
             ctrl = Nine(mode,radius)
     else:

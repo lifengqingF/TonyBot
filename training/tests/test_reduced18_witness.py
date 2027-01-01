@@ -51,3 +51,26 @@ def test_installation_checks_real_survey_images(offset,tilt):
     assert set(survey(offset,tilt))=={"48","63"}
     with pytest.raises(ValueError,match="inconsistent keyboard reference"):
         survey(2*offset,2*tilt)
+
+
+def test_lag_is_measured_and_cannot_grant_raw_permission():
+    from openhand_rl.reduced18_install import Lead
+    policy = Lead("scale",42)
+    original = Screen("scale",42)
+    for p in [original,policy]:
+        p.observe(2980,image(2940))
+    assert policy.lag==1.
+    assert policy.prepare(3.05)[8]<original.prepare(3.05)[8]
+    assert 65 not in policy.ready
+    # Place the thumb off-column in a genuine receipt-time window.
+    for p in [original,policy]:
+        p.observe(3100,image(3060)[:-1]+(Spot("thumb",3060,10.,20.),))
+    assert not policy.visual.fault and 65 not in policy.ready
+    assert policy.prepare(3.25)[8]==pytest.approx(original.prepare(3.25)[8])
+
+
+def test_invalid_lag_frame_cannot_change_motor_trim():
+    from openhand_rl.reduced18_install import Lead
+    p = Lead("scale",42)
+    p.observe(2980,image(2940)[:-1])
+    assert p.visual.fault=="identity" and p.lag==0.

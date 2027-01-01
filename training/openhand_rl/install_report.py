@@ -40,10 +40,10 @@ def check(row):
 
 
 def audit(root):
-    source = None
     outcome = []
-    for group in ("sync","mount"):
+    for group in ("sync","mount","pilot","fresh"):
         fixtures = None
+        source = None
         for folder in sorted((root/("install-"+group)).iterdir()):
             rows,keys = [],[]
             for path in sorted(folder.glob("*/*.json")):
@@ -54,6 +54,8 @@ def audit(root):
                     raise ValueError("source mismatch")
                 row = payload["rows"][0]
                 c = row["config"]
+                if c.get("lead",False)!=(group in ("pilot","fresh")):
+                    raise ValueError("wrong controller")
                 keys.append((path.parent.name,c["seed"],c["fixture"],c["offset"],c["gap"],c["down"],c["stiffness"]))
                 rows.append(row)
             if fixtures is None:
@@ -76,10 +78,14 @@ td:first-child,th:first-child{text-align:left}.gap{color:#ffd597}.bad{background
 <p>One E4–G4 crossing and one full scale deliberately exercise thumb recovery.
 With missing or skewed exposures the expected result is a latched abort without subsequent strikes or contacts.
 Those stops are musical failures. All primary images arrive after 40 ms.</p>"""
-    for group,heading in (("sync","Backup timing"),("mount","Common mounting error")):
+    for group,heading in (("sync","Backup timing"),("mount","Original controller"),("pilot","Matched rightward shift with thumb correction"),("fresh","New fixtures with thumb correction")):
         text += f"<h2>{heading}</h2>"
         if group=="mount":
             text += "<p>Two matched fixtures at each of three mechanical profiles. Left and right shift both views by 0.5 mm. Steep and shallow change elevation by 1°. The raw strike window stays fixed.</p>"
+        if group=="pilot":
+            text += "<p>The correction uses the middle, ring and little fingers to measure approach lag. It changes only thumb motor current before F4. The same seed pair is reused here.</p>"
+        if group=="fresh":
+            text += "<p>Two new fixtures with the same mechanical profiles at all five camera placements. Each seed appears in 15 trials.</p>"
         text += "<div><table><tr><th>Case</th><th>Expected</th><th>Met</th><th>Min gap (mm)</th><th>Peak (N)</th></tr>"
         for key,name,rows,flags in groups:
             if key!=group:

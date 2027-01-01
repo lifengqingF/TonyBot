@@ -90,3 +90,8 @@ errors and jitter. Keep clean aborts separate from successful scales.
 
 Keep the [secondary camera](reduced18-witness.md) opt-in. It can preserve
 identity only. All strike permissions require primary measurements.
+
+## D22 · Camera installation and synchronization
+
+Keep the [mounting and skew experiments](reduced18-install.md) separate
+from the original dual-view controller. Preserve the 8 px readiness test.
