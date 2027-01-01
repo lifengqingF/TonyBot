@@ -79,3 +79,49 @@ contact or note onset after abort and no contact after registered release.
 These are bounded checks on a single fixture seed. Further work includes
 survey error, occluding geometry, broader randomized fixtures and validating
 recognition against synchronized physical cameras.
+
+## Optical stress and separate 800 ms transfer
+
+Source 8cbdbcbe37279d5aa7eee86fc3d19714d1008774. 116 tests passed in UTF-8.
+From training, reproduce the three additional batches with these commands.
+
+~~~powershell
+python -m openhand_rl.semantic_trial out-minus --seed 20309600 --cases stackLo stackHi --delays 20 jitter --optics minus --workers 6
+python -m openhand_rl.semantic_trial out-plus --seed 20309601 --cases stackLo stackHi --delays 40 jitter --optics plus --workers 6
+python -m openhand_rl.semantic_trial out-eight --seed 20309700 --beat 800 --count 4 --workers 6
+~~~
+
+Each optical profile translates all camera targets in X by ±0.25 mm and
+shifts elevation by ±0.1° while the controller retains nominal calibration.
+Both adapters use 0.15 px centroid noise and a fixed opaque 13-column strip
+across the oblique sensor (145–157 or 158–170). Only the rendered test
+applies intensity gains 0.8 or 1.1 and independent Gaussian channel noise
+with sigma 4 on the 8-bit scale. This simulates exposure and sensor noise.
+The direct path does not reproduce photometric failures.
+
+A yellow paint assumption on the existing proximal index capsule changes
+appearance only. The optional index_link_v1 diagnostic stores capture time
+and front/upper/oblique observations for a two-pixel sampling grid. The
+visible shape gives a centroid, sampled extent and major axis modulo 180°.
+Insufficient samples or an unclear axis yield no pose. The diagnostics stay
+outside the v1 control packet. Palm shape and key recognition remain open.
+
+| Profile | Sustained | Minimum gap | Oblique absent/ambiguous readings direct / RGB | Median observation seconds direct / RGB |
+|---|---:|---:|---:|---:|
+| Minus | 8/8 | 3.269 mm | 631 / 568 | 1.75 / 16.77 |
+| Plus | 8/8 | 3.383 mm | 255 / 193 | 1.80 / 17.17 |
+
+Across 4,536 paired link sightings per profile the median unsigned axis
+difference was 0.2° and 0.1° respectively, with maxima 3.4° and 2.6°.
+These compare separate closed-loop trajectories at matching timestamps.
+They cannot establish absolute pose accuracy. The two seeds and correlated
+mount errors cover only a small part of the possible installation space.
+
+At 800 ms the unchanged Eight motion schedule with the semantic input
+passed 4/4 direct and 4/4 RGB scales (same four seeds, 20 ms, reference
+mechanics). The 64 registered press/release pairs held 156–175 ms with
+worst event error 13.5 ms and peak force below 1.70 N. The minimum
+ring/little pad gap at about 5.054 s was 2.737 mm direct versus 3.069 mm
+rendered. Flag the sub-3 mm gap before advancing. No 800 ms tolerance
+or fault qualification is implied. All three batches transfer fixed
+controllers without reinforcement learning or changes to the gates.
