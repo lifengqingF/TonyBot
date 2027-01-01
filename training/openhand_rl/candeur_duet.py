@@ -106,8 +106,20 @@ GLIDE.update({k:v[:2] for k,v in BALANCE.items()})
 SHAPES.update(dict.fromkeys(GLIDE,(.134,.38,0.,0.,.060)))
 
 
+# Posture correction (M5), F5 approach dip (M7), thumb dip (M11),
+# isolated late load and isolated early ring softening. All in amperes.
+HANDOFF = {"lift":(.045,.045,.016,.012,.012),
+           "yield":(.075,.075,.030,.020,.024),
+           "float":(.10,.105,.045,.030,.036)}
+
+
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.transfer = HANDOFF.get(spec["shape"])
+        self.samples = {}
+        self.motion = None
+        if self.transfer:
+            spec = dict(spec,shape=FINAL)
         super().__init__(task,cal,spec)
         self.groups = tuple(groups(task))
 
@@ -134,10 +146,22 @@ class Duet(Opening):
                 if shape in TRANSFER and c.hold>1 and i>=8:
                     limit = .044 if shape==FINAL else .032
                 self.bias[i] = min(limit,max(-limit,self.bias[i]))
+        if self.transfer and not self.visual.fault and len(self.task)==20:
+            stamp = self.visual.stamp
+            edge = round(self.task[10].on*1000)
+            if stamp-edge in (-150,-110) and all(k in points for k in ("little","middle","ring")):
+                h = 1000*(points["little"][2]-points["middle"][2])
+                span = 1000*(points["little"][2]-points["ring"][2])
+                self.samples[stamp] = [p.receipt_ms,float(h),float(span)]
+                if stamp==edge-110 and stamp-40 in self.samples:
+                    speed = (self.samples[stamp-40][1]-h)/40
+                    self.motion = float(np.clip((speed-.025)*4+(span-38)*.04,-.20,.20))
         return points
 
     def command(self,ms):
         self.visual.tick(ms)
+        if self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
+            self.visual.fault = self.visual.fault or "missing_transfer"
         t = ms*.001
         for group in self.groups:
             if t>group[0][1].on-.14 and any(i not in self.ready for i,_ in group):
@@ -164,6 +188,24 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if self.transfer:
+                    brake,dip,thumb,late,soften = self.transfer
+                    if c.name=="ring":
+                        a[4] += brake*(ramp(tail,.119,.045)-ramp(tail,.200,.105))
+                        if i>=8:
+                            tail -= .005
+                    if c.name=="index" and c.hold>1:
+                        tail -= .002
+                    if c.name=="little" and i==10:
+                        a[6] -= dip*(ramp(u,-.104,.036)-ramp(u,-.048,.041))
+                        if self.motion is not None:
+                            a[6] -= self.motion*dip*(ramp(u,-.064,.023)-ramp(u,-.032,.029))
+                    if c.name=="thumb":
+                        a[10] -= thumb*(ramp(u,-.092,.035)-ramp(u,-.042,.032))
+                    if c.hold>1 and i<8:
+                        if c.name=="ring":
+                            a[4] -= soften*(ramp(u,-.121,.044)-ramp(u,-.074,.039))
+                        a[FLEX[c.name]] += late*(ramp(u,-.032,.041)-ramp(u,.042,.080))
                 if len(group)==1 and line:
                     u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
                     if boost_pair and c.name=="thumb":
@@ -175,7 +217,7 @@ class Duet(Opening):
                         a[FLEX[c.name]] -= line[2]*(ramp(u,.03,.1)-ramp(tail,.035,.080))
                 if len(group)==2:
                     if written:
-                        u += (.022 if c.name=="index" else .041) if i>=8 else .052
+                        u += (.022 if c.name=="index" else (.049 if self.transfer else .041)) if i>=8 else .052
                     else:
                         u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
@@ -258,7 +300,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",nargs="+",type=int,required=True)
     parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
-    parser.add_argument("--shape",nargs="+",choices=list(SHAPES),default=["stock"])
+    parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,g,s,b,w) for g in args.segment for w in args.shape for s in args.seed for b in args.base]

@@ -468,6 +468,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 if a in pads and key is not None:
                     if piece and piece.get("centered") and -c.dist*1000>compression:
                         config["max_penetration_ms_digit_key"] = [i*.5,name,key]
+                    if duet:
+                        peaks = config.setdefault("pad_peaks",{})
+                        if -c.dist*1000>peaks.get(name,[0])[0]:
+                            peaks[name] = [float(-c.dist*1000),i*.5,key]
                     compression = max(compression,float(-c.dist*1000))
                 pair = [m.geom(a).name,m.geom(b).name]
                 prior = spans.get((a,b))
@@ -568,6 +572,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if len(ctrl.ready)!=len(task):
         bad.add("unready")
     if duet:
+        config["transfer"] = dict(samples=ctrl.samples,correction=ctrl.motion)
         config["performed"] = audit_duet(task,p.events,bad)
     elif [(e["midi"],e["type"]) for e in p.events]!=[(c.midi,ty) for c in task for ty in ("key_on","key_off")]:
         bad.add("sequence")
