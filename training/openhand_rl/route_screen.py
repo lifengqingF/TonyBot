@@ -32,6 +32,8 @@ if __name__=="__main__":
     p.add_argument("--paths",nargs="+",default=["ideal","0","10"])
     p.add_argument("--loss",nargs="+",type=int)
     p.add_argument("--workers",type=int,default=5)
+    p.add_argument("--guard",action="store_true")
+    p.add_argument("--rgb",action="store_true")
     args = p.parse_args()
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
@@ -40,7 +42,7 @@ if __name__=="__main__":
             drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
             jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
                          None,"screen",fixture(design,args.base),"20",True,None,True,True,
-                         "direct",None,False,drop,"thumb14",True))
+                         "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)

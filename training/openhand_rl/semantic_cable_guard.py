@@ -1,0 +1,37 @@
+"""Bounded motor corrections based only on time and observed index elevation."""
+from .semantic_brake_control import Brake
+from .reduced18_visual_policy import ramp
+
+
+class CableGuard(Brake):
+    def __init__(self,mode,radius,calibrations):
+        super().__init__(mode,radius,calibrations,"thumb14")
+        self.lift = 0.
+
+    def observe_packet(self,packet):
+        points = super().observe_packet(packet)
+        if not self.visual.fault and "index" in points:
+            v = packet.views[0]
+            if round(self.e*1000)+180<=v.capture_ms<=round(self.e*1000)+260:
+                index = v.features[0]
+                if index.status=="visible":
+                    self.lift = max(self.lift,min(1.,(index.center_px[1]+26.)/3.))
+        return points
+
+    def prepare(self,t):
+        a = super().prepare(t)
+        u = t-self.e
+        a[0] -= .058*self.lift*(ramp(u,.21,.10)-ramp(u,.58,.17))
+        return a
+
+    def command(self,ms):
+        a = super().command(ms)
+        t = ms*.001
+        if self.abort is not None:
+            if .41<=self.abort<.55:
+                a[10] -= .035*ramp(t,self.abort+.022,.073)
+            if -.049<=self.abort-self.e-self.beat<0:
+                a = self.last+(self.retract-self.last)*ramp(t,self.abort,.014)
+                a[3] -= .084*ramp(t,self.abort,.075)
+                a[1] -= .045*ramp(t,self.abort,.075)
+        return a

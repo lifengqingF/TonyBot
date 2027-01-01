@@ -138,9 +138,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
         if braking:
             from .semantic_brake_control import Brake
-            if guard or beat!=900 or mode!="scale" or braking not in ("original","fast","gentle","split","soft","thumb14"):
+            if guard or beat!=900 or mode!="scale" or braking not in ("original","fast","gentle","split","soft","thumb14","cable"):
                 raise ValueError("invalid brake profile")
-            ctrl = Brake(mode,radius,pipe.cal,braking)
+            if braking=="cable":
+                from .semantic_cable_guard import CableGuard
+                ctrl = CableGuard(mode,radius,pipe.cal)
+            else:
+                ctrl = Brake(mode,radius,pipe.cal,braking)
             config["braking"] = braking
         if guard:
             from .semantic_guard import Guard
