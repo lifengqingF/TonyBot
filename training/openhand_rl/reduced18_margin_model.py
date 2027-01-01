@@ -83,6 +83,7 @@ class LimitedDrive(Drive):
         super().__init__(m,d)
         self.radius = radius/1000
         self.cap = cap
+        self.axis_caps = np.full(m.nu,float(cap))
         self.log = []
         self.windows = []
         self.limited = 0
@@ -91,13 +92,13 @@ class LimitedDrive(Drive):
 
     def apply(self,request):
         # Keep bus/back-EMF and temperature constraints. Cold cap is independent.
-        bound = self.cap*np.clip((P["cutoff_C"]-self.temp) /
+        bound = self.axis_caps*np.clip((P["cutoff_C"]-self.temp) /
                                 (P["cutoff_C"]-P["derate_C"]),0.,1.)
         super().apply(np.clip(request,-bound,bound))
         if np.any(abs(self.d.ctrl)>bound+1e-9):
             raise ValueError("infeasible current/voltage envelope")
         actual = float(self.d.ctrl[YAW])
-        margin = self.cap-abs(actual)
+        margin = float(self.axis_caps[YAW])-abs(actual)
         if abs(request[YAW]-actual)>1e-9:
             self.limited += 1
         if margin<.1*self.cap:

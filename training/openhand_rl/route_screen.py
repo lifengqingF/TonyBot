@@ -11,7 +11,7 @@ def fixture(design,base):
     if design.startswith("reel"):
         from .semantic_reel import Reel
         _,mm,rate,shape = design.split("_")
-        if shape not in ("stock","smooth","ease40","ease60","ease80","trim15","trim25","trim35","stop25"):
+        if shape not in ("stock","smooth","ease40","ease60","ease80","trim15","trim25","trim35","stop25","align","spread","unload","lateral","stage","glide","soft11","soft7"):
             raise ValueError(shape)
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=float(mm),
                     rate=float(rate),shape=shape)
@@ -42,7 +42,14 @@ if __name__=="__main__":
     p.add_argument("--guard",action="store_true")
     p.add_argument("--delay",choices=["20","40","jitter"],default="20")
     p.add_argument("--rgb",action="store_true")
+    p.add_argument("--caps",nargs=18,type=float,metavar="A")
+    p.add_argument("--budget",choices=["rated","mixed","legacy"])
     args = p.parse_args()
+    if args.caps and args.budget:
+        p.error("specify caps or budget")
+    if args.budget:
+        high = {"rated":set(),"mixed":{1,3,5,7,11,12,18},"legacy":set(range(1,19))}
+        args.caps = [.675 if j in high[args.budget] else .5 for j in range(1,19)]
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
     for design in args.paths:
@@ -52,7 +59,7 @@ if __name__=="__main__":
             drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
             jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
                          None,"screen",fixture(design,args.base),args.delay,True,None,True,True,
-                         "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True))
+                         "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True,args.caps))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)

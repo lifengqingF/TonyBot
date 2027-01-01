@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -62,6 +62,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
     drive = LimitedDrive(m,d,radius,cap)
+    if axis_caps is not None:
+        limits = np.asarray(axis_caps,dtype=float)
+        if limits.shape!=(18,) or not np.all((limits>0)&(limits<=cap)):
+            raise ValueError("invalid axis caps")
+        drive.axis_caps[:] = limits
+        config["axis_caps_A"] = limits.tolist()
+    request_peaks = np.zeros(m.nu)
+    over_steps = np.zeros(m.nu,dtype=int)
+    sum2 = np.zeros(m.nu)
     if profile in ("nine","screen"):
         from .reduced18_nine import Nine
         if (beat!=900 and not (spacing and profile=="screen" and beat==800)) or radius!=42:
@@ -266,9 +275,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
-            if np.max(abs(request))>cap+1e-10:
+            np.maximum(request_peaks,abs(request),out=request_peaks)
+            over = abs(request)>drive.axis_caps+1e-10
+            over_steps += over
+            if np.any(over):
                 bad.add("request")
             drive.apply(request)
+            sum2 += d.ctrl**2
             clipped += int(np.any(abs(d.ctrl-request)>1e-9))
             np.maximum(amps,abs(d.ctrl),out=amps)
             np.maximum(volts,abs(KT*d.qvel[drive.v]+P["phase_resistance_ohm"]*d.ctrl),out=volts)
@@ -381,9 +394,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["thumb_index_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
     dist,stamp,g1,g2 = clearance
     gap = [dist*1000,stamp,m.geom(g1).name,m.geom(g2).name]
-    motors = {name:dict(peak_A=float(i),reserve_A=float(cap-i),
-                  reserve_Nm=float(KT*(cap-i)),reserve_V=float(P["bus_V"]-v),
-                  reserve_rad=float(P["spool_limit"]-q)) for name,i,v,q in zip(MOTORS,amps,volts,excursions)}
+    motors = {name:dict(peak_A=float(i),reserve_A=float(bound-i),
+                  reserve_Nm=float(KT*(bound-i)),reserve_V=float(P["bus_V"]-v),
+                  reserve_rad=float(P["spool_limit"]-q)) for name,i,v,q,bound in zip(MOTORS,amps,volts,excursions,drive.axis_caps)}
+    if axis_caps is not None:
+        for j,name in enumerate(MOTORS):
+            motors[name].update(request_A=float(request_peaks[j]),over_ms=float(over_steps[j]*DT*1000),
+                                rms_A=float(np.sqrt(sum2[j]/drive.step)),cap_A=float(drive.axis_caps[j]))
     return dict(yaw=drive.summary(),beat_ms=beat,motors=motors,clipped=clipped,late_contacts=late,loss_ms=loss,
                 config=config,mode=mode,task=[asdict(c) for c in task],events=p.events,peak_N=peak,
                 arm=arm,min_gap=gap,

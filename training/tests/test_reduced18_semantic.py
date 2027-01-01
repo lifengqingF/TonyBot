@@ -404,3 +404,38 @@ def test_reel_no_unpermitted_pulse_and_latched_fade(pose):
     assert b.command(1401)[0]==pytest.approx(prev[0])
     assert b.command(1429)[0]==pytest.approx(.88*b.retract[0])
     assert b.abort==pytest.approx(1.401)
+
+def test_independent_current_caps(pose):
+    from openhand_rl.reduced18_margin_model import LimitedDrive
+    m = pose[0]
+    d = mj.MjData(m)
+    drive = LimitedDrive(m,d,42,.675)
+    drive.axis_caps[:] = .5
+    drive.axis_caps[[0,10,17]] = .675
+    for sign in (-1,1):
+        drive.apply(np.full(18,sign*.64))
+        expected = np.full(18,.5)
+        expected[[0,10,17]] = .64
+        np.testing.assert_allclose(d.ctrl,sign*expected)
+    assert drive.step==2
+
+
+def test_g4_preparation_does_not_grant_permission(pose):
+    from openhand_rl.semantic_reel import ReelGuard
+    a,b = [ReelGuard("scale",42,pose[-1],4.4,k) for k in ("trim25","lateral")]
+    diff = b.prepare(3.8)-a.prepare(3.8)
+    assert np.flatnonzero(diff).tolist()==[1]
+    assert diff[1]==pytest.approx(.005)
+    assert not b.ready
+    np.testing.assert_allclose(b.prepare(4.15),a.prepare(4.15))
+
+def test_seeded_jitter_uses_actual_receipts():
+    from openhand_rl.axis_faults import cases
+    from openhand_rl.reduced18_nine_screen import latency
+    f = latency("jitter",20311212,3.25)
+    receipts = {t+f(t) for t in range(0,7000,20)}
+    drops = list(cases(20311212))
+    assert len(set(drops))==16
+    for i,(stamp,digit) in enumerate(drops):
+        assert stamp in receipts and 0<550+900*(i//2)-stamp<70
+        assert digit==("thumb","index","middle","thumb","index","middle","ring","little")[i//2]

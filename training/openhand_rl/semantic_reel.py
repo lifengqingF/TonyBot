@@ -59,7 +59,8 @@ class ReelGuard(CableGuard):
     def __init__(self,mode,radius,calibrations,mm,shape):
         super().__init__(mode,radius,calibrations)
         self.gain = mm/5
-        self.shape = shape
+        self.variant = shape
+        self.shape = "trim25" if shape in ("align","spread","unload","lateral","stage","glide","soft11","soft7") else shape
 
     def prepare(self,t):
         a = super().prepare(t)
@@ -70,6 +71,25 @@ class ReelGuard(CableGuard):
                 if c.midi in self.ready:
                     phase = t-c.on
                     a[0] -= depth*(ramp(phase,-.087,.036)-ramp(phase,-.046,.030))
+        g = t-self.task[4].on
+        bump = ramp(g,-.56,.11)-ramp(g,-.28,.15)
+        if self.variant in ("align","unload"):
+            a[11] -= .012*bump
+        if self.variant=="spread":
+            a[1] -= .008*bump
+        if self.variant in ("lateral","stage","glide","soft11","soft7"):
+            a[1] += .005*bump
+        if self.variant in ("stage","glide","soft11","soft7"):
+            # Redistribute the D4 approach before the downstroke.
+            if 62 in self.ready:
+                phase = t-self.task[1].on
+                strength = {"stage":.030,"glide":.055,"soft11":.011,"soft7":.007}[self.variant]
+                a[0] += strength*(ramp(phase,-.139,.033)-ramp(phase,-.102,.028))
+                a[0] -= strength*(ramp(phase,-.100,.036)-ramp(phase,-.060,.033))
+            if self.variant not in ("soft11","soft7") and 60 in self.ready:
+                phase = t-self.task[0].on
+                depth = .010 if self.variant=="stage" else .020
+                a[10] -= depth*(ramp(phase,-.103,.038)-ramp(phase,-.052,.040))
         return a
 
     def command(self,ms):
@@ -86,5 +106,13 @@ class ReelGuard(CableGuard):
         if (self.shape=="stop25" and self.abort is not None
                 and -.115<=self.abort-self.task[1].on<0):
             a[0] = self.last[0]+(self.retract[0]-self.last[0])*ramp(ms*.001,self.abort,.028)
+        if self.variant=="unload" and self.abort is not None:
+            if -.080<=self.abort-self.task[1].on<0:
+                for j in (12,14,16):
+                    a[j] = self.last[j]+(self.retract[j]-self.last[j])*ramp(ms*.001,self.abort,.022)
+        if (self.variant=="soft7" and self.slow_index and self.abort is not None
+                and -.115<=self.abort-self.task[1].on<-.061):
+            # Reuse the existing 50 ms slow-index fade during earlier approach.
+            a[0] = self.last[0]+(self.retract[0]-self.last[0])*ramp(ms*.001,self.abort,.050)
         a[0] *= self.gain
         return a
