@@ -14,7 +14,9 @@ def test_indexed_mechanics(pose):
     for trig,target in ((math.cos,forward),(math.sin,rise)):
         assert 320*(trig(p)+trig(p+e)-trig(-.9)-trig(.6))==pytest.approx(target)
     def rig(index):
-        return keyboard(20313821,42,.675,fixture("stage2","reference").mount,
+        from openhand_rl.reduced18_case_boundary import enclose
+        mount = fixture("stage2","reference").mount
+        return keyboard(20313821,42,.675,lambda xml:enclose(mount(xml)),
                         dict(segment="flatE",setback_mm=7,pose=index))[0]
     old,new = rig(None),rig(pose)
     assert new.model.nu==old.model.nu==18

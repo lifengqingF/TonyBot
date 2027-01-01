@@ -6,7 +6,7 @@ from .semantic_mass import ARM,neutral
 
 # Forward, vertical (mm), fixed palm inclination below horizontal (rad).
 POSES = {"arc":(42,19,.105),"mid":(34,17,.070),"near":(30,14,.08),"deep":(38,16,.10),"high":(42,19,.105)}
-POSES["level"] = POSES["arc"]
+POSES["light"] = POSES["level"] = POSES["arc"]
 SEGMENTS = {"probe":0,"whiteG":0,"flatE":1,"sharpF":4}
 
 
@@ -35,14 +35,15 @@ def assemble(xml,pose):
     c,s = math.cos((.6+dip)/2)/math.sqrt(2),math.sin((.6+dip)/2)/math.sqrt(2)
     palm.set("quat",f"{c} {-s} {s} {-c}")
     # Fixed spring preload differences from unloaded CAD at the indexed pose.
-    if pose in ("arc","level"):
-        if pose=="level":
+    if pose in ("arc","level","light"):
+        if pose in ("level","light"):
             root.find(".//joint[@name='dev']").set("axis",f"{math.sin(.6)} 0 {math.cos(.6)}")
         # Fixed lower-rate wrist deviation spring with the same neutral preload.
         joint = root.find(".//joint[@name='dev']")
         bias = float(joint.get("springref"))*float(joint.get("stiffness"))
-        joint.set("stiffness",".155")
-        joint.set("springref",str(bias/.155))
+        rate = .095 if pose=="light" else .155
+        joint.set("stiffness",str(rate))
+        joint.set("springref",str(bias/rate))
     correction = neutral(root)-old
     for name,delta in zip(ARM,correction):
         joint = root.find(f".//joint[@name='{name}']")

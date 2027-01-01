@@ -22,6 +22,8 @@ BLACK["feather30"] = (-.030,.49,.010)
 ARC = {"arcA":(.20,-.35),"arcB":(.27,-.48),"arcC":(.33,-.61)}
 BACK = {"back1":(.39,-.605),"back2":(.43,-.625),"back3":(.465,-.65)}
 LEVEL = {"axis1":(.29,-.40),"axis2":(.34,-.49),"axis3":(.39,-.56),"axis4":(.44,-.64)}
+LIGHT = {"pin1":(.40,-.61),"pin2":(.43,-.64),"pin3":(.46,-.66)}
+ARC.update(LIGHT)
 ARC.update(LEVEL)
 ARC.update(BACK)
 for name in ARC:
@@ -74,12 +76,12 @@ def currents(driver,t):
     shift = ramp(t,.09,.62)
     a[11],a[17] = yaw*shift,-.143*shift
     if driver.fan_shape in ARC:
-        if driver.spec.get("pose")!=("level" if driver.fan_shape in LEVEL else "arc"):
+        if driver.spec.get("pose")!=("light" if driver.fan_shape in LIGHT else "level" if driver.fan_shape in LEVEL else "arc"):
             raise ValueError("arc requires matched passive wrist")
         if driver.task[0].midi==79:
             a[11],a[17] = np.array(ARC[driver.fan_shape])*shift
         else:
-            a[17] = -.054*shift
+            a[17] = (-.039 if driver.fan_shape in LIGHT else -.054)*shift
     a[7] = spread*shift
     support = 0.
     for i,c in enumerate(driver.task):
