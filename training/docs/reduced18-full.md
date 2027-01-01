@@ -1,0 +1,86 @@
+# H · Fixed shoulder, five digits and 18 rotors
+
+Run from training with Python 3.12, MuJoCo 4.2.0, NumPy and GLFW. Use a
+fresh directory for every matrix. For headless replay use an appropriate
+MuJoCo OpenGL backend. The measurement camera always runs, independent of
+any optional viewer. No monitor or remote service is involved.
+
+```
+python -m openhand_rl.reduced18_matrix replay --workers 3
+python -m openhand_rl.reduced18_cross one.json cross --seed 20292107
+python -m pytest -q tests/test_reduced18_full.py
+```
+
+## Assembly
+
+A single MuJoCo tree with the 95% ideally supported arm from the attached
+thumb bench, a rigid adapter, four identical index geometries and the linked
+thumb. Wrist and hand mass uses the surrogate hand plus digit masses. Motor
+order M1–18 follows reduced18.MOTORS. All actuators are rotor motors and
+joint loading is passive, including two thumb linkage equalities. No carriage,
+pose inputs, direct key loads or active joint torques. Each motor owns two
+opposing unilateral spring routes. Fixed arm spring biases offset added weight.
+The ordinary digit bases are 14 mm above the thumb plane at 23.5 mm pitch.
+This layout provides space to tuck the thumb. The adapter is a rigid frame,
+not a collision mesh. Finger, key and arm geometry collide across groups.
+Adjacent connected segments and same-digit internal collisions are excluded.
+
+High assumed preloads need bench checks. Ordinary flexion 4.8 N, spread
+1.5 N, thumb 3/3/4.5 N. Shoulder yaw and wrist deviation each use 5 N.
+Check packaging, fatigue, friction, realistic finger proportions and support
+under variable weight. No durability, thermal endurance or hardware claim.
+
+## Measurement and control
+
+D10–12 apply. A 320×160 camera at 50 Hz delivers images one frame late.
+Look-at (25,22,50) mm, distance 300 mm, azimuth 90°, elevation −48°,
+vertical field of view 26°. Fixed horizontal target columns are relative
+to the centre at the key plane. Track green index, red middle, blue ring,
+magenta little and cyan thumb by pigment rather than lateral order. No
+geometry IDs, key depth, encoders, force, tension or external viewer frames
+reach the controller. The clock, planned targets and prior commands are known.
+The reports preserve receive time and each sighting's capture time in ms.
+
+An atomic five-marker update rejects missing/duplicate identities, mixed or
+non-increasing captures, age outside 0–80 ms and centres less than nine pixels
+apart. Startup waits at most 80 ms, receipt timeout 30 ms. Abort latches the
+last lateral commands, ramps to lift and drops strike support over 45 ms.
+The three stress cases perturb a real detection batch at 2100 ms before F4.
+They test association failures at the measurement interface, not physical
+occlusions or camera reliability. Aborts must fail musical acceptance.
+
+Planner assigns middle E4, thumb F4, index G4 at 550, 2550 and 4550 ms.
+Two seconds per beat is a slow feasibility setting. Motor groups coordinate
+arm yaw, wrist counter-deviation, timed pitch support, finger spread and thumb
+opposition. Timed strokes require visual readiness. Lateral error drives
+spread or opposition correction. Vertical motion has no visual servo yet.
+
+## Evaluation
+
+Weighted A3–B4 keyboard, randomized 46–54 g downweight, ±1 mm base offset,
+4–5 mm nominal thumb gap, 1300–1500 N/m cable stiffness. Require exactly
+one on/off pair per requested key, events ±20 ms, 160 ±20 ms hold,
+4 N total normal force cap, no unplanned, wrong-digit, nonpad, interdigit
+or post-release recontact, no sampled slack or travel violation, 0.005 rad
+joint tolerance, rearm and release. During the crossing the thumb must pass
+from left to right below the index, with at least 8 mm vertical clearance
+to both the index pad and distal link centre and less than 18 mm longitudinal
+offset from that centre. Geometry is evaluator-only. Sustained additionally
+requires one continuous contact interval per note, inclusive 0.5 ms steps.
+No inference of continuous contact from a held key.
+
+Artifacts under artifacts/reduced18 retain normalized source hashes and manual
+parameters. full-home1 exposed joint stop penetration, home2 corrected it.
+full-m*, full-t*, full-i* preserve passive preload, reach and clearance failures
+on 20292000–002. full-cross1 (20292003) had index-middle collision despite
+three correct events. full-cross2 (20292004) added coordinated spread and
+passed the sequence with contact gaps. Later scoring checks the distal link
+as well. full-v1 contains initial records and partial writes when a NumPy
+boolean could not be serialized. full-replay reruns the same seeds with the
+output conversion corrected. Only complete records count.
+
+At the initial full-replay settings (seeds 20292100–112), home passed and
+two of three isolated presses passed. E4 held 135.5 ms. All three association
+faults aborted at 2.1 s after E4 with no F4 or G4. Fresh crossings 20292107–112
+passed 6/6 for events and physical gates, 0/6 sustained. Next tune the current
+profile to soften bottom impact and retest on new seeds.
