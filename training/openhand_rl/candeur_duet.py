@@ -123,7 +123,8 @@ PROBE = {"p1":(.15,.035),"p2":(.20,.055),"p3":(.25,.075)}
 # Slow the pad approaches at constant pulse centre, seconds.
 SLEW = {"curve1":(.010,.012),"curve2":(.020,.024),"curve3":(.030,.036)}
 # Advance thumb approach alone, without moving release or score clocks.
-LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30)}
+LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30),
+        "handoff":(.024,.20)}
 SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
 PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
 EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
