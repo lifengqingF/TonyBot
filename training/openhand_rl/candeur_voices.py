@@ -35,6 +35,7 @@ LINK.update(dict.fromkeys(TRACK,.36))
 TUNE = {"rail1":.319,"rail2":.332,"rail3":.345,"rail4":.356}
 ENTRY13 = {"duo0":0.,"duo1":.55,"duo2":.90,"duo3":1.15}
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
+CALM["settle17"] = CALM["settleA"]
 TUNE.update(dict.fromkeys(CALM,.332))
 TUNE.update(dict.fromkeys(ENTRY13,.332))
 TRACK.update(dict.fromkeys(TUNE,.047))
@@ -114,10 +115,14 @@ def currents(driver,t):
             delay,gain,early = BLACK[driver.fan_shape]
             u -= delay
             end += early
+        if driver.fan_shape=="settle17" and c.midi==79:
+            u += .017
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
         if driver.fan_shape in CALM and c.midi==79:
             width = CALM[driver.fan_shape]
-            load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
+            if driver.fan_shape=="settle17" and c.midi==79:
+            u += .017
+        load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
             a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
