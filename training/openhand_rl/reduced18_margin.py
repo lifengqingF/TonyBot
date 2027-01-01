@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -77,6 +77,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
     drive = LimitedDrive(m,d,radius,cap)
+    foc = None
+    if inner is not None:
+        from .reduced18_local_foc import LocalFOC
+        if axis_caps is None or not semantic:
+            raise ValueError("FOC screen requires explicit axis caps and semantic observations")
+        foc = LocalFOC(inner,seed)
+        foc.previous = foc.prev2 = d.qpos[drive.q].copy()
     if axis_caps is not None:
         limits = np.asarray(axis_caps,dtype=float)
         if limits.shape!=(18,) or not np.all((limits>0)&(limits<=cap)):
@@ -320,7 +327,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 d4.before(i)
             if stop_trace is not None:
                 stop_trace.before(i)
+            if foc is not None:
+                accepted = d.ctrl.copy()
+                d.ctrl[:] = foc.apply(i,drive)
             p.step()
+            if foc is not None:
+                d.ctrl[:] = accepted
             if stop_trace is not None:
                 stop_trace.after(i)
             if approach is not None:
@@ -371,6 +383,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if foc is not None:
+        config["inner"] = foc.report(drive)
+        bad.update(foc.bad)
     if stop_trace is not None:
         config["stop_window"] = stop_trace.rows
     if approach is not None:

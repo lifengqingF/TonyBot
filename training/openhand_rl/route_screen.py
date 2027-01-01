@@ -61,7 +61,11 @@ if __name__=="__main__":
     p.add_argument("--rgb",action="store_true")
     p.add_argument("--caps",nargs=18,type=float,metavar="A")
     p.add_argument("--budget",choices=["rated","mixed","legacy"])
+    from .reduced18_local_foc import PROFILES as INNER
+    p.add_argument("--inner",nargs="+",choices=["ideal",*INNER],default=["ideal"])
     args = p.parse_args()
+    if any(x!="ideal" for x in args.inner) and not (args.budget or args.caps):
+        p.error("inner driver requires --budget or --caps")
     if args.caps and args.budget:
         p.error("specify caps or budget")
     if args.budget:
@@ -74,9 +78,11 @@ if __name__=="__main__":
             p.error("reel requires --guard")
         for t in args.loss or [None]:
             drop = (t,args.identity or ("thumb" if t<1000 or t>3000 else "index")) if t is not None else None
-            jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
+            for inner in args.inner:
+                tag = "" if inner=="ideal" else "-"+inner
+                jobs.append((args.out/f"{design}{tag}-{t}.json",args.seed,"scale",900,42,.675,None,
                          None,"screen",fixture(design,args.base),args.delay,True,None,True,True,
-                         "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True,args.caps))
+                         "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True,args.caps, None if inner=="ideal" else inner))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)
