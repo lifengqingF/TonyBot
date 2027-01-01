@@ -100,3 +100,31 @@ warning at 3.149 s. Retain it as failed. No physical spring mechanism yet.
 This speed cannot establish piano performance. Next measure achievable support
 and cable losses, then test simultaneous wrist motion and striking with all digits.
 M3–8 remain reserved. Neither arm nor thumb is attached to the index bench yet.
+
+## Current D10 index entry point · vision and motor commands only
+
+All earlier servo trials above use feedback outside D10. Their results are historical
+comparisons. The physical bench and scoring thresholds remain unchanged.
+
+```
+python -m openhand_rl.reduced18_visual replay.json --seed 20290600 --count 20 --policy .34 .17 .355
+python -m pytest -q tests/test_reduced18_visual.py
+```
+
+Requires MuJoCo rendering with a working OpenGL context (Windows GLFW tested).
+VisualPolicy receives only a clock and rendered 160×120 RGB images at 50 Hz
+delayed one frame (20 ms). It locates green paint on the index pad relative to
+a camera calibrated to centre C4. Image displacement sets the spread current
+and corrects it during motion. Flexion is a timed current waveform. Missing
+paint commands zero current, which cannot guarantee a mechanically safe pose.
+No force sensors installed in this model. No numerical geometry, encoder or
+contact observations. Drive.apply uses internal speed and temperature only for
+electrical limits and records diagnostics outside the controller. Passive dynamics
+and key contact determine motion. Test the arm and thumb under D10 separately.
+
+H · artifacts/reduced18/vision-*.json preserve all attempts, input hashes and
+tracks. Manually tuned after 0/2 late pilots (20290500–501, one hold failure),
+5/5 development (20290510–514), 20/20 frozen tests (20290600–619).
+Holds 152.5–165 ms, worst event error 10 ms, peak 2.062 N rounded up,
+no sampled slack. Check real camera calibration, jitter, occlusion, lighting,
+marker visibility and driver response before transferring. No multi-digit claim.

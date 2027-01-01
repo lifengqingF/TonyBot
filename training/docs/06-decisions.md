@@ -16,3 +16,15 @@
 项目正式命名 TonyBot（2027-01-01；Dextra 名称撤回）。旧 Dextra 目标从未推送。Fred 确认新公开仓库为 https://github.com/lifengqingF/TonyBot；提交历史须完整保留，未验证推送前不宣称已发布。授权在 Fred 的连接电脑上使用已有 Git 身份批量同步，避免高频访问。云电脑只保留本地提交/备份；不强推、不覆盖远端已有工作。相关实验实测结果存入 artifacts，模型大文件由可信快照另存和哈希绑定。无需等待普通实验失败的人工批准，继续下一轮并保留结果，不伪造证明。
 
 D09: independent 700ms holdout seed20280100 had33/40 strict, seven deadline misses and zero contact/force faults; keep all previous physical gates. Earlier completion of reference motion is adjustable separately for crossover pitch, recovery pitch and inactive fingers, and nominal collision screening uses the same reference shape as the executed command. No change in physical actuator range, beat clock or measured-only interface. Prior fastest fully validated 750ms.
+
+## D10 · Reduced18 feedback boundary
+
+Fred specifies motor commands only. Controller observations are visual positions
+and limited force sensors at explicitly selected joints. No joint sensor locations
+are selected yet, so the first compliant index benchmark uses vision alone.
+Time, task targets, fixed calibration and command history are allowed. Joint angles,
+motor encoder readings, tendon tensions, contact truth, key events, hidden fixture
+offsets and sound cannot enter the policy. Physics, electrical limiting and scoring
+may use internal state without returning it. Preserve earlier encoder-based index,
+thumb and arm controllers only as comparators. Use the visual entry point in
+[reduced18 dynamics](reduced18-dynamics.md) for current index work.
