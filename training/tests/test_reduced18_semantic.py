@@ -1,0 +1,100 @@
+from dataclasses import asdict,replace
+
+import mujoco as mj
+import numpy as np
+import pytest
+
+from openhand_rl.reduced18_margin_model import bench
+from openhand_rl.semantic_control import SemanticPolicy
+from openhand_rl.semantic_provider import cameras,calibration,Direct,RGB
+from openhand_rl.semantic_views import (LABELS,VIEWS,Packet,Feature,feature,
+                                        validate,triangulate)
+
+
+@pytest.fixture(scope="module")
+def pose():
+    plant,_ = bench(20309001,42,.675)
+    m,d = plant.model,plant.data
+    opt = mj.MjvOption()
+    opt.sitegroup[:] = 0
+    cams = cameras(m)
+    cal = calibration(m,d,cams,opt)
+    return m,d,opt,cams,cal
+
+
+@pytest.fixture
+def packet(pose):
+    m,d,opt,_,cal = pose
+    return Packet(20,Direct(m,cal,1,groups=opt.geomgroup).capture(d,0))
+
+
+def test_headless(pose,monkeypatch):
+    m,d,opt,_,cal = pose
+    monkeypatch.setattr(mj,"Renderer",lambda *args,**kw: pytest.fail("renderer"))
+    p = Packet(20,Direct(m,cal,1).capture(d,0))
+    assert validate(p,None) is None
+    assert set(triangulate(p,cal))==set(LABELS)
+    assert set(asdict(p))=={"receipt_ms","views","schema"}
+    assert set(asdict(p.views[0].features[0]))=={
+        "label","center_px","extent_px","status","confidence","axis_deg","area_px","occlusion"}
+    blank = Direct(m,cal,1,groups=np.zeros_like(opt.geomgroup)).capture(d,0)
+    assert all(f.status=="missing" for v in blank for f in v.features)
+
+
+def test_rendered_parity(pose,packet):
+    m,d,opt,cams,cal = pose
+    images = []
+    with mj.Renderer(m,height=160,width=320) as renderer:
+        for cam in cams:
+            renderer.update_scene(d,camera=cam,scene_option=opt)
+            images.append(renderer.render())
+    rgb = Packet(20,RGB(1).capture(images,0))
+    assert validate(rgb,None) is None
+    assert tuple(v.name for v in rgb.views)==VIEWS
+    for a,b in zip(rgb.views,packet.views):
+        for x,y in zip(a.features,b.features):
+            assert x.label==y.label and x.status==y.status=="visible"
+            assert np.linalg.norm(np.subtract(x.center_px,y.center_px))<1.
+    blank = RGB(1).capture(np.zeros_like(images),0)
+    assert not triangulate(Packet(20,blank),cal)
+
+
+def change(v,f):
+    return replace(v,features=(*v.features[:-1],f))
+
+
+@pytest.mark.parametrize("bad",[dict(area_px=float("nan")),dict(axis_deg=float("inf")),
+    dict(confidence=float("nan")),dict(center_px=()),dict(extent_px=(2,float("inf"))),
+    dict(status="missing"),dict(status="ambiguous",center_px=None,confidence=0)])
+def test_malformed(packet,bad):
+    a,b,c = packet.views
+    f = replace(a.features[-1],**bad)
+    assert validate(Packet(20,(change(a,f),b,c)),None)=="invalid"
+
+
+def test_timestamps_and_order(packet,pose):
+    a,b,c = packet.views
+    assert validate(Packet(20,(a,b,replace(c,capture_ms=1))),None)=="mixed"
+    assert validate(Packet(20,(a,c,b)),None)=="views"
+    assert validate(packet,0)=="order"
+    assert validate(replace(packet,receipt_ms=46),None)=="age"
+    for t in (-1,1.5,float("inf"),True):
+        assert validate(replace(packet,receipt_ms=t),None)=="invalid"
+    with pytest.raises(ValueError):
+        SemanticPolicy("cross",42,pose[-1][::-1])
+    same = replace(a.features[-1],center_px=a.features[0].center_px)
+    assert validate(Packet(20,(change(a,same),b,c)),None)=="overlap"
+
+
+def test_backup_and_veto(pose,packet):
+    cal = pose[-1]
+    a,b,c = (replace(v,capture_ms=340) for v in packet.views)
+    missing = Feature("thumb","missing")
+    ctrl = SemanticPolicy("cross",42,cal)
+    assert "thumb" in ctrl.observe_packet(Packet(360,(change(a,missing),b,c)))
+    assert not ctrl.ready and ctrl.visual.stamp==340
+    p = Packet(360,(a,change(b,missing),change(c,missing)))
+    assert "thumb" not in triangulate(p,cal)
+    assert feature("index",np.zeros((11,2)),np.random.default_rng()).center_px is None
+    ctrl.observe_packet(packet)
+    assert ctrl.visual.fault=="order"

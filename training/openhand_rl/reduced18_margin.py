@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -120,7 +120,18 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
     pads = {m.geom(n+"_pad").id:n for n in DIGITS}
     queue = []
-    if dual:
+    if semantic:
+        from contextlib import nullcontext
+        from .semantic_trial import Pipeline
+        from .semantic_control import SemanticPolicy,spots
+        if not (semantic in ("direct","rgb") and spacing and lead and dual and beat==900
+                and not rig and loss is None and fault in (None,"mixed","missing","ambiguous")):
+            raise ValueError("unsupported semantic fixture")
+        pipe = Pipeline(m,d,opt,semantic,seed)
+        ctrl = SemanticPolicy(mode,radius,pipe.cal)
+        assert ctrl.task==task
+        config["witness"] = []
+    elif dual:
         from .reduced18_witness import witness,receive,survey
         if rig:
             config["rig"] = asdict(rig)
@@ -142,7 +153,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     spans = {}
     passed_under = False
     prev = None
-    with mj.Renderer(m,height=160,width=320) as renderer:
+    with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
         for i in range(round(end/DT)):
             t = i*DT
             # Additional evaluator-only thumb/index measurement every physics step.
@@ -170,7 +181,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     previous = detect(renderer.render(),ms)
                     cam.elevation = -48-rig.tilt
                 _,pending,alt = queue.pop(0) if queue and queue[0][0]==ms else (None,None,None)
-                if pending is not None and (loss is None or ms<round(1000*f4)+loss):
+                if semantic and pending is not None:
+                    inject = fault if ms==round(1000*f4)-150 else None
+                    pipe.deliver(ctrl,ms,pending,inject)
+                    primary = spots(pipe.samples[-1][0].views[0])
+                    frames.append([ms,[[s.name,s.capture,s.u,s.v] for s in primary]])
+                elif pending is not None and (loss is None or ms<round(1000*f4)+loss):
                     if fault and fault!="thumb_loss" and ms==20*round((f4-.45)*50) and len(pending)==5:
                         pending = corrupt(pending,fault)
                     if dual and alt is not None:
@@ -193,18 +209,22 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     if dist<clearance[0]:
                         clearance = (dist,i/2,a,b)
             if i%40==0:
-                renderer.update_scene(d,camera=cam,scene_option=opt)
-                packet = detect(renderer.render(),ms)
-                if fault=="thumb_loss" and ms==round(1000*f4)+110:
-                    config["mask_loss"] = [ms,[s.name for s in packet]]
-                    packet = tuple(s for s in packet if s.name!="thumb")
-                alt = None
-                if dual:
-                    if rig and rig.transport!="sync":
-                        if len(packet)==4:
-                            alt = previous if rig.transport=="skew" and ms else ()
-                    else:
-                        alt = witness(renderer,d,cam,opt,ms,packet,rig.tilt if rig else 0.)
+                if semantic:
+                    packet = pipe.capture(renderer,d,opt,ms)
+                    alt = None
+                else:
+                    renderer.update_scene(d,camera=cam,scene_option=opt)
+                    packet = detect(renderer.render(),ms)
+                    if fault=="thumb_loss" and ms==round(1000*f4)+110:
+                        config["mask_loss"] = [ms,[s.name for s in packet]]
+                        packet = tuple(s for s in packet if s.name!="thumb")
+                    alt = None
+                    if dual:
+                        if rig and rig.transport!="sync":
+                            if len(packet)==4:
+                                alt = previous if rig.transport=="skew" and ms else ()
+                        else:
+                            alt = witness(renderer,d,cam,opt,ms,packet,rig.tilt if rig else 0.)
                 queue.append((ms+delivery(ms),packet,alt))
                 for a,b in pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
@@ -283,6 +303,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         clearance = min(minima.values())
         config["pair_gaps"] = {name:[dist*1000,stamp,m.geom(a).name,m.geom(b).name]
                                for name,(dist,stamp,a,b) in minima.items()}
+    if semantic:
+        config['semantic'] = pipe.finish()
     late = after_release(p.events,contact)
     if late:
         bad.add("recontact")
@@ -339,6 +361,8 @@ def run(job):
     path,seed,mode,beat,radius,cap,fault,loss,profile,*fixture = job
     row = trial(seed,mode,beat,radius,cap,fault,loss,profile,*fixture)
     hashes = {**sources(),**{p.name:digest(p) for p in Path(__file__).parent.glob("reduced18*.py")}}
+    if "semantic" in row["config"]:
+        hashes.update({p.name:digest(p) for p in Path(__file__).parent.glob("semantic*.py")})
     payload = dict(sources=hashes,fault=fault or ("loss" if loss is not None else None),rows=[row])
     encoded = json.dumps(payload,allow_nan=False,separators=(",",":"))
     with path.open("x",encoding="utf8",newline="\n") as f:
