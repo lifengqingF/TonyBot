@@ -20,6 +20,8 @@ BLACK.update({k:(0.,g,e) for k,(_,g,e) in SOFT.items()})
 SOFT["feather30"] = SOFT["feather"]
 BLACK["feather30"] = (-.030,.49,.010)
 ARC = {"arcA":(.20,-.35),"arcB":(.27,-.48),"arcC":(.33,-.61)}
+BACK = {"back1":(.39,-.605),"back2":(.43,-.625),"back3":(.465,-.65)}
+ARC.update(BACK)
 for name in ARC:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
@@ -101,6 +103,9 @@ def currents(driver,t):
             a[FLEX[c.name]] += gain*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
         support = max(support,ramp(u,-.095,.075)-ramp(end,-.09,.07))
     a[[12,14,16]] = np.array([-.45,-elbow,-.15])*support
+    if driver.fan_shape in BACK and driver.task[0].midi==79:
+        up = ramp(t,.1,.2)-ramp(t,1.23,.09)+ramp(t,4.94,.1)
+        a[[12,14,16]] += np.array([.36,.24,.22])*up
     if driver.fan_shape in EXTEND and 0 in driver.ready:
         # Advance the bent elbow while compensating pitch during the lower entry.
         # Scheduled rise can start before the black-key permission. No flex override.
