@@ -50,6 +50,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         inner_mount = support
         support = lambda xml: enclose(inner_mount(xml))
     duet = piece and piece.get("policy")=="duet"
+    left = bool(piece and piece.get("mirror"))
+    if left:
+        from .hand_mirror import drill,canonical_rays,currents
+        if not (duet and piece["segment"] in ("phrase","chord","line") and semantic=="direct" and not optical and rail and piece.get("centered")):
+            raise ValueError("unsupported mirror drill")
     if piece:
         from .semantic_candeur import keyboard,Opening,plan,release_audit
         if not (semantic and beat==900 and inner=="ssi" and not wave and not braking):
@@ -231,6 +236,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 and not rig and loss is None and fault in (None,"mixed","missing","ambiguous")):
             raise ValueError("unsupported semantic fixture")
         pipe = Pipeline(m,d,opt,semantic,seed,optical,centered=bool(piece and piece.get("centered")))
+        if left:
+            from .semantic_provider import Direct
+            rays = canonical_rays(pipe.cal)
+            pipe.provider = Direct(m,rays,seed,groups=opt.geomgroup,noise=pipe.sigma)
+            config["mirror_drill"] = dict(polarity=[1]*18,canonical_image_flip=True,
+                                          sampling_rays=[asdict(c) for c in rays])
         ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
         if braking:
             from .semantic_brake_control import Brake
@@ -271,10 +282,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             receiver = getattr(ctrl,"right",ctrl)
             if receiver.reference:
                 from .candeur_reference import RailCamera
-                pipe.rail = RailCamera(m,pipe.provider,seed,receiver.reference.frame,receiver.reference.scale)
+                pipe.rail = RailCamera(m,pipe.provider,seed,receiver.reference.frame,receiver.reference.scale,mirror=left)
                 pipe.receiver = receiver
                 pipe.marks = {}
         assert ctrl.task==task
+        if left:
+            task = drill(task)
         config["witness"] = []
     elif dual:
         from .reduced18_witness import witness,receive,survey
@@ -387,6 +400,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if left:
+                    request = currents(request,config["mirror_drill"]["polarity"])
                 if seat:
                     request = request.copy()
                     request[10] += trim(seat)

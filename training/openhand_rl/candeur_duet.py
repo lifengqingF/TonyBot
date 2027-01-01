@@ -412,9 +412,11 @@ def run(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,segment,seed,base,shape,pad = job
+    out,segment,seed,base,shape,pad,*options = job
     delay = 20 if base=="reference" else 40
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
+    if options and options[0]:
+        spec["mirror"] = True
     if pad!=100:
         spec["pad_percent"] = pad
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
@@ -423,6 +425,8 @@ def run(job):
                 inner="ssi",rail=True,piece=spec)
     row["mode"] = "la_candeur_duet"
     tag = "" if pad==100 else f"pad{pad}-"
+    if spec.get("mirror"):
+        tag = "left-drill-"+tag
     with (out/f"{tag}{segment}-{shape}-{seed}-{base}.json").open("x") as f:
         json.dump(dict(rows=[row],sources={p.name:digest(p) for p in SCORE.parent.glob("*.py")}),
                   f,allow_nan=False,separators=(",",":"))
@@ -437,9 +441,10 @@ if __name__=="__main__":
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
+    parser.add_argument("--mirror",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,g,s,b,w,pad) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
+    jobs = [(args.out,g,s,b,w,pad,args.mirror) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
             print(result,flush=True)

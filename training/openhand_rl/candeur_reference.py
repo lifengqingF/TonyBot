@@ -13,7 +13,7 @@ FRAME = np.array([(x,y,35) for x in (-115,-92,84,111) for y in (-14,-28)])*.001
 
 class RailCamera:
     """Direct provider only. Precompute pixel footprints on the static plane."""
-    def __init__(self,m,provider,seed,frame=False,scale=1):
+    def __init__(self,m,provider,seed,frame=False,scale=1,mirror=False):
         self.m = m
         self.geom = m.geom("front_rail").id
         self.groups = provider.groups
@@ -35,6 +35,8 @@ class RailCamera:
             hits = origin+rays*((.035-origin[2])/rays[:,2:3])
             for j,target in enumerate(targets):
                 centre = target+offsets[j] if frame else target
+                if mirror:
+                    centre = centre*[-1,1,1]
                 visible = np.linalg.norm(hits-centre,axis=1)<(.0055 if frame else .004)
                 uv = xy[visible]
                 if len(uv)<24*scale**2 or np.any(abs(uv)>=[159,79]):

@@ -66,16 +66,20 @@ def keyboard(seed,radius,cap,support,spec):
     cfg = dict(offset=rng.uniform(-.001,.001),gap=rng.uniform(.004,.005),
                stiffness=rng.uniform(1300,1500))
     down = rng.uniform(46,54)
+    left = spec.get('mirror',False)
     def assemble(xml,keys):
         rig = support(mount(xml,keys,cfg,radius,cap))
         if "setback_mm" in spec:
             from .candeur_install import install
             rig = install(rig,spec["setback_mm"])
+        if left:
+            from .hand_mirror import reflect_rig
+            rig = reflect_rig(rig)
         return rig
     second = spec.get("start",1)==2
-    p = Piano(60,101 if second else 91,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
+    p = Piano(33 if left else 60,64 if left else (101 if second else 91),PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
     p.reset(0)
-    assert abs(p.geometry[81 if second else 76].x_m)<1e-8
+    assert abs(p.geometry[48 if left else (81 if second else 76)].x_m)<1e-8
     return p,dict(seed=seed,down=down,yaw_mm=radius,cap_A=cap,**cfg,piece=spec,
                   score_sha256=hashlib.sha256(SCORE.read_text(encoding="utf-8-sig").encode()).hexdigest())
 
