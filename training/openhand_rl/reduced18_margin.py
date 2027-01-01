@@ -32,13 +32,19 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
         if profile not in ("clearance","spread","capture","approach","screen"):
             raise ValueError("tolerances require the passive clearance profile")
         support = fixture.mount
+    if seat:
+        from .reduced18_thumb_return import mount,trim,Trace as ReturnTrace
+        if not interlock or interlock[0]!="relief":
+            raise ValueError("return screen requires relief")
+        base = support
+        support = lambda xml: mount(base(xml),seat)
     p,config = bench(seed,radius,cap,support=support)
     if support:
         config.update(profile=profile,branches=p.model.ntendon)
@@ -93,6 +99,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if start:
             foc.spec = replace(foc.spec,motor=motor,start_ms=start,fault="crc",bad_frames=8)
         supervisor,audit = Interlock(link),Audit()
+        if seat:
+            thumb_return = ReturnTrace(drive,seat)
     if axis_caps is not None:
         limits = np.asarray(axis_caps,dtype=float)
         if limits.shape!=(18,) or not np.all((limits>0)&(limits<=cap)):
@@ -316,6 +324,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if seat:
+                    request = request.copy()
+                    request[10] += trim(seat)
                 if interlock:
                     request = supervisor.command(i*500,foc.trip_us,motor,request,d.ctrl)
             np.maximum(request_peaks,abs(request),out=request_peaks)
@@ -339,6 +350,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if stop_trace is not None:
                 stop_trace.before(i)
             if foc is not None:
+                if seat:
+                    thumb_return.sample(i,d,foc)
                 accepted = d.ctrl.copy()
                 d.ctrl[:] = foc.apply(i,drive)
                 if interlock:
@@ -397,6 +410,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
     if foc is not None:
+        if seat:
+            config["thumb_return"] = thumb_return.report()
         config["inner"] = foc.report(drive)
         bad.update(foc.bad)
         if interlock:

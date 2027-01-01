@@ -67,7 +67,11 @@ if __name__=="__main__":
     p.add_argument("--links",nargs="+",choices=LINKS)
     p.add_argument("--trip-motor",type=int,choices=(1,11))
     p.add_argument("--at",nargs="+",type=int)
+    from .reduced18_thumb_return import CASES
+    p.add_argument("--seat",nargs="+",choices=CASES)
     args = p.parse_args()
+    if args.seat and args.links!=["relief"]:
+        p.error("--seat requires --links relief")
     if args.links or args.trip_motor or args.at:
         if not (args.links and args.trip_motor and args.at and args.inner==["ssi"] and not args.loss):
             p.error("use --links with --trip-motor --at --inner ssi and no camera drop")
@@ -94,6 +98,9 @@ if __name__=="__main__":
         jobs = [(args.out/f"{job[0].stem}-M{args.trip_motor}-{start}-{link}.json",
                  *job[1:],(link,args.trip_motor,start))
                 for job in jobs for start in args.at for link in args.links]
+    if args.seat:
+        jobs = [(args.out/f"{job[0].stem}-{case}.json",*job[1:],case)
+                for job in jobs for case in args.seat]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)
