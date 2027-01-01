@@ -47,4 +47,4 @@ if __name__=="__main__":
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             row = json.loads(job[0].read_text())["rows"][0]
-            print(job[0],result,job[-1],audit(row) if job[-1] else row["sustained"],flush=True)
+            print(job[0],result,job[-2],audit(row) if job[-2] else row["sustained"],flush=True)
