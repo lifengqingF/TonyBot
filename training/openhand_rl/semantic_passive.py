@@ -37,6 +37,9 @@ class Hardware:
 
 
 def hardware(base,design):
+    if design not in DESIGNS:
+        from .semantic_mass import Mass,VARIANTS
+        return Mass(base,**VARIANTS[design])
     return Hardware(base,**DESIGNS[design])
 
 

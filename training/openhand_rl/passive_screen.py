@@ -4,13 +4,14 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .semantic_passive import hardware,DESIGNS
 from .semantic_braking import sweep
+from .semantic_mass import VARIANTS
 from .reduced18_margin import run
 
 if __name__=="__main__":
     p = argparse.ArgumentParser()
     p.add_argument("directory",type=Path)
     p.add_argument("--seed",type=int,required=True)
-    p.add_argument("--designs",nargs="+",default=list(DESIGNS),choices=list(DESIGNS))
+    p.add_argument("--designs",nargs="+",default=list(DESIGNS),choices=list(DESIGNS)+list(VARIANTS))
     p.add_argument("--fixture",choices=["reference","stackLo","stackHi"],default="reference")
     p.add_argument("--workers",type=int,default=6)
     p.add_argument("--start",type=int,default=-55)

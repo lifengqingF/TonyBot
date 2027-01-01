@@ -220,3 +220,34 @@ def test_passive_retains_fixture_geometry():
         for attr in ("dof_damping","dof_armature","jnt_stiffness","tendon_stiffness",
                      "wrap_prm","tendon_lengthspring","geom_size"):
             np.testing.assert_array_equal(getattr(a.model,attr),getattr(b.model,attr))
+
+
+@pytest.mark.parametrize("design",["polymer","composite","aluminum","balanced","fingers","preload","rate","combined"])
+def test_mass_screen(design):
+    from openhand_rl.semantic_mass import Mass,VARIANTS,tube
+    for seed in [20310200,20310201]:
+        cfg = Mass("reference",**VARIANTS[design])
+        a,_ = bench(seed,42,.675,support=cfg.mount)
+        b,_ = bench(seed,42,.675,support=Mass("reference").mount)
+        m,base = a.model,b.model
+        assert m.nu==18 and m.ntendon==44 and not m.body_gravcomp.any()
+        assert np.array_equal(m.geom_size,base.geom_size)
+        if cfg.density:
+            mass,diag = tube(cfg.density)
+            for name in ("yaw","elbow_hinge"):
+                i = m.joint(name).bodyid[0]
+                assert m.body_mass[i]==pytest.approx(mass)
+                np.testing.assert_allclose(sorted(m.body_inertia[i]),sorted(diag))
+        for i in range(m.ntendon):
+            hand = i<22
+            assert m.tendon_stiffness[i]==pytest.approx(base.tendon_stiffness[i]*(cfg.rate if hand else 1.))
+            preload = m.tendon_stiffness[i]*m.tendon_lengthspring[i,1]
+            expected = base.tendon_stiffness[i]*base.tendon_lengthspring[i,1]
+            assert preload==pytest.approx(expected*(cfg.preload if hand else 1.))
+        for name in ("index","thumb","little"):
+            i = m.geom(name+"_bone1").bodyid[0]
+            np.testing.assert_allclose(m.body_inertia[i],base.body_inertia[i]*cfg.link)
+        if seed==20310200:
+            refs = m.qpos_spring.copy()
+        else:
+            np.testing.assert_allclose(m.qpos_spring,refs)
