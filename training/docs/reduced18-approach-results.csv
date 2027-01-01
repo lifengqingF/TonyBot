@@ -1,0 +1,13 @@
+trace,strict,faults,events,pairs,missing,spans,unique,other,irregular,worst_ms,hold_ms,gap_mm,force_N,peak_A,slack,clipped,abort_s,case_gap_mm,late,envelope
+artifacts/reduced18/time-full/sb7-paired-20312630-m1-reference-20-lead-122.json,True,[],244,122,[],122,122,[],[],16.5,"[145.5, 165.0]",3.3239286786735267,1.9806614564962703,0.64,0,0,,3.5303945240430306,0,[]
+artifacts/reduced18/time-full/sb7-paired-20312710-m1-reference-20-lead-122.json,True,[],244,122,[],122,122,[],[],13.5,"[149.0, 165.5]",4.612288348521588,1.8798615781653079,0.64,0,0,,3.4978326946467275,0,[]
+artifacts/reduced18/time-full/sb7-paired-20312711-m1-reference-20-lead-122.json,True,[],244,122,[],122,122,[],[],13.5,"[157.5, 172.5]",2.690898159091313,1.9784328109144949,0.64,0,0,,3.4075476426062594,0,[]
+artifacts/reduced18/time-fullstack/sb7-paired-20312630-m1-stackHi-40-lead-122.json,True,[],244,122,[],122,122,[],[],17.0,"[145.5, 166.0]",1.971891052440825,1.953590898317537,0.64,0,0,,3.662490793918653,0,[]
+artifacts/reduced18/time-fullstack/sb7-paired-20312710-m1-stackHi-40-lead-122.json,True,[],244,122,[],122,122,[],[],17.5,"[146.5, 166.0]",3.014345171947846,1.927667329443663,0.64,0,0,,3.633122948168241,0,[]
+artifacts/reduced18/time-fullstack/sb7-paired-20312711-m1-stackHi-40-lead-122.json,True,[],244,122,[],122,122,[],[],14.0,"[158.0, 173.0]",1.6178754196640297,1.9559072286455008,0.64,0,0,,3.5570230919406325,0,[]
+artifacts/reduced18/time-ref/sb7-paired-20312630-m1-reference-20-lead-69.json,False,['timing'],138,69,[],69,69,[],[61],21.0,"[141.5, 164.5]",3.386231390445144,1.925961378874378,0.64,0,0,,3.5303945240430306,0,[]
+artifacts/reduced18/time-ref/sb7-paired-20312700-m1-reference-20-lead-69.json,True,[],138,69,[],69,69,[],[],13.5,"[158.0, 173.5]",3.3674786590135546,1.8502100334085023,0.64,0,0,,3.523649360421357,0,[]
+artifacts/reduced18/time-ref/sb7-paired-20312701-m1-reference-20-lead-69.json,True,[],138,69,[],69,69,[],[],13.0,"[153.0, 169.5]",4.650261188413342,1.9331986186788743,0.64,0,0,,3.680446708875033,0,[]
+artifacts/reduced18/time-stack/sb7-paired-20312630-m1-stackHi-40-lead-69.json,True,[],138,69,[],69,69,[],[],17.0,"[145.5, 165.5]",1.9749369473681102,2.002086277793094,0.64,0,0,,3.6677343258551187,0,[]
+artifacts/reduced18/time-stack/sb7-paired-20312700-m1-stackHi-40-lead-69.json,True,[],138,69,[],69,69,[],[],14.5,"[159.5, 174.0]",1.7039919908850418,1.8511890088773972,0.64,0,0,,3.6928438551222773,0,[]
+artifacts/reduced18/time-stack/sb7-paired-20312701-m1-stackHi-40-lead-69.json,True,[],138,69,[],69,69,[],[],12.5,"[152.5, 170.0]",2.7434991703538896,1.8160586090065378,0.64,0,0,,3.816306923679175,0,[]
