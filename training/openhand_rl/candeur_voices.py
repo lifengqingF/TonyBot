@@ -63,7 +63,10 @@ FLOAT13 = {"clear1":(1.29,.67,.08),"clear2":(1.31,.70,.087),
            "clear3":(1.34,.76,.086),"clear4":(1.30,.68,.108),"clear5":(1.31,.68,.118)}
 # M8, M12, M18 mA/mm for opt-in lateral tracking.
 ALIGN = {"lockA":(1.4,0.,0.),"lockB":(2.8,0.,0.),"lockC":(1.6,-.6,-.4)}
-FLOAT13.update(dict.fromkeys([*ALIGN,"free13"],FLOAT13["clear4"]))
+FAST = {"aimA":(7.,0.,0.),"aimB":(11.,0.,0.),"aimC":(7.,-1.,-.7)}
+ALIGN.update(FAST)
+FRONT = {"landA":(.36,.070,.19),"landB":(.48,.095,.25)}
+FLOAT13.update(dict.fromkeys([*ALIGN,"free13",*FRONT],FLOAT13["clear4"]))
 for name,(forward,stop,relief) in FLOAT13.items():
     PAIR[name] = PAIR["bend2"][:3]+(forward,)
     ROTATE[name] = ROTATE["bend2"]
@@ -102,7 +105,7 @@ def score():
 
 
 def observe(driver,p,points):
-    if driver.spec["segment"] in ("probe","entry13","bar13"):
+    if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
     if driver.fan_shape in TRACK and "middle" in points:
@@ -115,10 +118,11 @@ def observe(driver,p,points):
     for i,c in enumerate(driver.task):
         # D lies between two raised keys. Reject a new permission if the
         # observed marker is behind the front lip or lacks a depth estimate.
-        if (driver.spec["segment"]=="bar13" and c.midi==74 and i in driver.ready
+        if (driver.spec["segment"] in ("bar13","index13","hold13") and c.midi==74 and i in driver.ready
                 and driver.permissions and driver.permissions[-1][0]==i
                 and driver.permissions[-1][2]==p.receipt_ms):
-            if c.name not in points or not points[c.name][1]<=BLACK_FRONT_M-.009:
+            if (c.name not in points or not points[c.name][1]<=BLACK_FRONT_M-.009 or
+                    (driver.fan_shape in FRONT and not points[c.name][2]>=.064)):
                 driver.ready.remove(i)
                 driver.permissions.pop()
         if not .1<=c.on-p.receipt_ms*.001<=.49 or c.name not in points:
@@ -191,11 +195,11 @@ def currents(driver,t):
         a[17] = -.054*shift
         strength = LINK[driver.fan_shape]
         pull = ramp(t,.20,.88)
-        if driver.spec["segment"] in ("probe","entry13","bar13"):
+        if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
             pull -= ramp(t,1.55,.95)
             pull += ramp(t,3.,1.)
-        if driver.fan_shape in TRACK and driver.task[0].midi==79:
-            if driver.spec["segment"] in ("probe","entry13","bar13"):
+        if driver.fan_shape in TRACK and (driver.task[0].midi==79 or driver.spec["segment"]=="index13"):
+            if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
                 pull = ramp(t,.14,.65)-ramp(t,1.74,.75)+ramp(t,3.2,.75)
                 if driver.fan_shape in TUNE:
                     pull -= .40*(ramp(t,1.75,.45)-ramp(t,2.79,.45))
@@ -207,7 +211,7 @@ def currents(driver,t):
                 pull += trim/strength*(1-ramp(t,driver.task[0].on-.35,.18))
             u = t-driver.task[0].on
             a[7] += TRACK[driver.fan_shape]*(ramp(u,-.11,.22)-ramp(u,3.65,.24))
-        if driver.task[0].midi!=79:
+        if driver.task[0].midi!=79 and driver.spec["segment"]!="index13":
             pull = 0.
         if driver.spec["segment"] in ("entry13","bar13"):
             # Return toward black row while retaining the little finger.
@@ -236,6 +240,14 @@ def currents(driver,t):
             center,off,_,_ = CENTER13[driver.fan_shape]
             a[3] -= center*(ramp(t,5.74,.14)-ramp(t,6.76,.17))
             a[2] -= off*(ramp(t,5.88,.075)-ramp(t,6.68,.075))
+        if driver.spec["segment"] in ("index13","hold13"):
+            draw,spread,turn = FRONT[driver.fan_shape]
+            enter = ramp(t,5.18,.88)-ramp(t,7.85,.65)
+            pull = pull + draw*enter
+            a[1] += spread*enter
+            a[17] -= turn*enter
+            a[7] -= .058*enter
+            a[5] += .052*enter
         if driver.spec["segment"]=="bar13":
             # Unwind the white-row draw for the second upper-voice pitch.
             pull *= 1-ramp(t,7.95,.75)
@@ -244,7 +256,7 @@ def currents(driver,t):
         a[16] -= .22*pull
         if driver.fan_shape in DECEL:
             a[16] += .055*ramp(t,7.54,.60)
-    elif driver.spec["segment"] in ("probe","entry13","bar13"):
+    elif driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
     if driver.fan_shape=="free13":
@@ -274,5 +286,16 @@ def align(driver,t,a):
             error = np.clip(target-x,-3.,6.)
             goal = .001*np.array(ALIGN[driver.fan_shape])*error
             goal[2] *= np.clip((y-42.)/10.,0.,1.)
-    driver.lateral = prev+np.clip(goal-prev,-.00012,.00012)
+    rate = .00045 if driver.fan_shape in FAST else .00012
+    driver.lateral = prev+np.clip(goal-prev,-rate,rate)
     a[[7,11,17]] += driver.lateral
+
+
+def unload(driver,t):
+    # Freeze lateral commands. Withdraw flex first and keep bent arm supported.
+    if driver.abort is None:
+        driver.abort = t
+    a = driver.last.copy()
+    a[:8:2] += (-.05-a[:8:2])*ramp(t,driver.abort,.09)
+    a[[12,14,16]] += (np.array([.18,.12,.12])-a[[12,14,16]])*ramp(t,driver.abort,.24)
+    return a
