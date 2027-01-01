@@ -148,6 +148,7 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.settle = SETTLE.get(spec["shape"])
         self.frame_gains = RIGID.get(spec["shape"])
         self.preload = PRELOAD.get(spec["shape"])
         self.survey = SURVEY.get(spec["shape"])
@@ -254,8 +255,8 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
-                if self.spec["shape"] in SETTLE and len(self.task)==20:
-                    coast,pickup = SETTLE[self.spec["shape"]]
+                if self.settle and len(self.task)==20:
+                    coast,pickup = self.settle
                     if i==10 and c.name=="little":
                         a[6] -= coast*(ramp(u,-.114,.034)-ramp(u,-.068,.043))
                     if c.hold>1 and c.name=="index":
