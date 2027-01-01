@@ -61,6 +61,17 @@ class ReelGuard(CableGuard):
         self.gain = mm/5
         self.shape = shape
 
+    def prepare(self,t):
+        a = super().prepare(t)
+        if self.shape.startswith(("trim","stop")):
+            # Inside prepare so the abort fade starts at the actual shaped command.
+            depth = int(self.shape[4:])*.001
+            for c in (self.task[1],self.task[4]):
+                if c.midi in self.ready:
+                    phase = t-c.on
+                    a[0] -= depth*(ramp(phase,-.087,.036)-ramp(phase,-.046,.030))
+        return a
+
     def command(self,ms):
         a = super().command(ms).copy()
         if self.shape=="smooth" and self.abort is None and 62 in self.ready:
@@ -72,5 +83,8 @@ class ReelGuard(CableGuard):
                 if c.midi in self.ready:
                     phase = ms*.001-c.on
                     a[0] -= depth*(ramp(phase,-.091,.038)-ramp(phase,-.041,.041))
+        if (self.shape=="stop25" and self.abort is not None
+                and -.115<=self.abort-self.task[1].on<0):
+            a[0] = self.last[0]+(self.retract[0]-self.last[0])*ramp(ms*.001,self.abort,.028)
         a[0] *= self.gain
         return a

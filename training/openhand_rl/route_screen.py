@@ -11,7 +11,7 @@ def fixture(design,base):
     if design.startswith("reel"):
         from .semantic_reel import Reel
         _,mm,rate,shape = design.split("_")
-        if shape not in ("stock","smooth","ease40","ease60","ease80"):
+        if shape not in ("stock","smooth","ease40","ease60","ease80","trim15","trim25","trim35","stop25"):
             raise ValueError(shape)
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=float(mm),
                     rate=float(rate),shape=shape)

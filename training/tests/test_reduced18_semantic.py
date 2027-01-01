@@ -371,3 +371,36 @@ def test_index_pulse_requires_permission_and_visual_lag(pose):
     modified = ctrl.prepare(t)
     ctrl.slow_index = False
     assert modified[0]-ctrl.prepare(t)[0]==pytest.approx(-.032)
+
+def test_m1_reel_changes_proximal_only():
+    from openhand_rl.route_screen import fixture
+    import xml.etree.ElementTree as ET
+    for shape,radius in [("reel_5_1_stock",5.),("reel_4.4_1_stop25",4.4)]:
+        def verify(xml):
+            text = fixture(shape,"reference").mount(xml)
+            root = ET.fromstring(text)
+            for suffix,sign in [("pull",1),("return",-1)]:
+                prox = root.find(f"./tendon/fixed[@name='in_index_flex_{suffix}']")
+                distal = root.find(f"./tendon/fixed[@name='index_flex_{suffix}']")
+                assert float(prox[0].get("coef"))==pytest.approx(sign*radius*.001)
+                assert [float(j.get("coef")) for j in distal][1:]==pytest.approx(
+                    -sign*np.array([.015,.0075,.003]))
+            return text
+        plant,_ = bench(20311001,42,.675,support=verify)
+        assert plant.model.nu==18
+
+
+def test_reel_no_unpermitted_pulse_and_latched_fade(pose):
+    from openhand_rl.semantic_reel import ReelGuard
+    a,b = [ReelGuard("scale",42,pose[-1],4.4,k) for k in ("stock","stop25")]
+    t = 1.40
+    np.testing.assert_allclose(a.prepare(t),b.prepare(t))
+    for c in (a,b):
+        c.ready.add(62)
+    assert b.prepare(t)[0]-a.prepare(t)[0]==pytest.approx(-.025)
+    b.visual.last = 1400
+    prev = b.command(1400)
+    b.visual.fault = "identity"
+    assert b.command(1401)[0]==pytest.approx(prev[0])
+    assert b.command(1429)[0]==pytest.approx(.88*b.retract[0])
+    assert b.abort==pytest.approx(1.401)
