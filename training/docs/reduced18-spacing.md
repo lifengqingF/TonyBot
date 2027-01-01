@@ -48,3 +48,18 @@ witness protocol as the [installation study](reduced18-install.md).
   Stop uses two other seeds starting at 20308200, three profiles and the
   five 60 ms interruption timings of the earlier 900 ms screen. These are
   matched comparisons with repeated seeds within each batch.
+
+## Fresh results
+
+The fixed mounting study sustained 30/30 scales (minimum overall gap
+3.383 mm). All 12 jitter scales sustained with minimum gap 3.215 mm.
+Across these 42 simulations on six independent fixtures, the closest
+thumb/middle distance was 3.635 mm and ring/middle reached 3.243 mm.
+All 336 registered pairs met the contact and timing gates. Durations
+were 145.5–171 ms, worst event error 14.5 ms and peak 1.706 N rounded up.
+Neither batch used a backup frame. The six forced primary dropout trials
+verified two synchronized recoveries and four clean identity aborts with
+minimum gap 3.227 mm. The four aborts fail the musical criterion.
+
+All 30 camera stops were physically contained and musically failed.
+The early group still has a 2.046 mm thumb/middle minimum during abort.

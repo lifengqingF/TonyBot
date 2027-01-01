@@ -95,3 +95,9 @@ identity only. All strike permissions require primary measurements.
 
 Keep the [mounting and skew experiments](reduced18-install.md) separate
 from the original dual-view controller. Preserve the 8 px readiness test.
+
+## D23 · Inactive finger spread
+
+Retain the [900 ms spacing model](reduced18-spacing.md) as an opt-in
+controller. Evaluate all ten finger pairs on every step. These checks
+use the simplified plant and do not validate CAD or physical clearances.
