@@ -8,6 +8,10 @@ from .reduced18_nine_screen import FIXTURES
 
 
 def fixture(design,base):
+    if design in ("liner","bowden","pair","rough","pairrough"):
+        from .semantic_bowden import Housing
+        return Housing(base,FIXTURES[base].yaw,design.startswith("pair"),
+                       2. if design.endswith("rough") else 1.,design!="liner")
     if design in ("sheave","trim"):
         from .route_wrap import Sheave
         return Sheave(base,0.,FIXTURES[base].yaw,6.,design=="trim")

@@ -42,7 +42,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     p,config = bench(seed,radius,cap,support=support)
     if support:
         config.update(profile=profile,branches=p.model.ntendon)
-        if p.model.ntendon!=44 or p.model.nu!=18 or p.model.body_gravcomp.any():
+        if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
     if fixture:
@@ -52,7 +52,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         samples = []
     if routing:
         from .semantic_route import Trace
-        route_trace = Trace(m)
+        if getattr(fixture,"extra",0):
+            from .semantic_bowden import HousingTrace
+            route_trace = HousingTrace(m,fixture)
+        else:
+            route_trace = Trace(m)
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
