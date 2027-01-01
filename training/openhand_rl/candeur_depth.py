@@ -31,7 +31,8 @@ def assemble(xml,pose):
     fore.set("euler",f"0 {-elbow} 0")
     wrist.set("euler",f"0 {pitch+elbow-.6} 0")
     palm = root.find(".//body[@name='mount']")
-    palm.set("quat",f"{math.cos((.6+dip)/2)} 0 {math.sin((.6+dip)/2)} 0")
+    c,s = math.cos((.6+dip)/2)/math.sqrt(2),math.sin((.6+dip)/2)/math.sqrt(2)
+    palm.set("quat",f"{c} {-s} {s} {-c}")
     # Fixed spring preload differences from unloaded CAD at the indexed pose.
     correction = neutral(root)-old
     for name,delta in zip(ARM,correction):
