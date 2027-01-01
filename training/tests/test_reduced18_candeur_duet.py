@@ -43,3 +43,28 @@ def test_one_visible_cannot_arm_two(monkeypatch):
     ctrl.visual.last = ctrl.visual.stamp = 1200
     ctrl.command(1211)
     assert ctrl.visual.fault=="unready"
+
+
+def test_written_pair_has_independent_physical_commands_and_latched_loss():
+    spec = dict(segment="chord",policy="duet",shape="written")
+    ctrl = Duet(plan(spec),None,spec)
+    ctrl.ready.update((0,1))
+    for t in (1350,5000,8300):
+        ctrl.visual.last = ctrl.visual.stamp = t
+        request = ctrl.command(t)
+        assert len(request)==18
+        assert 0 < request[0] <= .675 and 0 < request[4] <= .675
+        assert max(abs(request[[12,14,16]])) <= .5
+    ctrl.command(8331)
+    assert ctrl.visual.fault=="stale"
+    assert ctrl.abort==pytest.approx(8.331)
+    retract = ctrl.command(8420)
+    assert retract[0]==pytest.approx(-.05)
+    assert retract[4]==pytest.approx(-.05)
+
+
+def test_missing_or_partial_key_events_cannot_pass():
+    bad = set()
+    events = [dict(type="key_on",midi=k,time_s=1.35) for k in (72,76)]
+    assert audit(plan(dict(segment="chord")),events,bad)==[]
+    assert "sequence" in bad

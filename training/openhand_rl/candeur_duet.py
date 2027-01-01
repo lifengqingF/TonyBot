@@ -91,6 +91,9 @@ SHARED = {"set1":(.025,.015,.025),"set2":(.030,.010,.045),
 REACH = {"reach1":(.025,.030),"reach2":(.030,.035),"reach3":(.036,.04)}
 # Late paired force additions, after the first deceleration.
 TRANSFER = {"pass1":.025,"pass2":.045,"pass3":.065}
+# The isolated approach begins from rest. In the phrase B4 still loads the arm.
+FINAL = "written"
+TRANSFER[FINAL] = .020
 REACH.update(dict.fromkeys(TRANSFER,(.036,.040)))
 SHARED.update(dict.fromkeys(REACH,(.025,.015,.035)))
 LINE.update(dict.fromkeys(SHARED,(.026,.65,.14)))
@@ -129,7 +132,7 @@ class Duet(Opening):
                 if shape in REACH and c.name in ("little","thumb"):
                     limit = REACH[shape][int(c.name=="thumb")]
                 if shape in TRANSFER and c.hold>1 and i>=8:
-                    limit = .032
+                    limit = .044 if shape==FINAL else .032
                 self.bias[i] = min(limit,max(-limit,self.bias[i]))
         return points
 
@@ -149,6 +152,7 @@ class Duet(Opening):
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
         boost_pair = TRANSFER.get(self.spec["shape"],0.)
+        written = self.spec["shape"]==FINAL
         line = LINE.get(self.spec["shape"])
         balance = BALANCE.get(self.spec["shape"])
         extra = 0.
@@ -163,17 +167,25 @@ class Duet(Opening):
                 if len(group)==1 and line:
                     u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
                     if boost_pair and c.name=="thumb":
-                        u += .006
-                        a[10] -= .025*(ramp(u,-.095,.05)-ramp(u,.01,.07))
+                        u += .002 if written else .006
+                        a[10] -= (.016 if written else .025)*(ramp(u,-.095,.05)-ramp(u,.01,.07))
                     if c.name=="middle" and self.spec["shape"] in SHARED:
                         a[2] -= SHARED[self.spec["shape"]][2]*(ramp(u,-.10,.026)-ramp(u,-.064,.026))
                     if c.name!="thumb":
                         a[FLEX[c.name]] -= line[2]*(ramp(u,.03,.1)-ramp(tail,.035,.080))
                 if len(group)==2:
-                    u += ADVANCE.get(self.spec["shape"],0.)
+                    if written:
+                        u += (.022 if c.name=="index" else .041) if i>=8 else .052
+                    else:
+                        u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
                         a[10] -= .065*(ramp(tail,.045,.075)-ramp(tail,.45,.14))
-                    if boost_pair:
+                    if written:
+                        if i<8:
+                            a[FLEX[c.name]] += .024*(ramp(u,.003,.042)-ramp(u,.105,.100))
+                        if c.name=="ring":
+                            a[4] -= .040*(ramp(tail,-.13,.07)-ramp(tail,.045,.085))
+                    elif boost_pair:
                         a[FLEX[c.name]] += boost_pair*(ramp(u,-.039,.044)-ramp(u,.08,.085))
                         if c.name=="ring":
                             a[4] -= .018*(ramp(u,-.11,.047)-ramp(u,-.045,.037))
