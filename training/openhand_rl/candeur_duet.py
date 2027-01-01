@@ -68,6 +68,12 @@ def audit(task,events,bad):
     return rows
 
 
+# yaw, chord elbow support, index / ring phase lead, plateau relief
+SHAPES = {"stock":(.147,.32,0.,0.,0.),"seat":(.134,.46,.008,-.006,.045),
+          "ease":(.134,.40,.009,-.006,.070),"firm":(.134,.49,.006,-.004,0.),
+          "level":(.134,.32,.012,-.006,.055)}
+
+
 class Duet(Opening):
     def __init__(self,task,cal,spec):
         super().__init__(task,cal,spec)
@@ -95,8 +101,10 @@ class Duet(Opening):
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
         shift = ramp(t,.09,.62)
-        a[11],a[17] = .147*shift,-.143*shift
+        yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
+        a[11],a[17] = yaw*shift,-.143*shift
         supports = []
+        extra = 0.
         for group in self.groups:
             for i,c in group:
                 u = t-c.on
@@ -105,6 +113,10 @@ class Duet(Opening):
                 a[j] += self.bias[i]*(1-ramp(tail,.32,.4))
                 if i not in self.ready:
                     continue
+                if len(group)==2:
+                    extra = max(extra,(elbow-.32)*(ramp(u,-.085,.075)-ramp(tail,.07,.065)))
+                    u += index if c.name=="index" else ring
+                    a[FLEX[c.name]] -= relief*(ramp(u,.04,.10)-ramp(tail,-.12,.10))
                 if c.name=="thumb":
                     pulse = ramp(u,-.131,.09)-ramp(tail,.06,.075)
                     a[9] += .362*pulse
@@ -123,6 +135,7 @@ class Duet(Opening):
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
         a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
+        a[14] -= extra
         a[0] *= .88
         self.last = a.copy()
         return a
@@ -152,7 +165,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",nargs="+",type=int,required=True)
     parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
-    parser.add_argument("--shape",nargs="+",choices=["stock"],default=["stock"])
+    parser.add_argument("--shape",nargs="+",choices=list(SHAPES),default=["stock"])
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,g,s,b,w) for g in args.segment for w in args.shape for s in args.seed for b in args.base]
