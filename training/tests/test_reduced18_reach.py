@@ -27,3 +27,14 @@ def test_retained_reach_failures():
         rows = json.loads((root/f"{kind}-dyn-v2.json").read_text())["rows"]
         assert len(rows)==n and any(not a["passed"] for a in rows)
         assert all(np.isfinite(a["error_mm"]) for a in rows)
+
+
+def test_slow_arm_and_solver_gate():
+    root = Path(__file__).resolve().parents[1]/"artifacts/reduced18"
+    rows = json.loads((root/"arm-slow-v5.json").read_text())["rows"]
+    assert len(rows)==13 and sum(r["passed"] for r in rows)==5
+    assert all(r["passed"]==(r["balance"]==.95) for r in rows)
+    assert any("physics" in r["faults"] for r in rows)
+    assert all(not any(r["warnings"]) for r in rows if r["passed"])
+    fresh = reach("arm",[.1,.12,.08,-.24,.2,-.48,.1],spatial_target(),slow=True)
+    assert fresh["passed"] and fresh["error_mm"] < 1

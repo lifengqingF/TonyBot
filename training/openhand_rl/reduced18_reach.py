@@ -22,7 +22,7 @@ def link(world, pos, end, mass, balance, euler="0 0 0"):
     return body
 
 
-def assembly(kind, balance=.95):
+def assembly(kind, balance=.95, slow=False):
     root = ET.Element("mujoco")
     add(root,"compiler",angle="radian",autolimits="true")
     add(root,"option",timestep=str(DT),integrator="implicitfast")
@@ -62,14 +62,19 @@ def assembly(kind, balance=.95):
         basis = np.eye(7)
     else:
         raise ValueError(kind)
+    if slow:
+        if kind!="arm":
+            raise ValueError("slow profile is arm-only")
+        specs = [(index,p,route) for (index,_,route),p in
+                 zip(specs,[2.5,4.5,2.5,3.5,2.5,2.5,2.5])]
     drives(root,specs)
     m = mj.MjModel.from_xml_string(ET.tostring(root,encoding="unicode"))
     return m, specs, basis
 
 
-def plan(kind, modes):
+def plan(kind, modes, slow=False):
     """Offline nominal equilibrium from commanded pose only, before actual plant creation."""
-    m,specs,basis = assembly(kind)
+    m,specs,basis = assembly(kind,slow=slow)
     d = mj.MjData(m)
     n = len(basis)
     d.qpos[:n] = basis @ modes
@@ -86,10 +91,10 @@ def plan(kind, modes):
     return angle+.25*R*delta/.075, bool(ok.all()), d.site("B").xmat.reshape(3,3)[:,0].copy()
 
 
-def reach(kind, modes, target, balance=.95):
-    goal, static_ok, direction = plan(kind,modes)
-    initial = plan(kind,np.zeros(len(modes)))[0]
-    m,_,basis = assembly(kind,balance)
+def reach(kind, modes, target, balance=.95, slow=False):
+    goal, static_ok, direction = plan(kind,modes,slow)
+    initial = plan(kind,np.zeros(len(modes)),slow)[0]
+    m,_,basis = assembly(kind,balance,slow)
     d = mj.MjData(m)
     mj.mj_forward(m,d)
     drive, servo = Drive(m,d), Servo(m.nu)
@@ -97,9 +102,10 @@ def reach(kind, modes, target, balance=.95):
     prev = d.qpos[:len(basis)].copy()
     speed = 0.
     limits = 0.
-    for i in range(round(2.5/DT)):
+    duration, width = (5.,2.8) if slow else (2.5,1.4)
+    for i in range(round(duration/DT)):
         if i%2==0:
-            desired = initial+(goal-initial)*ramp(i*DT,.2,1.4)
+            desired = initial+(goal-initial)*ramp(i*DT,.2,width)
             request = servo.command(drive.sensors(0.),desired)
         drive.apply(request)
         mj.mj_step(m,d)
@@ -108,7 +114,7 @@ def reach(kind, modes, target, balance=.95):
         prev[:] = q
         lo,hi = m.jnt_range[:len(basis)].T
         limits = max(limits,float(np.maximum(lo-q,q-hi).max()))
-        if i*DT>=2.3:
+        if i*DT>=duration-.2:
             speed = max(speed,float(abs(d.qvel[:len(basis)]).max()))
     mj.mj_forward(m,d)
     pos = d.site("B").xpos
@@ -119,13 +125,25 @@ def reach(kind, modes, target, balance=.95):
         ("position",error>5),("direction",angle>5),("unsettled",speed>.1),
         ("travel",drive.peak["rad"]>P["spool_limit"]),("joint",limits>.005),
         ("slack",drive.peak["slack_steps"]>0),("static",not static_ok)] if fail]
-    return dict(kind=kind, balance=balance if kind=="arm" else 0, modes=list(modes),
+    warnings = d.warning.number.tolist()
+    if any(warnings) or abs(d.time-duration)>1e-6 or not np.isfinite(d.qpos).all():
+        faults.append("physics")
+    return dict(kind=kind, slow=slow, warnings=warnings, balance=balance if kind=="arm" else 0, modes=list(modes),
                 target_m=list(target), actual_m=pos.tolist(), error_mm=error,
                 direction_deg=angle, excursion_rad=motion, max_limit_error_rad=limits,
                 final_window_rad_s=speed, drive=drive.peak, faults=faults, passed=not faults)
 
 
 def cases(kind):
+    if kind=="arm-check":
+        for x in [.33,.425,.475,.55]:
+            elbow = 2*np.arccos(np.hypot(x,.1)/.64)
+            pitch = np.arctan2(-.1,x)-elbow/2
+            yield reach("arm",[0.,pitch+.9,0.,elbow-1.5,0.,-pitch-elbow,0.],[x,0.,-.1],.95,True)
+        return
+    slow = kind=="arm-slow"
+    if slow:
+        kind = "arm"
     if kind=="thumb":
         for case in thumb():
             yield reach(kind,case["angles_rad"],[(70.5-case["palm_shift_mm"])/1000,.05,-.03])
@@ -134,9 +152,9 @@ def cases(kind):
             for x in [.3,.4,.5,.6]:
                 elbow = 2*np.arccos(np.hypot(x,.1)/.64)
                 pitch = np.arctan2(-.1,x)-elbow/2
-                yield reach(kind,[0.,pitch+.9,0.,elbow-1.5,0.,-pitch-elbow,0.],[x,0.,-.1],balance)
+                yield reach(kind,[0.,pitch+.9,0.,elbow-1.5,0.,-pitch-elbow,0.],[x,0.,-.1],balance,slow)
         yield reach(kind,[.1,.12,.08,-.24,.2,-.48,.1],
-                    spatial_target(),.95)
+                    spatial_target(),.95,slow)
 
 
 def spatial_target():
@@ -150,7 +168,7 @@ def spatial_target():
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("kind",choices=["thumb","arm"])
+    parser.add_argument("kind",choices=["thumb","arm","arm-slow","arm-check"])
     parser.add_argument("output",type=Path)
     args = parser.parse_args()
     with args.output.open("x",encoding="utf8",newline="\n") as f:
@@ -159,4 +177,3 @@ if __name__=="__main__":
                        rows=rows),f,indent=2,allow_nan=False)
         for row in rows:
             print(row["balance"],round(row["error_mm"],2),round(row["direction_deg"],2),row["faults"])
-

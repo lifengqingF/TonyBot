@@ -80,3 +80,23 @@ hypothesis, not a spring design. Plan assumes 95% even under disturbance.
 reaches missed by 0.81–3.01 mm, 600 mm by 17.60 mm. The off-plane case missed
 by 11.83 mm. At 90% and 80% every pose failed position. Next screen increased
 fixed mechanical preload and slower ramps, preserving saturation and slack gates.
+
+## Slower arm with increased fixed preload
+
+```
+python -m openhand_rl.reduced18_reach arm-slow slow.json
+python -m openhand_rl.reduced18_reach arm-check check.json
+```
+
+M12–18 mechanical preload in N is 2.5, 4.5, 2.5, 3.5, 2.5, 2.5, 2.5.
+2.8 s ramp within a 5 s simulation. Both changes tested together, no attribution
+to either alone. v3 preserved a CLI dispatch failure. v4 emitted a solver warning.
+v5 repeats the grid with explicit physics warning rejection and four extra targets.
+See artifacts/reduced18/arm-{slow,check}-v5.json and arm-solver.txt. At 95% ideal
+balance 5/5 passed (0.14–2.76 mm), then 4/4 additional in-plane reaches at
+330/425/475/550 mm (0.19–1.20 mm). At 90% and 80% each scored 0/4.
+Discard quantitative accuracy of the 80% 300 mm case due to a MuJoCo solver
+warning at 3.149 s. Retain it as failed. No physical spring mechanism yet.
+This speed cannot establish piano performance. Next measure achievable support
+and cable losses, then test simultaneous wrist motion and striking with all digits.
+M3–8 remain reserved. Neither arm nor thumb is attached to the index bench yet.
