@@ -60,8 +60,9 @@ class RGB(Recognition):
 
 class Direct(Recognition):
     """Sample first-hit silhouettes only in candidate marker regions. No framebuffer."""
-    def __init__(self,m,calibrations,seed,*,groups=None,**options):
+    def __init__(self,m,calibrations,seed,*,groups=None,optics=None,**options):
         super().__init__(seed,**options)
+        self.optics = optics
         self.groups = (mj.MjvOption().geomgroup if groups is None else groups).copy()
         self.m = m
         self.cals = calibrations
@@ -96,7 +97,8 @@ class Direct(Recognition):
             vectors /= np.linalg.norm(vectors,axis=1)[:,None]
             mj.mj_multiRay(self.m,d,self.origin[i],vectors.ravel(),self.groups,True,-1,
                            hits,np.empty(n),None,n,2.)
-        return [pts[(which==k)&(hits==idx)] for k,idx in enumerate(self.ids)]
+        regions = [pts[(which==k)&(hits==idx)] for k,idx in enumerate(self.ids)]
+        return [self.optics.mask(p,i) for p in regions] if self.optics else regions
 
     def capture(self,d,stamp):
         return tuple(self.describe(c.view,stamp,self.clouds(d,i,c))

@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -123,12 +123,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if semantic:
         from contextlib import nullcontext
         from .semantic_trial import Pipeline
-        from .semantic_control import SemanticPolicy,spots
-        if not (semantic in ("direct","rgb") and spacing and lead and dual and beat==900
+        from .semantic_control import SemanticPolicy,SemanticEight,spots
+        if not (semantic in ("direct","rgb") and spacing and lead and dual and beat in (800,900)
                 and not rig and loss is None and fault in (None,"mixed","missing","ambiguous")):
             raise ValueError("unsupported semantic fixture")
-        pipe = Pipeline(m,d,opt,semantic,seed)
-        ctrl = SemanticPolicy(mode,radius,pipe.cal)
+        pipe = Pipeline(m,d,opt,semantic,seed,optical)
+        ctrl = (SemanticEight if beat==800 else SemanticPolicy)(mode,radius,pipe.cal)
         assert ctrl.task==task
         config["witness"] = []
     elif dual:

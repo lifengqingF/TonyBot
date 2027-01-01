@@ -9,7 +9,7 @@ def spots(view):
                  for f in view.features if f.status=="visible")
 
 
-class SemanticPolicy(Spacing):
+class SemanticInput:
     def __init__(self,mode,radius,calibrations):
         super().__init__(mode,radius)
         if tuple(c.view for c in calibrations)!=VIEWS or any((c.width,c.height)!=(320,160) for c in calibrations):
@@ -44,3 +44,14 @@ class SemanticPolicy(Spacing):
         else:
             self.visual.fault = "identity"
         return xyz
+
+
+from .reduced18_eight import Eight
+
+
+class SemanticPolicy(SemanticInput,Spacing):
+    pass
+
+
+class SemanticEight(SemanticInput,Eight):
+    pass

@@ -98,3 +98,31 @@ def test_backup_and_veto(pose,packet):
     assert feature("index",np.zeros((11,2)),np.random.default_rng()).center_px is None
     ctrl.observe_packet(packet)
     assert ctrl.visual.fault=="order"
+
+
+def test_optical_profile():
+    from openhand_rl.semantic_trial import Pipeline
+    from openhand_rl.semantic_optics import outline
+    plant,_ = bench(20309001,42,.675)
+    m,d = plant.model,plant.data
+    opt = mj.MjvOption()
+    opt.sitegroup[:] = 0
+    pipe = Pipeline(m,d,opt,"direct",42,"minus")
+    assert pipe.cal[0].origin_m!=pipe.provider.cals[0].origin_m
+    p = Packet(20,pipe.capture(None,d,opt,0))
+    assert validate(p,None) is None
+    assert len(pipe.optics.samples[0][1])==3
+    xy = np.column_stack((np.arange(12),np.arange(12)))
+    assert outline(xy)["axis_deg"]==45
+    assert outline(xy[:4])["status"]=="missing"
+    block = np.array([[0.,0.],[-10.,0.]])
+    assert len(pipe.optics.mask(block,2))==1
+    assert len(pipe.optics.mask(block,0))==2
+
+
+def test_semantic_schedule(pose):
+    from openhand_rl.semantic_control import SemanticEight
+    for cls,beat in [(SemanticPolicy,.9),(SemanticEight,.8)]:
+        ctrl = cls("scale",42,pose[-1])
+        assert np.allclose(np.diff([c.on for c in ctrl.task]),beat)
+        assert len(ctrl.command(0))==18

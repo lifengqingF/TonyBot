@@ -10,11 +10,20 @@ from .semantic_provider import calibration,cameras,RGB,Direct
 
 
 class Pipeline:
-    def __init__(self,m,d,opt,kind,seed):
+    def __init__(self,m,d,opt,kind,seed,optical=None):
         self.cams = cameras(m)
         self.cal = calibration(m,d,self.cams,opt)
         self.kind = kind
-        self.provider = Direct(m,self.cal,seed,groups=opt.geomgroup) if kind=="direct" else RGB(seed)
+        self.optics = None
+        actual = self.cal
+        self.sigma = .05
+        if optical:
+            from .semantic_optics import OpticsBench
+            self.optics = OpticsBench(m,self.cams,optical,seed)
+            self.sigma = self.optics.settings.centroid_sigma
+            actual = calibration(m,d,self.cams,opt)
+        self.provider = (Direct(m,actual,seed,groups=opt.geomgroup,optics=self.optics,noise=self.sigma)
+                         if kind=="direct" else RGB(seed,noise=self.sigma))
         self.samples = []
         self.cost = 0.
         self.start = perf_counter()
@@ -28,7 +37,13 @@ class Pipeline:
             for cam in self.cams:
                 renderer.update_scene(d,camera=cam,scene_option=opt)
                 images.append(renderer.render())
+            if self.optics:
+                images = [self.optics.image(im,i) for i,im in enumerate(images)]
             views = self.provider.capture(images,stamp)
+        if self.optics:
+            link = ([self.optics.direct(d,self.provider,i) for i in range(3)]
+                    if self.kind=="direct" else [self.optics.rendered(im) for im in images])
+            self.optics.samples.append([stamp,link])
         self.cost += perf_counter()-start
         return views
 
@@ -45,7 +60,9 @@ class Pipeline:
 
     def finish(self):
         return dict(kind=self.kind,calibration=[asdict(c) for c in self.cal],
-                    quantum_px=.125,noise_sigma_px=.05,provider_s=self.cost,
+                    optics=asdict(self.optics.settings) if self.optics else None,
+                    index_link_v1=self.optics.samples if self.optics else [],
+                    quantum_px=.125,noise_sigma_px=self.sigma,provider_s=self.cost,
                     elapsed_s=perf_counter()-self.start,
                     samples=[[asdict(p),xyz] for p,xyz in self.samples])
 
@@ -62,6 +79,8 @@ if __name__=="__main__":
     parser.add_argument("--delays",nargs="+",choices=["20","40","jitter","startup","early","press","hold","release",
                                                    "mixed","missing","ambiguous"],default=["20"])
     parser.add_argument("--workers",type=int,default=4)
+    parser.add_argument("--optics",choices=["minus","plus"])
+    parser.add_argument("--beat",type=int,choices=[800,900],default=900)
     args = parser.parse_args()
     jobs = []
     args.directory.mkdir(exist_ok=False,parents=True)
@@ -72,9 +91,9 @@ if __name__=="__main__":
                 folder = args.directory/kind/case/test
                 folder.mkdir(parents=True)
                 for i in range(args.count):
-                    jobs.append((folder/f"{i:02}.json",args.seed+i,args.mode,900,42,.675,
+                    jobs.append((folder/f"{i:02}.json",args.seed+i,args.mode,args.beat,42,.675,
                                  fault,None,"screen",FIXTURES[case],"40" if fault else test,
-                                 True,None,True,True,kind))
+                                 True,None,True,True,kind,args.optics))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)
