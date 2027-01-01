@@ -38,3 +38,12 @@ def test_arm_balance_and_slack():
     assert [x["feasible"] for x in arm(.9)] == [True,True,True,False]
     assert all(x["feasible"] and x["slack_sides"] == 2 for x in arm(.95))
     assert all(x["slack_sides"] == 0 for x in arm(1.))
+
+
+def test_fixed_preload_is_not_extra_torque():
+    from openhand_rl.reduced18_preload import screen
+    for fraction, expected in ((.8, 0), (.9, 3), (.95, 4)):
+        result = screen(fraction)
+        assert result["pass_count"] == expected
+        assert np.isclose(result["min_return_N"], .3)
+        assert result["max_travel_rad"] < P["spool_limit"]

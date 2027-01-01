@@ -56,3 +56,15 @@ seed or train/test split. Windows Python 3.12, NumPy 2.3.5. Four tests passed.
 [Raw results and normalized source/profile hashes](../artifacts/reduced18/static-v1.json).
 No contact dynamics, closed-loop stability, wear, thermal qualification, full
 hand interactions or hardware tests. Keep the 44-spool and carriage comparison.
+
+## H · Fixed preload across the arm grid
+
+Run `python -m openhand_rl.reduced18_preload` from training. The [grid](../artifacts/reduced18/preload-v1.json)
+uses the same hypotheses as static-v1. Per-axis fixed preload equals half the
+largest absolute tension difference plus a 0.3 N reserve. This is a design
+calculation over four poses, never a feedback input. At 95% ideal balance,
+2.795 N shoulder and 1.417 N elbow preloads retain the reserve on both pairs
+through all four poses. Peak branch tension is 5.29 N. At 90% only 3/4 meet
+the torque and travel constraints, and at 80% none do. More preload cannot
+recover missing motor torque. Check creep, slack during reversals, bearing
+loads and achievable gravity compensation on a bench before selecting springs.
