@@ -101,3 +101,8 @@ from the original dual-view controller. Preserve the 8 px readiness test.
 Retain the [900 ms spacing model](reduced18-spacing.md) as an opt-in
 controller. Evaluate all ten finger pairs on every step. These checks
 use the simplified plant and do not validate CAD or physical clearances.
+
+## D24 · Shared three-view observations
+
+Use [semantic fingertip packets](reduced18-semantic.md) for reduced18 training.
+Keep the RGB comparison and all earlier benchmarks available independently.
