@@ -27,7 +27,8 @@ def plan(spec):
     bars = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"]
     cues = []
     second = spec.get("start",1)==2
-    for bar in bars[int(second):2]:
+    start = spec.get("start",1)
+    for bar in bars[start-1:2 if second else 4]:
         for event in bar["events"]:
             n = midi(event["pitch"])
             finger = event["printed"] or event["inferred"]
@@ -35,6 +36,8 @@ def plan(spec):
             if second:
                 column -= 3*26.95
             cues.append(Cue(n,FINGERS[finger-1],.55+.9*len(cues),column))
+    if spec.get("policy") not in RETURNS and spec["count"]>16:
+        raise ValueError("requires return policy")
     if not 1<=spec["count"]<=len(cues):
         raise ValueError("opening only")
     return tuple(cues[:spec["count"]])
@@ -70,7 +73,11 @@ def release_audit(task,events,contacts):
     return late
 
 
-JOIN = {"join":.007,"phrase":.010}
+RETURN_GAIN = {"balance":.27,"gentle":.23,"level":.30}
+FLAT = {**dict.fromkeys(RETURN_GAIN,.22),"left":.20,"line":.22,"land":.24}
+FINE = {**FLAT,"low":.21,"mid":.23,"high":.25}
+RETURNS = {**FINE,"reverse":.28,"veer":.36,"turn":.44}
+JOIN = {**dict.fromkeys(RETURNS,.007),"join":.007,"phrase":.010}
 TRIM = {**dict.fromkeys(JOIN,-.043),"trim":-.027,"inset":-.043,"settle":-.018}
 BRAKE = {**dict.fromkeys(TRIM,7.34),"brake":7.42,"check":7.37,"coast":7.47}
 SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
@@ -82,6 +89,9 @@ class Opening:
         self.ready,self.permissions,self.bias = set(),[],np.zeros(len(task))
         self.visual,self.abort = Tracker(),None
         self.last = np.zeros(18)
+        self.history = {}
+        self.brake = 0.
+        self.offset = 8*(spec.get("start",1)-1) if spec["policy"] in RETURNS else 0
 
     def observe_packet(self,p):
         if self.visual.fault:
@@ -95,12 +105,23 @@ class Opening:
         if self.visual.fault or ms-self.visual.stamp>45:
             self.visual.fault = self.visual.fault or "age"
             return {}
+        if self.spec["policy"] in RETURNS and "little" in points:
+            stamp = self.visual.stamp
+            x = self.visual.points["little"][0]
+            if stamp==7540 and stamp-40 in self.history and self.offset==0:
+                velocity = (x-self.history[stamp-40])/40
+                pred = x+velocity*(ms-stamp+40)
+                self.brake = float(np.clip((pred-109)*.0025,0,.028))
+            self.history = {k:v for k,v in self.history.items() if stamp-k<=40}
+            self.history[stamp] = x
         for i,c in enumerate(self.task):
             dt = c.on-ms*.001
             if .10<=dt<=.49 and c.name in points:
                 err = self.visual.points[c.name][0]-c.column
                 gain = .0005 if c.name=="thumb" else -.0012
-                bound = .016 if i>=8 and self.spec["policy"] in SWINGS else .05
+                bound = .016 if 8<=i+self.offset<16 and self.spec["policy"] in SWINGS else .05
+                if self.spec["policy"] in FLAT and (c.midi==71 or (i and self.task[i-1].midi==71)):
+                    bound = .012
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
                     self.ready.add(i)
@@ -119,11 +140,12 @@ class Opening:
             a[[1,3,5,7,8,11,17]] = self.last[[1,3,5,7,8,11,17]]
             return self.last+(a-self.last)*ramp(t,self.abort,.075)
         policy = self.spec["policy"]
-        shift = ramp(t,7.09,.38) if len(self.task)>8 else 0.
+        moving = len(self.task)>8 and self.offset==0
+        shift = ramp(t,7.09,.38) if moving else 0.
         a[11],a[17] = -.54*shift,.565*shift
         a[1:8:2] += np.array([.034,.028,.014,0.])*shift
         a[10] -= .035*shift
-        if policy in SWINGS and len(self.task)>8:
+        if policy in SWINGS and moving:
             a[11] = -.64*ramp(t,7.025,.125)+.34*ramp(t,7.43,.17)-.14*ramp(t,7.91,.27)
             a[17] = -SWINGS[policy]*(ramp(t,7.29,.20)-ramp(t,7.49,.32))+.43*ramp(t,7.67,.32)
             a[1:8:2] = 0.
@@ -135,6 +157,31 @@ class Opening:
                 if policy in TRIM:
                     a[7] += TRIM[policy]*(ramp(t,7.58,.084)-ramp(t,7.89,.14))
             policy = "slow"
+        if self.spec["policy"] in RETURNS:
+            policy = "slow"
+            if moving:
+                a[7] -= self.brake*(ramp(t,7.58,.066)-ramp(t,7.82,.14))
+                if self.spec["policy"] in FINE:
+                    a[17] += 5*self.brake*(ramp(t,7.58,.10)-ramp(t,7.80,.13))
+                    a[7] += .7*self.brake*(ramp(t,7.70,.08)-ramp(t,7.82,.14))
+                if len(self.task)>16:
+                    v = t-7.2
+                    a[11] += .64*ramp(v,7.025,.125)-.235*ramp(v,7.43,.17)+.035*ramp(v,7.91,.27)
+                    a[17] += .10*ramp(v,7.29,.12)-.53*ramp(v,7.34,.31)
+                    a[10] += .04*ramp(v,7.09,.38)
+                    if self.spec["policy"] in FLAT:
+                        a[11] -= .068*(ramp(v,7.03,.13)-ramp(v,7.52,.22))
+                        a[10] -= .065*(ramp(v,7.06,.12)-ramp(v,7.68,.23))
+                    a[7] += .043*(ramp(v,7.58,.084)-ramp(v,7.89,.14))
+            for cue in self.task:
+                if cue.midi==71:
+                    v = t-cue.on
+                    amp = RETURNS[self.spec["policy"]]
+                    k = .36 if self.spec["policy"] in FINE else .48
+                    k = RETURN_GAIN.get(self.spec["policy"],k)
+                    a[11] += amp*(ramp(v,-.72,.14)-(1+k)*ramp(v,-.24,.17)+k*ramp(v,.3,.24))
+                    a[17] += .39*(ramp(v,-.55,.18)-ramp(v,-.14,.21))
+                    a[10] -= .05*(ramp(v,-.66,.13)-ramp(v,.23,.14))
         for i,c in enumerate(self.task):
             u = t-c.on
             j = 8 if c.name=="thumb" else FLEX[c.name]+1
@@ -145,7 +192,7 @@ class Opening:
             if self.spec["policy"] in JOIN:
                 if c.name=="index":
                     u += .003
-                if i>=8 and c.name in ("thumb","little"):
+                if 8<=i+self.offset<16 and c.name in ("thumb","little"):
                     u -= JOIN[self.spec["policy"]]
                     release = .048
             if c.name=="thumb":
@@ -197,7 +244,7 @@ if __name__=="__main__":
     parser.add_argument("--policy",nargs="+",default=["first"])
     parser.add_argument("--base",default="reference")
     parser.add_argument("--delay",default="20")
-    parser.add_argument("--start",type=int,choices=[1,2],default=1)
+    parser.add_argument("--start",type=int,choices=[1,2,3,4],default=1)
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
