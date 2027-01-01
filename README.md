@@ -44,3 +44,34 @@ changing models or hiding the page releases voices. Real-time pressing takes pri
 Audio is not fed to the learning policy; training physics and reward are unchanged.
 
 Checks: `node test-piano-audio.mjs`, `node test-piano-ui.mjs`, `node test-piano.mjs`, `npm test`.
+
+## TonyBot 2804 tendon experiment
+
+Open [the 2804 bench](dist/piano.html?mode=2804) through the local HTTP server at
+`/piano.html?mode=2804`. Use the two-key test and compare 5 mm at 0.75 A with
+15 mm at 0.1 A. Changing drive settings starts a fresh run. JSON snapshots contain
+per-key drive state, including signed current, angle, tension, travel stops, heat
+and energy. Millimetres on each motor are signed spool take-up relative to the
+unstretched reference. The chart shows key contact force separately.
+
+The browser uses two independent rotors per translating probe. Tendons only pull.
+Their extension is spool take-up minus signed probe travel times 25/50.
+Each step integrates inertia against motor torque, cable reaction and viscous drag.
+The pair's tension difference times 25/50 drives the actual MuJoCo probe.
+The browser sums copper loss and positive shaft work without regeneration or
+driver overhead. It has no common bus power cap or power-off brake.
+
+The native scale simulator retains its articulated joint moment arms and separate
+carriage and wrist roll. Append `--stress --motor-profile 2804` to an existing
+`openhand_rl.piano_spool_scale` command with trained weights. The default remains
+`baseline`. The new profile fixes the common rotor and tendon parameters during
+stress sampling. Native bus limiting, motor efficiency and thermal derating remain
+active. From training run `python -m openhand_rl.test_2804` for a 250-step plant
+smoke test with a constant wrist command, independent of trained policies.
+From the repository root run `node test-2804.mjs` for browser physics regression.
+
+Both read `dist/drive2804.json`. The assumed 12 V, 0.06 Nm/A, effective 5 ohm,
+0.75 A limit (0.045 Nm), rotor inertia, thermal constants and nylon stiffness
+are exploratory. Measure the actual winding, spool and line before sizing hardware.
+The simplified torque-speed envelope omits switching and phase dynamics.
+Neither simulator includes long-term nylon creep or fatigue.

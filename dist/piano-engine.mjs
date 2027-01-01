@@ -1,6 +1,10 @@
 // Same physical MJCF as the native Piano model; browser applies equivalent
 // vertical force at the reference press point, not a synthetic key animation.
-export function createPianoSim(M,xml,manifest){
+import {createPair} from './drive2804.mjs';
+export function createPianoSim(M,xml,manifest,drive=null){
+ if(drive && !manifest.probes?.length)throw Error('2804 requires contact probes');
+ const pairs=new Map(), telemetry=new Map();
+ if(drive)for(const p of manifest.probes)pairs.set(p.midi,createPair(drive));
  const model=M.MjModel.from_xml_string(xml),data=new M.MjData(model);
  const lookup=(name)=>M.mj_name2id(model,M.mjtObj.mjOBJ_JOINT.value,name);
  const keys=manifest.keys.map(k=>{
@@ -16,10 +20,19 @@ export function createPianoSim(M,xml,manifest){
  let states=keys.map(k=>({midi:k.midi,name:k.name,depth_mm:0,velocity_mm_s:0,input_force_N:0,pressed:false})),events=[];
  M.mj_forward(model,data);
  function advance(forces={}){
+  if(drive){
+   const commands=forces;forces={};
+   for(const [midi,pair] of pairs){
+    const probe=probes.get(midi);
+    const result=pair(Math.max(0,commands[midi]??0),data.qpos[probe.qpos],data.qvel[probe.dof],model.opt.timestep);
+    telemetry.set(midi,result);
+    forces[midi]=result.force_N;
+   }
+  }
   let applied=data.qfrc_applied;applied.fill(0);
   for(let i=0;i<keys.length;i++){
    const k=keys[i],q=data.qpos[k.qpos],f=Math.max(0,Number(forces[k.midi]??0));
-   if(probes.has(k.midi))applied[probes.get(k.midi).dof]=f;else if(!probes.size)applied[k.dof]=f*(k.lever_m*Math.cos(q)+k.point_z_m*Math.sin(q));
+   if(probes.has(k.midi))applied[probes.get(k.midi).dof]=drive?forces[k.midi]:f;else if(!probes.size)applied[k.dof]=f*(k.lever_m*Math.cos(q)+k.point_z_m*Math.sin(q));
   }
   M.mj_step(model,data);
   const contact=new Map();if(probes.size){const cs=data.contact;try{for(let i=0;i<cs.size();i++){const c=cs.get(i);try{const midi=geomToKey.get(c.geom1)??geomToKey.get(c.geom2);if(midi==null)continue;M.mj_contactForce(model,data,i,buffer);contact.set(midi,(contact.get(midi)??0)+Math.max(0,buffer.GetView()[0]));}finally{c?.delete()}}}finally{cs.delete()}}
@@ -29,10 +42,10 @@ export function createPianoSim(M,xml,manifest){
    const q0=states[i];let pressed=q0.pressed;
    if(!pressed&&depth>=press){pressed=true;events.push({time_s:data.time,midi:k.midi,name:k.name,type:'note_on',depth_mm:depth*1000,velocity_mm_s:velocity*1000,input_force_N:Number(forces[k.midi]??0)});}
    if(pressed&&depth<=release){pressed=false;events.push({time_s:data.time,midi:k.midi,name:k.name,type:'note_off',depth_mm:depth*1000,velocity_mm_s:velocity*1000,input_force_N:Number(forces[k.midi]??0)});}
-   states[i]={midi:k.midi,name:k.name,angle_rad:q,depth_mm:Math.max(0,depth*1000),velocity_mm_s:velocity*1000,input_force_N:Number(forces[k.midi]??0),contact_force_N:contact.get(k.midi)??0,probe_travel_mm:probes.has(k.midi)?data.qpos[probes.get(k.midi).qpos]*1000:null,pressed};
+   states[i]={midi:k.midi,name:k.name,angle_rad:q,depth_mm:Math.max(0,depth*1000),velocity_mm_s:velocity*1000,...(drive?{drive:telemetry.get(k.midi)}:{}),input_force_N:Number(forces[k.midi]??0),contact_force_N:contact.get(k.midi)??0,probe_travel_mm:probes.has(k.midi)?data.qpos[probes.get(k.midi).qpos]*1000:null,pressed};
   }
   return states;
  }
- return {keys,probes,dt:model.opt.timestep,advance,get states(){return states},get events(){return events},get time(){return data.time},nv:model.nv,
+ return {keys,probes,drive,dt:model.opt.timestep,advance,get states(){return states},get events(){return events},get time(){return data.time},nv:model.nv,
    close(){buffer.delete();data.delete();model.delete();}};
 }

@@ -2,6 +2,7 @@ import loadMujoco from './vendor/mujoco.js';
 import {createPianoSim} from './piano-engine.mjs';
 import {PianoAudio} from './piano-audio.mjs';
 const $=id=>document.getElementById(id), fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';
+let preset=null;
 let M=null,xml=null,manifest=null,sim=null,mode="full",buttons=new Map(),byMidi=new Map(),selected=60,pointers=new Map(),keysHeld=new Set(),timed={},history=[],raf=0,oldClock=0,accum=0,renderClock=0,lastSample=-1,eventsShown=-1;
 const sound=new PianoAudio();let audioCursor=0,replayTimers=[],replaying=false,replayGeneration=0;
 function stopReplay(){replayGeneration++;for(const timer of replayTimers)clearTimeout(timer);replayTimers=[];if(replaying)sound.allOff();replaying=false;$('scaleReplay').textContent='听实际音阶回放'}
@@ -57,7 +58,7 @@ function setTag(){
  let s=getState();if(!s)return;
  $('depth').textContent=fmt(s.depth_mm)+' mm';$('vel').textContent=fmt(s.velocity_mm_s,1)+' mm/s';
  $('actualForce').textContent=fmt(sim.probes.size?s.contact_force_N:s.input_force_N)+' N';$('forceType').textContent=sim.probes.size?'实际探针接触法向力':'等效按压参考点';$('trigger').textContent=s.pressed?'NOTE ON':'未触发';
- $('state').textContent=s.input_force_N>0?'施力中':s.depth_mm>.3?'物理回弹中':'静止';
+ $('state').textContent=s.input_force_N>1e-5?'施力中':s.depth_mm>.3?'物理回弹中':'静止';
 }
 function drawLever(){
  const k=selectedKey(),s=getState();if(!k||!s)return;
@@ -92,10 +93,25 @@ function renderEvents(){
  const rows=sim.events.slice(-12).reverse();
  $('events').innerHTML=rows.length?rows.map(e=>'<tr><td>'+fmt(e.time_s,3)+' s</td><td>'+e.name+'</td><td>'+e.type+'</td><td>'+fmt(e.velocity_mm_s,1)+' mm/s</td><td>'+fmt(e.depth_mm)+' mm</td></tr>').join(''):'<tr><td colspan="5">尚无按键事件</td></tr>';
 }
+function motorOptions(){
+ if(mode!=='2804')return null;
+ return {...preset,spool_radius:+$('radius').value/1000,preload_N:+$('preload').value,
+   current_limit_A:+$('amps').value,cable_stiffness:+$('nylon').value};
+}
+function renderPair(d){
+ if(!d)return;
+ const [a,b]=d.motors;
+ for(const [id,m] of [['flex',a],['extend',b]]){
+  $(id).textContent=fmt(m.tension_N)+' N · '+fmt(m.current_A,3)+' A · '+fmt(m.angle_rad*sim.drive.spool_radius*1000)+' mm · '+fmt(m.temperature_C,1)+' °C';
+ }
+ $('motorState').textContent=getState().name+' · '+(d.motors.some(m=>m.stop)?'卷筒限位':d.motors.some(m=>m.limited)?'输出受限':d.motors.some(m=>m.slack)?'松线':'双线张紧');
+ $('pairPower').textContent='指尖净力 '+fmt(d.force_N)+' N · 双电机铜损 '+fmt(a.loss_W+b.loss_W,3)+' W · 累计耗能估计 '+fmt(a.energy_J+b.energy_J,3)+' J';
+}
 function render(){
  byMidi=new Map(sim.states.map(s=>[s.midi,s]));
- for(const s of sim.states){const b=buttons.get(s.midi);if(!b)continue;b.style.transform='translateY('+Math.min(9,s.depth_mm*.8)+'px)';b.classList.toggle('loaded',s.input_force_N>0);b.classList.toggle('triggered',s.pressed)}
+ for(const s of sim.states){const b=buttons.get(s.midi);if(!b)continue;b.style.transform='translateY('+Math.min(9,s.depth_mm*.8)+'px)';b.classList.toggle('loaded',s.input_force_N>1e-5);b.classList.toggle('triggered',s.pressed)}
  const s=getState();if(s&&sim.time-lastSample>.02){history.push({t:sim.time,depth:s.depth_mm,force:sim.probes.size?s.contact_force_N:s.input_force_N});lastSample=sim.time}
+ if(sim.drive)renderPair(s?.drive);
  history=history.filter(h=>h.t>=sim.time-2);setTag();drawLever();drawChart();renderEvents();
 }
 function loop(now){
@@ -113,21 +129,28 @@ function test(g,dual=false){
  $('force').value=String(g*nominalG/1000);$('forceOut').textContent=fmt(force())+' N';
 }
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-function reset(){if(!M||!xml)return;stopReplay();sound.allOff();audioCursor=0;cancelAnimationFrame(raf);if(sim)sim.close();sim=createPianoSim(M,xml,manifest);pointers.clear();keysHeld.clear();timed={};byMidi.clear();history=[];oldClock=0;accum=0;lastSample=-1;eventsShown=-1;buildKeys();render();raf=requestAnimationFrame(loop)}
+function reset(){if(!M||!xml)return;stopReplay();sound.allOff();audioCursor=0;cancelAnimationFrame(raf);if(sim)sim.close();sim=createPianoSim(M,xml,manifest,motorOptions());if(sim.drive)sim.advance();pointers.clear();keysHeld.clear();timed={};byMidi.clear();history=[];oldClock=0;accum=0;lastSample=-1;eventsShown=-1;buildKeys();render();raf=requestAnimationFrame(loop)}
 $('force').oninput=()=>$('forceOut').textContent=fmt(force())+' N';
-$('light').onclick=()=>test(mode==='probes'?65:45);$('heavy').onclick=()=>test(mode==='probes'?85:55);$('dual').onclick=()=>test(85,true);$('reset').onclick=reset;$('octave').onchange=()=>scrollTo(+$('octave').value);
+$('light').onclick=()=>test(mode!=='full'?65:45);$('heavy').onclick=()=>test(mode!=='full'?85:55);$('dual').onclick=()=>test(85,true);$('reset').onclick=reset;$('octave').onchange=()=>scrollTo(+$('octave').value);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!(e.target instanceof HTMLButtonElement)&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLSelectElement)){keysHeld.add(selected);e.preventDefault()}});
 document.addEventListener('keyup',e=>{if(e.code==='Space')keysHeld.clear()});
 window.addEventListener('blur',()=>{pointers.clear();keysHeld.clear()});
-$('export').onclick=()=>{if(!sim)return;download(JSON.stringify({schema:'openhand.piano.state.v1',time_s:sim.time,geometry:manifest,keys:sim.states,events:sim.events.slice(-32)},null,2),'OpenHand_piano_state.json','application/json')};
+$('export').onclick=()=>{if(!sim)return;download(JSON.stringify({schema:'openhand.piano.state.v1',time_s:sim.time,drive:sim.drive,geometry:manifest,keys:sim.states,events:sim.events.slice(-32)},null,2),'OpenHand_piano_state.json','application/json')};
 $('exportEvents').onclick=()=>{if(!sim)return;download(['time_s,midi,name,type,depth_mm,velocity_mm_s,input_force_N',...sim.events.map(e=>[e.time_s,e.midi,e.name,e.type,e.depth_mm,e.velocity_mm_s,e.input_force_N].join(','))].join('\n'),'OpenHand_piano_events.csv','text/csv')};
 async function loadMode(next){
  stopReplay();sound.allOff();audioCursor=0;cancelAnimationFrame(raf);if(sim){sim.close();sim=null}
- mode=next;$('engine').textContent='引擎载入中';$('error').hidden=true;
- const root=mode==='probes'?'piano-probes':'piano-model';const geo=mode==='probes'?'piano-probes-geometry.json':'piano-geometry.json';
- [xml,manifest]=await Promise.all([fetch(root+'.xml').then(r=>{if(!r.ok)throw Error('model XML unavailable');return r.text()}),fetch(geo).then(r=>{if(!r.ok)throw Error('geometry unavailable');return r.json()})]);
- $('engine').textContent='MuJoCo 4.2 · '+manifest.nv+' DOF';$('modeTag').textContent=mode==='probes'?'C4—C5 · 5物理指尖探针':'A0—C8 · 88独立按键';
- $('octave').disabled=mode==='probes';$('light').textContent=mode==='probes'?'轻触探针':'45 g 测试';$('heavy').textContent=mode==='probes'?'较强探针':'55 g 测试';reset()
+ xml=null;mode=next;$('mode').value=mode;$('motorPanel').hidden=mode!=='2804';
+ if(mode==='2804'&&!preset)preset=await fetch('drive2804.json').then(r=>r.json());
+ if(mode!==next)return;
+ if(mode!=='full')selected=60;
+ $('engine').textContent='引擎载入中';$('error').hidden=true;
+ const root=mode!=='full'?'piano-probes':'piano-model';const geo=mode!=='full'?'piano-probes-geometry.json':'piano-geometry.json';
+ const loaded=await Promise.all([fetch(root+'.xml').then(r=>{if(!r.ok)throw Error('model XML unavailable');return r.text()}),fetch(geo).then(r=>{if(!r.ok)throw Error('geometry unavailable');return r.json()})]);
+ if(mode!==next)return;
+ [xml,manifest]=loaded;
+ $('engine').textContent='MuJoCo 4.2 · '+manifest.nv+' DOF';$('modeTag').textContent=mode==='2804'?'5 指 · 10 台 2804':mode!=='full'?'C4—C5 · 5物理指尖探针':'A0—C8 · 88独立按键';
+ $('octave').disabled=mode!=='full';$('light').textContent=mode!=='full'?'轻触探针':'45 g 测试';$('heavy').textContent=mode!=='full'?'较强探针':'55 g 测试';reset()
 }
 $('mode').onchange=async()=>{try{await loadMode($('mode').value)}catch(err){$('engine').textContent='载入失败';$('error').hidden=false;$('error').textContent=String(err)}};
-try{M=await loadMujoco();await loadMode('full')}catch(err){$('engine').textContent='载入失败';$('error').hidden=false;$('error').textContent=String(err);console.error(err)}
+for(const id of ['radius','preload','amps','nylon'])$(id).onchange=reset;
+try{M=await loadMujoco();await loadMode(new URLSearchParams(location.search).get('mode')==='2804'?'2804':'full')}catch(err){$('engine').textContent='载入失败';$('error').hidden=false;$('error').textContent=String(err);console.error(err)}

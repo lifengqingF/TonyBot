@@ -1,0 +1,18 @@
+{
+  "name": "2804 direct drive / nylon / uncalibrated",
+  "spool_radius": 0.005,
+  "spool_limit": 5,
+  "inertia": 0.000006,
+  "preload_N": 0.3,
+  "cable_stiffness": 1400,
+  "cable_damping": 1.8,
+  "bus_V": 12,
+  "torque_constant_Nm_A": 0.06,
+  "phase_resistance_ohm": 5,
+  "current_limit_A": 0.75,
+  "ambient_C": 25.0,
+  "thermal_capacity_J_C": 8,
+  "thermal_resistance_C_W": 12,
+  "derate_C": 60,
+  "cutoff_C": 85
+}
