@@ -38,7 +38,19 @@ def left17():
     return tuple(sorted(actions,key=lambda c:c.column))
 
 
+def triads(count):
+    from .candeur_clock import shared
+    from .piano import piano_geometry
+    keys = {k.midi:k.x_m*1000 for k in piano_geometry(35,65)}
+    rows = [row for row in shared()["hands"]["LH"] if row["slot"]<=count]
+    return tuple(Attack(midi(row["pitch"]),FINGERS[row["digit"]-1],1.35+.9*row["start8"],
+                        -83+26.95*((25-keys[midi(row["pitch"])])/23.5+2),
+                        .9*(row["end8"]-row["start8"]),row["measure"]) for row in rows)
+
+
 def plan(spec):
+    if spec["segment"] in ("lh1","lh12"):
+        return triads(1 if spec["segment"]=="lh1" else 2)
     if spec["segment"]=="lh17":
         return left17()
     bars = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"]
@@ -173,6 +185,10 @@ LOAD["tail5"] = LOAD["load2"]
 LANDING = {"even1":(.015,.022),"even2":(.030,.044),"even3":(.045,.066),"even4":(-.025,.040)}
 LANDING.update({"ease1":(-.048,.02),"ease2":(-.064,.04),
                 "ease3":(-.080,.060),"ease4":(-.050,-.012)})
+# Ring needs earlier reloading than index. Scale the late part from
+# observed index descent relative to the surveyed plane at -45 ms.
+RECOVER = {"seat1":(.040,.040),"seat2":(.075,.065),"seat3":(.095,.085)}
+LANDING.update(dict.fromkeys(RECOVER,(-.068,.047)))
 LOAD.update(dict.fromkeys(LANDING,LOAD["tail5"]))
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
@@ -216,6 +232,7 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.recover = RECOVER.get(spec["shape"])
         self.landing_gain = LANDING.get(spec["shape"]) if len(task)==2 else None
         self.descent = {}
         self.scale_pair = None
@@ -512,6 +529,10 @@ class Duet(Opening):
             adjust = early*(ramp(u,-.123,.032)-ramp(u,-.080,.037))
             adjust -= late*(ramp(u,-.047,.023)-ramp(u,-.012,.038))
             a[[0,4]] += np.array(self.scale_pair)*adjust
+            if self.recover and 0 in self.reference.estimates:
+                trim = self.reference.estimates[0]["trim"]
+                weight = float(np.clip(.6+4*trim,0,1))
+                a[[0,4]] += np.array(self.recover)*weight*(ramp(u,-.044,.026)-ramp(u,.022,.06))
         if self.loading:
             for group in self.groups:
                 i,c = group[0]
@@ -554,7 +575,7 @@ def run(job):
     out,segment,seed,base,shape,pad,*options = job
     delay = 20 if base=="reference" else 40
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
-    if segment=="lh17" or (options and options[0]):
+    if segment.startswith("lh") or (options and options[0]):
         spec["mirror"] = True
     if pad!=100:
         spec["pad_percent"] = pad
@@ -565,7 +586,7 @@ def run(job):
     row["mode"] = "la_candeur_duet"
     tag = "" if pad==100 else f"pad{pad}-"
     if spec.get("mirror"):
-        tag = ("left-score-" if segment=="lh17" else "left-drill-")+tag
+        tag = ("left-score-" if segment.startswith("lh") else "left-drill-")+tag
     with (out/f"{tag}{segment}-{shape}-{seed}-{base}.json").open("x") as f:
         json.dump(dict(rows=[row],sources={p.name:digest(p) for p in SCORE.parent.glob("*.py")}),
                   f,allow_nan=False,separators=(",",":"))
@@ -576,7 +597,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["lh17","chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
