@@ -120,12 +120,16 @@ EASE = {"glide":(.035,.004,.003,.010),"drift":(.065,.006,.002,.015),
 # Wrist assistance for closing the loaded transfer, plus optically
 # conditioned index follow-through on isolated chords.
 PROBE = {"p1":(.15,.035),"p2":(.20,.055),"p3":(.25,.075)}
+# Slow the pad approaches at constant pulse centre, seconds.
+SLEW = {"curve1":(.010,.012),"curve2":(.020,.024),"curve3":(.030,.036)}
+PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
 EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
 HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.slew = SLEW.get(spec["shape"])
         self.probe = PROBE.get(spec["shape"])
         self.ease = EASE.get(spec["shape"])
         self.transfer = HANDOFF.get(spec["shape"])
@@ -272,7 +276,8 @@ class Duet(Opening):
                     u += index if c.name=="index" else ring
                     a[FLEX[c.name]] -= relief*(ramp(u,.04,.10)-ramp(tail,-.12,.10))
                 if c.name=="thumb":
-                    pulse = ramp(u,-.131,.09)-ramp(tail,.06,.075)
+                    stretch = self.slew[0] if self.slew else 0.
+                    pulse = ramp(u,-.131-stretch*.60,.09+stretch)-ramp(tail,.06,.075)
                     a[9] += .362*pulse
                     a[10] += (line[1] if line else .785)*pulse-.012*(ramp(tail,.1,.05)-ramp(tail,.19,.10))
                     supports.append(ramp(u,-.083,.067)-ramp(tail,.072,.063))
@@ -291,6 +296,9 @@ class Duet(Opening):
                         a[0] -= .05*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                         a[0] += .08*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
                     pulse = ramp(u,end-width,width) if glide else ramp(u,-.132,.11)
+                    if self.slew and i==10 and c.name=="little":
+                        stretch = self.slew[1]
+                        pulse = ramp(u,-.132-stretch*.5,.11+stretch)
                     if glide and self.spec["shape"] in STAGE:
                         fraction = STAGE[self.spec["shape"]]
                         start = -.09 if c.name=="index" else -.08
@@ -311,7 +319,8 @@ class Duet(Opening):
             for i in (2,3,6,7,10,12,13,16,17):
                 u = t-self.task[i].on
                 if i in self.ready:
-                    a[16] += self.ease[0]*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
+                    gain = .150 if self.slew and i==10 else self.ease[0]
+                    a[16] += gain*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
         a[14] -= extra
         a[0] *= .88
         self.last = a.copy()
