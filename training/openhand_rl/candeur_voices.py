@@ -34,6 +34,8 @@ TRACK = {"slide1":.022,"slide2":.040,"slide3":.058}
 LINK.update(dict.fromkeys(TRACK,.36))
 TUNE = {"rail1":.319,"rail2":.332,"rail3":.345,"rail4":.356}
 ENTRY13 = {"duo0":0.,"duo1":.55,"duo2":.90,"duo3":1.15}
+CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
+TUNE.update(dict.fromkeys(CALM,.332))
 TUNE.update(dict.fromkeys(ENTRY13,.332))
 TRACK.update(dict.fromkeys(TUNE,.047))
 LINK.update(TUNE)
@@ -67,6 +69,9 @@ def observe(driver,p,points):
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
     if driver.fan_shape in TRACK and "middle" in points:
         driver.depth_reading = (p.views[0].capture_ms,1000*points["middle"][1])
+        stamp,y = driver.depth_reading
+        if driver.fan_shape in CALM and 4180<=stamp<=4660:
+            driver.reach_trim = float(np.clip(.008*(y-54.),0.,.045))
     # Keep native pixel permission mandatory. Black keys also require visual
     # evidence the pad marker can reach the raised portion in depth.
     for i,c in enumerate(driver.task):
@@ -110,6 +115,10 @@ def currents(driver,t):
             u -= delay
             end += early
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
+        if driver.fan_shape in CALM and c.midi==79:
+            width = CALM[driver.fan_shape]
+            load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.119,.113)
+            a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
             load = ramp(u,-.034-width*.71,width)-ramp(end,-.108,.088)
@@ -158,6 +167,8 @@ def currents(driver,t):
             pull -= reach
             a[17] -= .045*reach
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
+        if driver.fan_shape in CALM:
+            pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
         a[12] -= strength*.55*pull
         a[14] += strength*pull
         a[16] -= .22*pull
