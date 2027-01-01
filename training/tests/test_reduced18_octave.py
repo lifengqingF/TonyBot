@@ -39,3 +39,35 @@ def test_octave_fault_latch():
             if ms>6160:
                 assert np.allclose(cmd[:8:2],-.05) and cmd[9]<0
         assert ctrl.visual.fault==fault and abs(ctrl.abort-6.1)<1e-9
+
+
+def test_octave_reports():
+    import json
+    from pathlib import Path
+    from openhand_rl.reduced18_train import digest
+    from openhand_rl.octave_report import load
+    root = Path(__file__).resolve().parents[1]
+    source = root/"artifacts/reduced18/octave-v2"
+    assert len(load(source))==11
+    for i,f in enumerate(sorted(source.glob("*.json"))):
+        data = json.loads(f.read_text())
+        for name,expected in data["sources"].items():
+            path = root/"openhand_rl"/name if name.endswith(".py") else root.parent/"dist"/name
+            assert digest(path)==expected
+        r = data["rows"][0]
+        assert r["config"]["seed"]==20293200+i
+        if data["fault"]:
+            assert not r["passed"] and data["fault"] in r["faults"]
+            assert abs(r["abort"]-6.1)<1e-9 and r["ready"]==[60,62,64]
+            assert [e["midi"] for e in r["events"]]==[60,60,62,62,64,64]
+        else:
+            assert r["sustained"] and r["passed"] and r["under"]
+            assert len(r["contacts"])==8 and len(r["events"])==16
+            for j,c in enumerate(plan("scale")):
+                on,off = r["events"][2*j:2*j+2]
+                assert on["midi"]==off["midi"]==c.midi
+                assert r["contacts"][j][2]==c.name+"_pad"
+                assert max(abs(on["time_s"]-c.on),abs(off["time_s"]-c.on-.16))<=.02000001
+                assert abs(off["time_s"]-on["time_s"]-.16)<=.02000001
+            assert len(r["arm"])==763 and r["min_gap"][0]>0
+            assert r["drive"]["slack_steps"]==0 and r["peak_N"]<=4

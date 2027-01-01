@@ -9,7 +9,8 @@ python -m openhand_rl.reduced18_octave start.json start --seed 20293000
 python -m openhand_rl.reduced18_octave finish.json finish --seed 20293002
 python -m openhand_rl.reduced18_octave cross.json cross --seed 20293003
 python -m openhand_rl.reduced18_octave scale.json scale --seed 20293004
-python -m openhand_rl.reduced18_octave_matrix octave --seed 20293100 --count 8 --workers 3
+python -m openhand_rl.reduced18_octave_matrix octave --seed 20293200 --count 8 --workers 3
+python -m openhand_rl.octave_report octave octave.html
 python -m pytest -q tests/test_reduced18_octave.py
 ```
 
@@ -25,7 +26,7 @@ clear after crossover, and winds down each visual correction independently.
 Column targets are fixed calibration assumptions. Only captured marker
 positions and the clock enter the policy. No force sensors are enabled.
 Spread and thumb opposition use pixel error. Flexion, arm repositioning
-and wrist load support are timed currents. LF-normalized policy SHA-256
+and wrist load support are timed currents. Development policy at e155271, LF-normalized SHA-256
 c1381a3ee51d612460987313e54517c7920e8fcd86a0c3d8e45b3e8bcc2b26d0.
 No weight file. All source hashes are stored in each report.
 
@@ -62,3 +63,27 @@ change. No evaluator trace feeds control.
   contact. Use fresh trials to assess generalization. These are uncalibrated
   simulation hypotheses, with constant 95% ideal arm gravity support, identical
   ordinary finger links, simulated coloured markers and fixed 20 ms image delay.
+
+## Frozen 2 s results
+
+The original octave-v1 matrix (e155271, 20293100–110) passed 6/8 scales.
+At 53.5 and 52.6 g C4 was 28.5 and 21.5 ms late. Original musical failures
+are retained. Only the opening thumb current ramp and its timed arm support
+now start 14 ms earlier. The beat and acceptance criteria did not change.
+oct-early1 and oct-early2 show isolated C4 retests on 20293101 and 20293106.
+
+Final policy SHA-256 c2ca1091f1347e70840ac91d5e9349829bf24c934ad30e94fcefb62c45745ba0.
+Use the commands above and compare with artifacts/reduced18/octave-v2.
+Seeds 20293200–207 were fresh. 8/8 full passes and 8/8 uninterrupted,
+64 physical simulated on/off pairs. Holds 145.5–176.5 ms, worst absolute
+event error 19 ms. Peak 1.641 N or less, peak backing travel 1.222 mm,
+maximum numerical penetration 0.804 mm, no sampled slack. Across those
+scales the smallest 50 Hz interdigit surface sample was 2.329 mm and
+maximum lateral wrist displacement was 64.011 mm. The extra three camera
+fault trials 20293208–210 registered only C4/D4/E4 and failed intentionally
+at 6.1 s. No F4 or later strike after abort. No accelerated trial.
+
+Recheck on independent machines and a wider range of support and camera
+conditions. The 19 ms event leaves only 1 ms margin. Eight trials do not
+establish reliability at the long-term target of 100 independent scales.
+The HTML reads only recorded traces. It cannot operate the model or monitor.

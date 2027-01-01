@@ -48,3 +48,9 @@ and readiness. The wrist trajectory and load compensation remain timed.
 The [complete benchmark](reduced18-full.md) connects M1–18. Score ordered
 events and uninterrupted pad contact separately. Reject mixed camera time,
 out-of-order or overlapping identities before new actions.
+
+## D14 · Octave
+
+Use [octave validation](reduced18-octave.md) at 2 s per note. Full assembly
+has a separate G3–C5 keyboard entry point. Keep the original three-note
+benchmark frozen. Apply the same physical, timing and sustained gates.

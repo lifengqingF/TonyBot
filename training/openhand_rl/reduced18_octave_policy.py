@@ -93,10 +93,11 @@ class Octave:
                 continue
             u = t-c.on
             if c.name=="thumb":
-                pulse = ramp(u,-.117,.09)-ramp(u,.06,.075)
+                advance = .014 if c.midi==60 else 0.
+                pulse = ramp(u,-.117-advance,.09)-ramp(u,.06,.075)
                 a[9] += .362*pulse
                 a[10] += .785*pulse-.012*(ramp(u,.1,.05)-ramp(u,.19,.10))
-                support = ramp(u,-.069,.067)-ramp(u,.072,.063)
+                support = ramp(u,-.069-advance,.067)-ramp(u,.072,.063)
             else:
                 start = .126 if c.midi>=69 else .132
                 pulse = ramp(u,-start,.11)
