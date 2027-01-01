@@ -14,6 +14,8 @@ class Brake(SemanticPolicy):
             return a
         t = ms*.001
         if self.abort is not None:
+            if self.profile=="thumb14" and not .41<=self.abort<.55:
+                return a
             if self.abort<1.5:
                 width = .014
                 if self.profile in ("split","soft") and self.abort>1.:

@@ -172,3 +172,18 @@ def test_branch_isolation():
     assert a==b and ctrl.abort is None and ctrl.visual.fault is None
     assert np.array_equal(q,d.qpos) and d.time==0 and motor.step==0
     assert not p.events and not any(p._pressed.values())
+
+
+def test_brake_is_local(pose):
+    from openhand_rl.semantic_brake_control import Brake
+    def response(kind,ms):
+        ctrl = Brake("scale",42,pose[-1],kind)
+        ctrl.visual.last = ms-1
+        ctrl.ready.add(60 if ms<1000 else 62)
+        ctrl.command(ms-1)
+        ctrl.visual.fault = "identity"
+        ctrl.command(ms)
+        return ctrl.command(ms+10)
+    assert not np.allclose(response("original",520),response("thumb14",520))
+    for ms in (580,1400):
+        np.testing.assert_array_equal(response("original",ms),response("thumb14",ms))

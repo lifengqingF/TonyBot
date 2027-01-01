@@ -150,7 +150,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,required=True)
     parser.add_argument("--workers",type=int,default=6)
     parser.add_argument("--fixture",choices=list(FIXTURES),default="reference")
-    parser.add_argument("--profiles",nargs="+",choices=["original","fast","gentle","split","soft"],
+    parser.add_argument("--profiles",nargs="+",choices=["original","fast","gentle","split","soft","thumb14"],
                         default=["original","fast","gentle"])
     parser.add_argument("--start",type=int,default=-120)
     parser.add_argument("--end",type=int,default=20)
