@@ -283,3 +283,40 @@ def test_m17_path(design):
         np.testing.assert_allclose(s["elbow_hinge"][-1][1:],[3,3,6,6],atol=1e-6)
     if design=="0":
         np.testing.assert_allclose(s["elbow_hinge"][-1][1:],[0,0,0,0],atol=1e-6)
+
+
+@pytest.mark.parametrize("name",["bowden","fitted","fittedrough","pair"])
+def test_bowden_core(name):
+    from openhand_rl.route_screen import fixture
+    cfg = fixture(name,"reference")
+    p,_ = bench(20310300,42,.675,support=cfg.mount)
+    m,d = p.model,p.data
+    assert m.nu==18 and m.ntendon==44+cfg.extra and not m.body_gravcomp.any()
+    for axis in cfg.axes:
+        for suffix in ("pull","return"):
+            x = axis+"_"+suffix
+            i,j = [m.tendon(k).id for k in ("in_"+x,x)]
+            s = m.joint("core_"+x)
+            assert s.id not in m.actuator_trnid[:,0]
+            assert m.dof_frictionloss[s.dofadr[0]]>0
+            k = m.tendon_stiffness[[i,j]]
+            np.testing.assert_allclose(-k*m.tendon_lengthspring[[i,j],1],
+                                       2.5 if axis=="wrist_pitch" else 4.8)
+            assert 1/k[1]==pytest.approx(1/k[0]+1/cfg.housing_k)
+            mj.mj_resetData(m,d)
+            d.qpos[s.qposadr[0]] = .0001
+            mj.mj_forward(m,d)
+            np.testing.assert_allclose(d.ten_length[[i,j]],[-.0001,.0001],atol=1e-12)
+            mj.mj_resetData(m,d)
+            d.joint("elbow_hinge").qpos[0] = .1
+            mj.mj_forward(m,d)
+            assert d.ten_length[i]==pytest.approx(-.1*cfg.liner_clearance*
+                                                  cfg.bends(axis,suffix)["elbow_hinge"])
+
+
+def test_bowden_cad_derivatives():
+    from openhand_rl.bowden_layout import derivatives
+    from openhand_rl.route_screen import fixture
+    cfg = fixture("fitted","reference")
+    for side,values in zip(("pull","return"),derivatives(),strict=True):
+        np.testing.assert_allclose(list(cfg.bends("wrist_pitch",side).values()),values,atol=.000006)

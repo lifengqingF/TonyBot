@@ -8,6 +8,10 @@ from .reduced18_nine_screen import FIXTURES
 
 
 def fixture(design,base):
+    if design in ("fitted","fittedrough"):
+        from .semantic_bowden import Housing
+        return Housing(base,FIXTURES[base].yaw,trim=True,fitted=True,
+                       drag_scale=2. if design.endswith("rough") else 1.)
     if design in ("liner","bowden","pair","rough","pairrough"):
         from .semantic_bowden import Housing
         return Housing(base,FIXTURES[base].yaw,design.startswith("pair"),

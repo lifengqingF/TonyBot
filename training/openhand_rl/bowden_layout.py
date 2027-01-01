@@ -61,6 +61,22 @@ def evaluate(m,d,sign,offset=.028):
                 bow_mm=mid*1000,points_mm=(p[::10]*1000).round(3).tolist())
 
 
+def derivatives():
+    p,_ = bench(20295400,42,.675,support=fixture("bowden","reference").mount)
+    m,d = p.model,p.data
+    for sign in (1,-1):
+        values = []
+        for joint in ("yaw","pitch","roll","elbow_hinge","turn"):
+            angles = []
+            for x in (-.001,.001):
+                mj.mj_resetData(m,d)
+                d.joint(joint).qpos[0] = x
+                mj.mj_forward(m,d)
+                angles.append(evaluate(m,d,sign)["bend_rad"])
+            values.append((angles[1]-angles[0])/.002)
+        yield values
+
+
 def check(source,offset=.028):
     r = json.loads(source.read_text())["rows"][0]
     p,_ = bench(r["config"]["seed"] if "seed" in r["config"] else 20310300,42,.675,

@@ -17,6 +17,16 @@ class Housing:
     housing_k: float = 12000.
     liner_clearance: float = .00010
     moving_kg: float = .0015
+    fitted: bool = False
+
+    def bends(self,axis,suffix):
+        if self.fitted and axis=="wrist_pitch":
+            # Fixed neutral bend sensitivities from bowden_layout.derivatives.
+            values = ((-.21187,-1.11182,.15990,.46033,-.14756) if suffix=="pull"
+                      else (.21713,-1.14042,-.15733,.42129,.15583))
+            return dict(zip(ARM[:5],values))
+        return {x:1. for x in (("elbow_hinge","dev","wrist") if axis=="index_flex"
+                               else ("elbow_hinge",))}
 
     @property
     def axes(self):
@@ -65,8 +75,8 @@ class Housing:
                 ET.SubElement(proximal,"joint",joint=slide,coef="-1")
                 # Local inner-wall path residual at a precurved housing.
                 # Both lines change together with signed bend angle.
-                for j in (("elbow_hinge","dev","wrist") if finger else ("elbow_hinge",)):
-                    ET.SubElement(proximal,"joint",joint=j,coef=str(-self.liner_clearance))
+                for j,slope in self.bends(axis,suffix).items():
+                    ET.SubElement(proximal,"joint",joint=j,coef=str(-self.liner_clearance*slope))
                 k = float(distal.get("stiffness"))
                 preload = -k*float(distal.get("springlength").split()[1])
                 # Keep two half-line springs in series with housing compliance.
@@ -100,7 +110,9 @@ class HousingTrace:
         self.src = [m.tendon("in_"+n).id for n in self.names]
         self.v = [m.joint("core_"+n).dofadr[0] for n in self.names]
         self.q = [m.joint("core_"+n).qposadr[0] for n in self.names]
-        self.axis = [m.joint(n).qposadr[0] for n in ("elbow_hinge","wrist","dev")]
+        self.axis = [m.joint(n).qposadr[0] for n in ARM]
+        self.slopes = np.array([[fixture.bends(axis,suffix).get(j,0.) for j in ARM]
+                                for axis in fixture.axes for suffix in ("pull","return")])
         self.fixture = fixture
         self.rows = []
         self.m = m
@@ -117,16 +129,16 @@ class HousingTrace:
         m = self.m
         tension = np.maximum(0,m.tendon_stiffness*(d.ten_length-m.tendon_lengthspring[:,1]))
         a,b = tension[self.src],tension[self.ids]
-        e,w,v = self.angles
+
         h = self.fixture
-        common = -1000*h.liner_clearance*np.array([e,e+w+v])
+        common = -1000*h.liner_clearance*(self.slopes@self.angles)
         self.rows.append(np.r_[a,b,b*1000/h.housing_k,1000*self.x,1000*self.speed,
                               1000*d.ten_velocity[self.ids],common,self.current,self.rotor])
 
     def finish(self):
         rows = np.array(self.rows)
         keys = [n+"_"+x for x in ("in_N","out_N","housing_mm","stroke_mm","core_mm_s","out_mm_s")
-                for n in self.names]+["elbow_residual_mm","hand_residual_mm","M17_A","M1_A",
+                for n in self.names]+[n+"_residual_mm" for n in self.names]+["M17_A","M1_A",
                                       "M17_rad_s","M1_rad_s"]
         return dict(columns=keys,limits={k:[float(x.min()),float(x.max())]
                      for k,x in zip(keys,rows.T,strict=True)},sample_ms=10,
