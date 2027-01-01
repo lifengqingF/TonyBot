@@ -19,9 +19,9 @@ def audit(path):
     if s:
         J = np.array(s["span"]["J"]["middle"])
         error = -11.75-s["75"]["xyz_mm"][0]
-        delta = error/J[0,3]
+        delta = float(error/J[0,3])
         row["digit_kinematics"] = dict(dx_mm=error,delta_rad=delta,
-            extra_y_mm=delta*J[1,3],extra_z_mm=delta*J[2,3],m4_joint_payout_mm=7*delta,
+            extra_y_mm=float(delta*J[1,3]),extra_z_mm=float(delta*J[2,3]),m4_joint_payout_mm=7*delta,
             M4_extra_static_A=.04*delta/(.007*.06/.005),
             required_angle_rad=s["span"]["angles_rad"][3]+delta)
         row["spread_stroke_mm"] = (7*np.ptp([x["span"]["angles_rad"][3:5] for x in samples],axis=0)).tolist()

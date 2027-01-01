@@ -62,7 +62,7 @@ def record(p,ms,config):
         mj.mj_jacGeom(m,d,jac,None,g)
         row[str(n)] = dict(xyz_mm=xyz.tolist(),front_mm=float(edge),center_margin_mm=float(lateral),
             above_mm=float(xyz[2]-r-k.top_z_m*1000),J_mm_rad=(1000*jac[:,ids]).tolist())
-    if config.get("piece",{}).get("segment")=="entry13" and 4800<=ms<=7000:
+    if config.get("piece",{}).get("segment") in ("entry13","bar13") and 4800<=ms<=7000:
         names = ["yaw","turn","dev","middle_spread_hinge","little_spread_hinge","ring_spread_hinge"]
         cols = [m.joint(n).dofadr[0] for n in names]
         jacobians = {}

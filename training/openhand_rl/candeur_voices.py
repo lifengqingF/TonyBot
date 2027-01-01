@@ -99,7 +99,7 @@ def score():
 
 
 def observe(driver,p,points):
-    if driver.spec["segment"] in ("probe","entry13"):
+    if driver.spec["segment"] in ("probe","entry13","bar13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
     if driver.fan_shape in TRACK and "middle" in points:
@@ -180,11 +180,11 @@ def currents(driver,t):
         a[17] = -.054*shift
         strength = LINK[driver.fan_shape]
         pull = ramp(t,.20,.88)
-        if driver.spec["segment"] in ("probe","entry13"):
+        if driver.spec["segment"] in ("probe","entry13","bar13"):
             pull -= ramp(t,1.55,.95)
             pull += ramp(t,3.,1.)
         if driver.fan_shape in TRACK and driver.task[0].midi==79:
-            if driver.spec["segment"] in ("probe","entry13"):
+            if driver.spec["segment"] in ("probe","entry13","bar13"):
                 pull = ramp(t,.14,.65)-ramp(t,1.74,.75)+ramp(t,3.2,.75)
                 if driver.fan_shape in TUNE:
                     pull -= .40*(ramp(t,1.75,.45)-ramp(t,2.79,.45))
@@ -198,7 +198,7 @@ def currents(driver,t):
             a[7] += TRACK[driver.fan_shape]*(ramp(u,-.11,.22)-ramp(u,3.65,.24))
         if driver.task[0].midi!=79:
             pull = 0.
-        if driver.spec["segment"]=="entry13":
+        if driver.spec["segment"] in ("entry13","bar13"):
             # Return toward black row while retaining the little finger.
             reach = ENTRY13[driver.fan_shape]*(ramp(t,5.02,.46)-ramp(t,6.52,.48))
             pull -= reach
@@ -225,12 +225,15 @@ def currents(driver,t):
             center,off,_,_ = CENTER13[driver.fan_shape]
             a[3] -= center*(ramp(t,5.74,.14)-ramp(t,6.76,.17))
             a[2] -= off*(ramp(t,5.88,.075)-ramp(t,6.68,.075))
+        if driver.spec["segment"]=="bar13":
+            # Unwind the white-row draw for the second upper-voice pitch.
+            pull *= 1-ramp(t,7.95,.75)
         a[12] -= strength*.55*pull
         a[14] += strength*pull
         a[16] -= .22*pull
         if driver.fan_shape in DECEL:
             a[16] += .055*ramp(t,7.54,.60)
-    elif driver.spec["segment"] in ("probe","entry13"):
+    elif driver.spec["segment"] in ("probe","entry13","bar13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
     driver.last = a.copy()

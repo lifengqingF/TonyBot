@@ -50,11 +50,11 @@ def triads(count):
 
 
 def plan(spec):
-    if spec["segment"]=="entry13":
+    if spec["segment"] in ("entry13","bar13"):
         from dataclasses import replace
         if spec.get("pose")!="long" or spec["shape"] not in voices.ENTRY13:
             raise ValueError("fixed long transmission required")
-        return tuple(replace(c,on=c.on+3.65) for c in voices.score()[:2])
+        return tuple(replace(c,on=c.on+3.65) for c in voices.score()[:2 if spec["segment"]=="entry13" else 8])
     if spec["segment"] in depth.SEGMENTS or spec["segment"]=="voices":
         if spec["shape"] not in voices.VOICES:
             raise ValueError("choose an isolated two-voice profile")
@@ -297,7 +297,7 @@ class Duet(Opening):
 
     def observe_packet(self,p):
         points = super().observe_packet(p)
-        if (self.spec["segment"] in ("voices","entry13") or self.spec["segment"] in depth.SEGMENTS) and not self.visual.fault:
+        if (self.spec["segment"] in ("voices","entry13","bar13") or self.spec["segment"] in depth.SEGMENTS) and not self.visual.fault:
             voices.observe(self,p,points)
             return points
         # Require both fingers in the same accepted exposure.
@@ -398,7 +398,7 @@ class Duet(Opening):
             if self.frame_gains:
                 halt[10] -= self.frame_gains[2]*ramp(t,self.abort,.075)
             return halt
-        if (self.spec["segment"] in ("voices","entry13") or self.spec["segment"] in depth.SEGMENTS):
+        if (self.spec["segment"] in ("voices","entry13","bar13") or self.spec["segment"] in depth.SEGMENTS):
             self.last = voices.currents(self,t)
             return self.last
         if self.fan:
@@ -650,7 +650,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["entry13",*depth.SEGMENTS,"voices","lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["entry13","bar13",*depth.SEGMENTS,"voices","lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*voices.VOICES,*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
