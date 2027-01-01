@@ -80,3 +80,8 @@ nominal qualification. Flag narrow sampled gaps independently of contact faults.
 
 Keep the [two camera profiles](reduced18-capture.md) opt-in. Preserve the
 original readiness and the failed screen alongside matched follow-up runs.
+
+## D20 · 900 ms delivery and mechanics
+
+Use the [paired 900 ms screen](reduced18-nine-screen.md) for combined
+errors and jitter. Keep clean aborts separate from successful scales.

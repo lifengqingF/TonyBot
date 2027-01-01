@@ -42,3 +42,27 @@ def test_abort_audit_rejects_new_strikes_and_late_contact():
     assert not clean_abort(dict(row,contacts=[[2001,2010,"pad","key"]]))
     assert not clean_abort(dict(row,late_contacts=[{}]))
     assert not clean_abort(dict(row,faults=["age","collision"]))
+
+
+def test_group_correction_needs_a_valid_packet_and_stays_bounded():
+    p = Screen("scale",42)
+    p.observe(3040,packet(3000))
+    assert p.early==1.
+    p.observe(3800,packet(3760))
+    assert p.error==4.
+    q = Screen("scale",42)
+    q.observe(3040,packet(3000)[:-1])
+    q.observe(3800,packet(3760))
+    assert q.early==q.error==0.
+    assert q.visual.fault=="identity"
+
+
+def test_early_retraction_moves_the_pair_and_limits_current():
+    p = Screen("cross",42)
+    p.visual.last = 1320
+    p.command(1351)
+    assert p.abort is not None
+    a = p.command(1500)
+    assert abs(a[1]-p.retract[1]+.045)<1e-8
+    assert abs(a[3]-p.retract[3]+.082)<1e-8
+    assert abs(a).max()<=.675

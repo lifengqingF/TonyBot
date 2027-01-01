@@ -27,6 +27,16 @@ class Screen(Nine):
     def __init__(self,mode,radius):
         super().__init__(mode,radius)
         self.error = 0.
+        self.early = 0.
+
+    def command(self,ms):
+        out = super().command(ms)
+        if self.abort is not None and -.16<=self.abort-self.e-.9<-.05:
+            # Open the middle finger away from the retracting thumb.
+            opening = ramp(ms*.001,self.abort,.075)
+            out[3] -= .082*opening
+            out[1] -= .045*opening
+        return out
 
     def prepare(self,t):
         a = super().prepare(t)
@@ -35,6 +45,7 @@ class Screen(Nine):
         a[8] -= .198*(ramp(u,.238,.396)-ramp(u,.27,.396))
         a[0] -= .008*(ramp(u,.2,.16)-ramp(u,.57,.17))
         a[11] -= .033*(ramp(u,.18,.12)-ramp(u,.45,.14))
+        a[11] += .024*self.early*(ramp(u,.70,.08)-ramp(u,1.00,.12))
         a[11] += .010*self.error*ramp(g,-.34,.12)
         a[1] -= .005*self.error*(ramp(g,-.34,.11)-ramp(g,.14,.16))
         a[3] += (.011-.004*min(0.,self.error))*(ramp(g,-.34,.11)-ramp(g,-.08,.13))
@@ -50,6 +61,9 @@ class Screen(Nine):
             self.visual.fault = self.visual.fault or "age"
             return
         super().observe(ms,spots)
+        if not self.visual.fault and spots and spots[0].capture==round(self.e*1000)+650:
+            center = sum(self.visual.points[k][0] for k in ("middle","ring","little"))/3
+            self.early = max(0.,min(1.,center-11.8))
         if not self.visual.fault and spots and spots[0].capture==round(self.e*1000)+1410:
             center = sum(self.visual.points[k][0] for k in ("middle","ring","little"))/3
             self.error = max(-4.,min(4.,center-42.6))
