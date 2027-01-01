@@ -32,3 +32,23 @@ def test_inverse_yaw_feedforward_does_not_change_other_groups():
         assert abs(b).max()<=.675
         assert b[11]*42==pytest.approx(a[11]*25)
         assert np.allclose(np.delete(a,11),np.delete(b,11))
+
+
+def test_fast_sector_clock_and_yaw_reserve():
+    policy = SectorPolicy("scale",1000,42)
+    assert [round(c.on*1000) for c in policy.task]==list(range(550,7551,1000))
+    assert [c.midi for c in policy.task]==[60,62,64,65,67,69,71,72]
+    assert max(abs(policy.prepare(t/1000)[11]) for t in range(8250))==pytest.approx((.6955+.115)*25/42)
+
+
+def test_derating_trace_includes_clipped_interval():
+    p,_ = bench(20298901,25,.675)
+    drive = LimitedDrive(p.model,p.data,25,.675)
+    request = np.zeros(18)
+    request[11] = -.73
+    drive.apply(request)
+    drive.apply(np.zeros(18))
+    log = drive.summary()
+    assert log["trace"][0][:5]==[0,-.73,-.675,0.,0.]
+    assert log["near_limit_s"]==[[0.,.0005]]
+    assert log["limited_steps"]==1

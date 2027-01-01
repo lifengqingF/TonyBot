@@ -43,3 +43,47 @@ in a static calculation. No such load was simulated. Ideal 95% support
 remains. An 84 mm effective diameter requires more cable travel and room.
 Added inertia, packaging, friction, heat endurance and build tolerances
 remain unverified. The cap is a sensitivity test, not a continuous rating.
+
+## 1,000 ms experimental stage
+
+The 1200 ms records above belong to 1f4bb9b. For the faster runs use
+--beat 1000 --radius 42. Keep the 550 ms lead and the original acceptance
+criteria. The thumb uses the same late visual correction window. The two
+timed shoulder pulses start 150 ms after E4 and F4 respectively. To replay
+earlier pilots substitute the two signed coefficients in SectorPolicy.prepare
+before multiplying by 25/42. All pilots used cross, .675 A, seeds 20298300–301.
+
+| yaw-fast- suffix | First / second contribution A before scaling | Sustained |
+|---|---|---|
+| dev | −.105 / −.160 | 0/2 |
+| b | −.043 / −.070 | 0/2 |
+| c | +.015 / −.115 | 2/2 |
+
+The early pilots produced wrong-digit contact and missed preparation.
+In the first pilot the thumb overlapped F4 and G4. Both failed versions
+are retained as logs with source hashes. The final pulse pair is frozen
+for all scale runs below. No tuning used these held-out fixtures.
+
+| yaw-fast- suffix | First seed | Cap A | Sequence | Sustained | Min sampled gap |
+|---|---:|---:|---:|---:|---:|
+| cool |20298400|.675|8/8|8/8|.459 mm|
+| normal |20298500|.75|8/8|7/8|.472 mm|
+| pair (repeat) |20298500|.675|1/1|0/1|same as matched case|
+
+The 16 unique scales had 145.5–180 ms holds, worst event error 19 ms,
+peak force 1.839 N. Seed 20298500 had a missing C5 pad contact sample
+at 7532 ms between contact intervals ending at 7531.5 and starting at
+7532.5 ms, before key-on at 7534 ms. The paired replay reproduced every
+contact and key event. Both fail sustained acceptance. The cap was never
+active in these runs. Different seed sets explain the batch difference.
+
+M12 reached .48244 A at 3.93–4.10 s, leaving .09705 Nm ideal joint
+reserve under derating or .13485 Nm nominal. The former is less than
+the hypothetical .102 Nm load. The minimum sampled gap occurred between
+thumb pad and index at 3100 ms. No room to infer real clearance from
+camera precision. Keep 1200 ms as the reference until C5 contact and
+thumb clearance are more robust. No higher speed tested.
+
+Generate the local report with python -m openhand_rl.yaw_report OUTPUT.html.
+The 53 reduced18 regression tests passed. The fast peak test originally
+expected the discarded .160 pulse and was corrected to the final .115.

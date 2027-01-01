@@ -5,6 +5,7 @@ import numpy as np
 from .piano import Piano,PianoKeyParams
 from .reduced18_drive import Drive,KT,DT,P,R
 from .reduced18_full import build
+from .reduced18_visual_policy import ramp
 from .reduced18_tempo_policy import Tempo,schedule as original_schedule
 
 BASE_MM = 25
@@ -50,8 +51,20 @@ class SectorPolicy(Tempo):
             self.first = self.e+.30
             self.beat = 1.
 
+    def observe(self,ms,spots):
+        previous = self.bias[65]
+        super().observe(ms,spots)
+        if self.beat==1.:
+            dt = self.e+self.beat-ms*.001
+            self.bias[65] = previous if dt>.34 else previous+.5*(self.bias[65]-previous)
+
     def prepare(self,t):
         a = super().prepare(t)
+        if self.beat==1.:
+            u = t-self.e
+            a[YAW] = -10.7*(.028*ramp(u,.14,.24)+.037*ramp(u,1.14,.24))
+            a[YAW] -= -.015*(ramp(u,.15,.15)-ramp(u,.50,.26))
+            a[YAW] -= .115*(ramp(u,1.15,.15)-ramp(u,1.55,.28))
         a[YAW] *= self.ratio
         return a
 
