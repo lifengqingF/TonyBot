@@ -542,3 +542,19 @@ def test_dfhold_requires_d4_permission_and_uses_optical_lag(pose):
     assert np.flatnonzero(delta).tolist()==[8]
     assert delta[8]==pytest.approx(-.003)
     assert 65 not in b.ready
+
+
+def test_dfmix_advance_is_gated_and_preserves_release(pose):
+    from openhand_rl.semantic_settle import Settle
+    a,b = [Settle("scale",42,pose[-1],4.4,k) for k in ("dfhold","dfmix")]
+    for t in (1.317,1.381,1.435):
+        np.testing.assert_allclose(a.prepare(t),b.prepare(t))
+    for ctrl in (a,b):
+        ctrl.ready.add(62)
+        ctrl.visual.last = 1317
+    assert b.command(1317)[0]>a.command(1317)[0]
+    for ctrl in (a,b):
+        ctrl.visual.last = 1435
+    assert b.command(1435)[0]-a.command(1435)[0]==pytest.approx(.035*.88)
+    np.testing.assert_allclose(a.prepare(1.52),b.prepare(1.52))
+    assert a.variant_name==b.variant_name=="rollback2"
