@@ -100,10 +100,10 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-SLOW_A = {"settleLeft":.040,"down":.06,"brisk":.10,"taper":.13,"float":.035}
+SLOW_A = {"paired":.040,"settleLeft":.040,"down":.06,"brisk":.10,"taper":.13,"float":.035}
 CATCH = {**dict.fromkeys(SLOW_A,(.018,.025)),"quiet":(.035,.025),"glove":(.050,.040),"slide":(.018,.015)}
 LAND = {**dict.fromkeys(CATCH,.026),"align":.026,"sense":.032,"nudge":.022}
-SOFT_G = {**dict.fromkeys(LAND,.120),"wide":.125,"long":.145,"early":.115}
+SOFT_G = {**dict.fromkeys(LAND,.120),"paired":.122,"wide":.125,"long":.145,"early":.115}
 BASS = {**dict.fromkeys(SOFT_G,.71),"lightG":.705,"lowG":.65,"mildG":.74}
 TOUCH = {**dict.fromkeys(BASS,(.075,0.)),"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
 
@@ -124,6 +124,7 @@ class Opening:
         self.brake = 0.
         self.landing = {}
         self.trim = 0.
+        self.right_trim = 0.
         self.opposition = {}
         self.arrival = (48-8*(spec.get('start',1)-1))*900+550
         self.feedback = {}
@@ -160,6 +161,12 @@ class Opening:
             return {}
         if self.spec.get("touch") in LAND and len(self.task)+self.offset>48:
             self.estimate_landing(points,self.visual.stamp,ms)
+        if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
+                and self.visual.stamp==9300 and all(n in points for n in ("middle","ring"))):
+            # Two idle pads above A5 and B5 while preparing G5.
+            dx = .5*(1000*(points["middle"][0]+points["ring"][0])-70.5-94)
+            self.right_trim = float(np.clip((dx+2.5)*.0056,0,.030))
+            self.feedback[9300] = (ms,dx,self.right_trim)
         if self.spec["policy"] in RETURNS and "little" in points:
             stamp = self.visual.stamp
             x = self.visual.points["little"][0]
@@ -187,7 +194,7 @@ class Opening:
                     bound = .015
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
-                    if self.spec.get("touch")=="settleLeft" and c.name=="thumb" and c.midi==77:
+                    if self.spec.get("touch") in ("settleLeft","paired") and c.name=="thumb" and c.midi==77:
                         self.opposition[i] = float(np.clip(.004*(err-1.),0,.024))
                     self.ready.add(i)
                     self.permissions.append([i,c.midi,ms,self.visual.stamp,err])
@@ -205,6 +212,9 @@ class Opening:
                     self.visual.fault = self.visual.fault or "missing_trajectory"
         if (self.spec.get("touch") in LAND and len(self.task)+self.offset>48
                 and ms>self.arrival-105 and self.arrival-150 not in self.feedback):
+            self.visual.fault = self.visual.fault or "missing_trajectory"
+        if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
+                and ms>9345 and 9300 not in self.feedback):
             self.visual.fault = self.visual.fault or "missing_trajectory"
         if self.visual.fault:
             if self.abort is None:
@@ -232,6 +242,7 @@ class Opening:
         if self.spec["policy"] in RETURNS:
             policy = "slow"
             if moving:
+                a[11] += self.right_trim*(ramp(t,9.36,.26)-ramp(t,14.14,.32))
                 a[7] -= self.brake*(ramp(t,7.58,.066)-ramp(t,7.82,.14))
                 if self.spec["policy"] in FINE:
                     a[17] += 5*self.brake*(ramp(t,7.58,.10)-ramp(t,7.80,.13))
@@ -296,6 +307,9 @@ class Opening:
                 elif c.name in ("middle","little"):
                     release -= .006
             if self.spec.get("touch") in ("align",*CATCH):
+                if c.midi==69 and self.spec.get("touch")=="paired":
+                    u += .006
+                    release += .006
                 if i+self.offset==48:
                     u -= .006
                 elif c.midi==71 and c.name=="middle" and self.spec["touch"] in CATCH:

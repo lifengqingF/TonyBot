@@ -61,8 +61,44 @@ def test_roi_exception_rejects_whole_exposure():
     assert config["invalid_envelope_ms"]==[20]
     assert all(f.status=="missing" and f.center_px is None for v in views for f in v.features)
     ctrl = controller()
+    ctrl.cal = ()
     assert ctrl.observe_packet(Packet(40,views))=={}
     assert ctrl.visual.fault=="identity"
     pipe.error = "unexpected"
     with pytest.raises(ValueError,match="unexpected"):
         capture_or_missing(pipe,None,None,None,40,config)
+
+
+def test_opposition_uses_fresh_observed_alignment():
+    import json
+    from openhand_rl.semantic_candeur import SCORE
+    from openhand_rl.semantic_views import Calibration, Feature, View, Packet
+    root = SCORE.parent.parent/"artifacts"/"reduced18"/"land-park"
+    row = json.loads(next(root.glob("*.json")).read_text())["rows"][0]
+    sem = row["config"]["semantic"]
+    spec = dict(row["config"]["piece"], touch="settleLeft")
+    ctrl = Opening(plan(spec),tuple(Calibration(**c) for c in sem["calibration"]),spec)
+    # A recorded exposure before F5. Discard saved triangulation entirely.
+    packet = next(p for p,_ in sem["samples"] if p["receipt_ms"]==10260)
+    def parse(f):
+        return Feature(**{k:tuple(v) if isinstance(v,list) else v for k,v in f.items()})
+    views = tuple(View(v["name"],v["capture_ms"],tuple(map(parse,v["features"])))
+                  for v in packet["views"])
+    ctrl.observe_packet(Packet(10260,views))
+    assert ctrl.ready=={11}
+    assert ctrl.opposition[11]==pytest.approx(.004*(ctrl.permissions[0][-1]-1))
+    assert 0 < ctrl.opposition[11] <= .024
+    ctrl.observe_packet(Packet(10261,views))
+    assert ctrl.visual.fault=="order"
+
+
+def test_landing_trim_changes_only_yaw_current():
+    import numpy as np
+    ctrl = controller()
+    ctrl.feedback[14800] = (14840,2.,-.1,-3.,.032)
+    ctrl.visual.last = ctrl.visual.stamp = 15020
+    before = ctrl.command(15020)
+    ctrl.trim = .032
+    delta = ctrl.command(15020)-before
+    assert np.flatnonzero(delta).tolist()==[11]
+    assert delta[11]==pytest.approx(-.032)
