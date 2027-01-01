@@ -62,4 +62,15 @@ def record(p,ms,config):
         mj.mj_jacGeom(m,d,jac,None,g)
         row[str(n)] = dict(xyz_mm=xyz.tolist(),front_mm=float(edge),center_margin_mm=float(lateral),
             above_mm=float(xyz[2]-r-k.top_z_m*1000),J_mm_rad=(1000*jac[:,ids]).tolist())
+    if config.get("piece",{}).get("segment")=="entry13" and 4800<=ms<=7000:
+        names = ["yaw","turn","dev","middle_spread_hinge","little_spread_hinge","ring_spread_hinge"]
+        cols = [m.joint(n).dofadr[0] for n in names]
+        jacobians = {}
+        for name in ("middle","little","ring"):
+            jac = np.zeros((3,m.nv))
+            mj.mj_jacGeom(m,d,jac,None,m.geom(name+"_pad").id)
+            jacobians[name] = (1000*jac[:,cols]).tolist()
+        row["span"] = dict(names=names,J=jacobians,speed=d.qvel[cols].tolist(),
+            angles_rad=[float(d.joint(n).qpos[0]) for n in names],
+            spool_rad=[float(d.joint(n).qpos[0]) for n in ("middle_spread","little_spread","shoulder_yaw","wrist_deviation")])
     config.setdefault("pitch_audit",[]).append(row)

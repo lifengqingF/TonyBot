@@ -34,6 +34,10 @@ TRACK = {"slide1":.022,"slide2":.040,"slide3":.058}
 LINK.update(dict.fromkeys(TRACK,.36))
 TUNE = {"rail1":.319,"rail2":.332,"rail3":.345,"rail4":.356}
 ENTRY13 = {"duo0":0.,"duo1":.55,"duo2":.90,"duo3":1.15}
+# M4, M8 relief, M12 relief, longitudinal reversal amplitude
+PAIR = {"span1":(.045,.04,.010,.99),"span2":(.060,.065,.025,1.08),
+        "span3":(.070,.075,.040,1.15),"span4":(.050,.090,.045,1.18)}
+ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
 CALM["settle17"] = CALM["settleA"]
 TUNE.update(dict.fromkeys(CALM,.332))
@@ -169,6 +173,12 @@ def currents(driver,t):
             reach = ENTRY13[driver.fan_shape]*(ramp(t,5.02,.46)-ramp(t,6.52,.48))
             pull -= reach
             a[17] -= .045*reach
+            if driver.fan_shape in PAIR:
+                spread,relief,yaw,_ = PAIR[driver.fan_shape]
+                blend = ramp(t,5.03,.36)-ramp(t,6.80,.50)
+                a[3] += spread*blend
+                a[7] -= relief*blend
+                a[11] -= yaw*blend
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         if driver.fan_shape in CALM:
             pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
