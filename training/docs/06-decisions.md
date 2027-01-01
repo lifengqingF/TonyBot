@@ -28,3 +28,11 @@ offsets and sound cannot enter the policy. Physics, electrical limiting and scor
 may use internal state without returning it. Preserve earlier encoder-based index,
 thumb and arm controllers only as comparators. Use the visual entry point in
 [reduced18 dynamics](reduced18-dynamics.md) for current index work.
+
+## D11 · Grouped and layered control
+
+Use reduced18_group_bench as the current four-digit D10 entry point. Preserve
+the isolated digit and legacy comparisons. The task planner assigns keys and
+beats. The hand coordinator gates individual strikes from visual alignment and
+spacing. Finger controllers combine timed flexion and visually corrected spread.
+Only the motor layer emits current commands. See [group experiment](reduced18-groups.md).
