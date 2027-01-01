@@ -320,3 +320,41 @@ def test_bowden_cad_derivatives():
     cfg = fixture("fitted","reference")
     for side,values in zip(("pull","return"),derivatives(),strict=True):
         np.testing.assert_allclose(list(cfg.bends("wrist_pitch",side).values()),values,atol=.000006)
+
+
+def test_cassette_gate_is_visual(pose,packet):
+    from openhand_rl.semantic_cable_guard import CableGuard
+    for v,expected in [(-24.,True),(-18.,False)]:
+        ctrl = CableGuard("scale",42,pose[-1])
+        # Check the closed gate without adding artificial 3D support.
+        views = tuple(replace(a,capture_ms=1360,features=(
+            replace(a.features[0],center_px=(a.features[0].center_px[0],v)),*a.features[1:]))
+            for a in packet.views)
+        xyz = ctrl.observe_packet(Packet(1380,views))
+        assert ctrl.slow_index==("index" in xyz and expected)
+        assert 62 not in ctrl.ready
+        ctrl.observe_packet(Packet(1380,views))
+        assert ctrl.visual.fault
+
+
+def test_cassette_loss_latched(pose):
+    from openhand_rl.semantic_cable_guard import CableGuard
+    for ms in (540,1400,3180):
+        ctrl = CableGuard("scale",42,pose[-1])
+        ctrl.visual.last = ms-1
+        ctrl.visual.fault = "identity"
+        for t in range(ms,ms+200):
+            out = ctrl.command(t)
+            assert out.shape==(18,) and np.max(abs(out))<=.675
+            assert ctrl.abort==pytest.approx(ms*.001)
+
+
+def test_cassette_differential_loads():
+    from openhand_rl.cassette_audit import loads
+    columns = ["index_flex_"+s+"_"+c for c in ("in_N","out_N","housing_mm")
+               for s in ("pull","return")]
+    out = loads(dict(columns=columns,trace=[[6,4,5.8,4.2,.5,.3]]),"index_flex")
+    assert out["peak_motor_cable_mNm"]==10
+    assert out["peak_parallel_load_N"]==10
+    assert out["joint_cable_mNm"]==pytest.approx([24,12,4.8])
+    assert out["max_differential_compression_mm"]==pytest.approx(.2)

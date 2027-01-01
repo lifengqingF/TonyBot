@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TonyBot · 双线驱动模块 A</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;background:#f4f5f0;color:#152f3b;font:16px/1.6 system-ui;padding:4vw}h1{font-size:clamp(28px,4vw,48px);margin:14px 0}b{color:#9c441b}header,nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header{font:600 14px monospace;letter-spacing:2px;border-bottom:2px solid;padding-bottom:12px}
+main{display:grid;grid-template-columns:2fr 1fr;background:white;margin:18px 0;border:1px solid #cdd4ce}aside{padding:22px;background:#e6ede9}figure{margin:0;padding:20px}img{width:100%;display:block}button,a{font:inherit;padding:7px 15px;cursor:pointer;border:1px solid #829396;background:white;color:inherit;text-decoration:none}button[aria-pressed=true]{background:#152f3b;color:white}strong{font-size:26px}input{width:100%;accent-color:#ab502a}small{color:#485e62}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:12px}article div{border-top:2px solid;padding:14px 0}footer{margin:18px 0} @media(max-width:750px){main{grid-template-columns:1fr}}
+</style>
+<header><span>TONYBOT / DRIVE A</span><span>设计研究 · 单位 mm</span></header>
+<h1>18 电机双线驱动模块</h1>
+<nav><div><button aria-pressed="true" onclick="view(0)">单通道装配</button> <button aria-pressed="false" onclick="view(1)">双槽卷线轮</button></div><a href="bank.step">18 通道 STEP ↓</a></nav>
+<main><figure><img src="cassette.svg" alt="由实体模型导出的等轴投影"><figcaption id="cap">50 × 98 底板 · 两路独立微调 · 3 mm 外管</figcaption></figure>
+<aside><b>卷绕行程估算</b><p>电机转角 <output id="angle"></output> rad</p><input type="range" min="-5" max="5" step=".01" value="0" oninput="calc(this.value)">
+<p>牵引支路 / 回程支路<br><strong id="move"></strong> mm</p>
+<p>剩余最少圈数<br><strong id="turn"></strong> 圈</p>
+<small>按 5 mm 节径半径、1.2 mm 螺距计算。忽略线材拉伸和滑移。端头须能独立承受拉力。</small></aside></main>
+<article><div><b>01 / 固定</b><p>6 列 × 3 层，横向间距 54，层距 64。电机以 Ø32 × 26 包络占位。</p></div>
+<div><b>02 / 张紧</b><p>两路各用 M6 × 0.75 调节套，四分之一圈改变 0.1875 mm。用测力计设置预紧力。</p></div>
+<div><b>03 / 安装限制</b><p>样例前臂外管最小弯曲半径约 66.6 mm。36 根外管的整体排布、轴承和紧固件仍需验证。</p></div></article>
+<footer><a href="cassette.step">单模块 STEP</a> <a href="drum.step">卷线轮 STEP</a> <a href="README.md">尺寸说明</a></footer>
+<small>仅供设计评审。螺纹用包络表示，当前模型不具备制造放行条件。</small>
+<script>
+function view(i){document.querySelector('img').src=['cassette.svg','drum.svg'][i];document.querySelector('#cap').textContent=['50 × 98 底板 · 两路独立微调 · 3 mm 外管','Ø13.6 × 19 · 2.5 圈双槽 · 0.8 mm 内线'][i];document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function calc(v){const t=+v/(2*Math.PI),d=t*Math.hypot(10*Math.PI,1.2);document.querySelector('#angle').textContent=(+v).toFixed(2);document.querySelector('#move').textContent=d.toFixed(2)+' / '+(-d).toFixed(2);document.querySelector('#turn').textContent=(1.25-Math.abs(t)).toFixed(3)}calc(0)
+</script></html>
