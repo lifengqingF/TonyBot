@@ -1,7 +1,7 @@
 """Opening repeat into m9, one plant, one optical tracker and absolute clock."""
 from dataclasses import replace
 from .semantic_candeur import Opening,plan as opening_plan,ramp
-from .candeur_duet import Attack,Duet,plan as duet_plan
+from .candeur_duet import Attack,Duet,SURVEY,plan as duet_plan
 
 OPEN = dict(start=1,policy="lead",touch="paired",count=122,repeat=True,
             adaptive=True,centered=True,setback_mm=7)
@@ -9,12 +9,12 @@ SWITCH_MS = 114400
 
 
 def plan(spec):
-    if spec["shape"]!="handoff":
+    if spec["shape"]!="handoff" and spec["shape"] not in SURVEY:
         raise ValueError("bridge requires frozen handoff")
     first = opening_plan(OPEN)
     bars = [1+i//8 for i in range(61)]*2
     pulses = tuple(Attack(c.midi,c.name,c.on,c.column,.16,bar) for bar,c in zip(bars,first,strict=True))
-    ninth = duet_plan(dict(segment="line"))
+    ninth = duet_plan(dict(segment="phrase" if spec.get("segment")=="complete" else "line"))
     following = tuple(replace(c,on=c.on+SWITCH_MS*.001) for c in ninth)
     assert abs(following[0].on-pulses[-1].on-3.6)<1e-8
     return pulses+following

@@ -127,6 +127,9 @@ LEAD = {"lead1":(.014,.20),"lead2":(.019,.25),"lead3":(.024,.30),
         "handoff":(.024,.20)}
 # M1 isolated rise, M1 and M7 early deceleration in A.
 SURVEY = {"ref1":(.045,.022,.020),"ref2":(.065,.040,.036),"ref3":(.085,.058,.052)}
+# Early isolated preload before the optical approach trim.
+PRELOAD = {"guide1":.016,"guide2":.032,"guide3":.048}
+SURVEY.update(dict.fromkeys(PRELOAD,(.085,.040,.036)))
 LEAD.update(dict.fromkeys(SURVEY,(.024,1.)))
 SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
 PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
@@ -136,6 +139,7 @@ HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.preload = PRELOAD.get(spec["shape"])
         self.survey = SURVEY.get(spec["shape"])
         self.reference = None
         self.sidecar = None
@@ -220,7 +224,7 @@ class Duet(Opening):
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
-        shift = ramp(t,114.49 if self.spec["segment"]=="bridge" else .09,.62)
+        shift = ramp(t,114.49 if self.spec["segment"] in ("bridge","complete") else .09,.62)
         yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
@@ -238,6 +242,8 @@ class Duet(Opening):
                 if i not in self.ready:
                     continue
                 if self.reference:
+                    if self.preload and len(self.task)==2 and c.name=="index":
+                        a[0] += self.preload*(ramp(u,-.075,.035)-ramp(u,-.040,.030))
                     if i in self.reference.estimates:
                         trim = self.reference.estimates[i]["trim"]
                         if len(self.task)==2:
@@ -350,7 +356,7 @@ class Duet(Opening):
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
         a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
-        if self.ease and (len(self.task)==20 or self.spec["segment"]=="bridge"):
+        if self.ease and (len(self.task)==20 or self.spec["segment"] in ("bridge","complete")):
             for i in (2,3,6,7,10,12,13,16,17):
                 if i>=len(self.task):
                     continue
@@ -389,7 +395,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase","bridge"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])

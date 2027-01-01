@@ -56,3 +56,26 @@ def test_original_two_exposure_heuristic_is_disabled():
     first = ctrl.command(1340)
     assert ctrl.motion is None
     assert 0<first[0]<.675
+
+
+def test_held_passage_and_optical_deadlines_are_absolute():
+    from openhand_rl.candeur_bridge import plan as combined,Bridge
+    spec = dict(segment="complete",shape="guide1",policy="duet",start=1,centered=True)
+    task = combined(spec)
+    assert len(task)==142
+    assert task[122].on==pytest.approx(115.75)
+    assert task[130].on==task[131].on==pytest.approx(122.95)
+    assert task[132].on==pytest.approx(130.15)
+    assert task[-1].on+task[-1].hold==pytest.approx(144.55)
+    assert [x.hold for x in task[122:]]==([.9]*8+[7.2]*2)*2
+    ctrl = Bridge(task,None,spec)
+    assert ctrl.right.reference.deadlines[10]==130105
+    assert ctrl.left.visual is ctrl.right.visual
+
+
+def test_wide_uncertainty_or_nonfinite_fails():
+    seq = rows()
+    seq[-1][-1] = 4.
+    assert fit(seq,5.) is None
+    seq[-1][-1] = float("nan")
+    assert fit(seq,5.) is None
