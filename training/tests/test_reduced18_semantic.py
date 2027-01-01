@@ -358,3 +358,16 @@ def test_cassette_differential_loads():
     assert out["peak_parallel_load_N"]==10
     assert out["joint_cable_mNm"]==pytest.approx([24,12,4.8])
     assert out["max_differential_compression_mm"]==pytest.approx(.2)
+
+
+def test_index_pulse_requires_permission_and_visual_lag(pose):
+    from openhand_rl.semantic_cable_guard import CableGuard
+    ctrl = CableGuard("scale",42,pose[-1])
+    t = ctrl.task[4].on-.06
+    base = ctrl.prepare(t)
+    ctrl.slow_index = True
+    np.testing.assert_allclose(ctrl.prepare(t),base)
+    ctrl.ready.add(67)
+    modified = ctrl.prepare(t)
+    ctrl.slow_index = False
+    assert modified[0]-ctrl.prepare(t)[0]==pytest.approx(-.032)

@@ -34,7 +34,8 @@ class CableGuard(Brake):
                     phase = t-cue.on
                     if cue.midi==67:
                         # Fill the G4 unloading trough after a slow D4 approach.
-                        a[0] += .052*(ramp(phase,-.041,.018)-ramp(phase,-.004,.026))
+                        a[0] -= .032*(ramp(phase,-.092,.022)-ramp(phase,-.054,.020))
+                        a[0] += .025*(ramp(phase,-.040,.020)-ramp(phase,-.004,.026))
                     a[0] -= .60*(ramp(phase+.008,.06,.08)-ramp(phase,.06,.08))
                     delta = ramp(phase+.008,.07,.065)-ramp(phase,.07,.065)
                     a[12] += .45*delta
