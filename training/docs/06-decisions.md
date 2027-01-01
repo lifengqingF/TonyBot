@@ -36,3 +36,9 @@ the isolated digit and legacy comparisons. The task planner assigns keys and
 beats. The hand coordinator gates individual strikes from visual alignment and
 spacing. Finger controllers combine timed flexion and visually corrected spread.
 Only the motor layer emits current commands. See [group experiment](reduced18-groups.md).
+
+## D12 · Thumb and arm integration
+
+See [thumb trials](reduced18-thumb.md). Use the attached motor-only benchmark
+for M9–18. It preserves D10 and D11. Visual feedback acts on thumb alignment
+and readiness. The wrist trajectory and load compensation remain timed.
