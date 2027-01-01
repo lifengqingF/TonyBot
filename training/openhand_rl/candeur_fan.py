@@ -19,7 +19,9 @@ RETURN = {"line1":(.028,.050,.040),"line2":(.030,.050,.040),
 # First value is the nominal articulation in seconds, second the symmetric
 # mechanical M7 branch preload in newtons. No feedback from the key evaluator.
 WATCH = {"watch":(0.,4.8),"short":(.100,4.8),"loose":(.100,4.4),"taut":(.100,5.2)}
+WATCH.update({"slow":(0.,4.8),"gapSlow":(.1,4.8),"gapHigh":(.1,5.2)})
 RETURN.update(dict.fromkeys(WATCH,(.032,.059,.042)))
+RETURN.update(dict.fromkeys(("slow","gapSlow","gapHigh"),(.032,.095,.012)))
 RESTRIKE.update({k:v[0] for k,v in RETURN.items()})
 REARM.update(RESTRIKE)
 PAUSES.update(REARM)
@@ -30,6 +32,8 @@ FLOAT = {"low1":(.10,.140),"low2":(.13,.130),"low3":(.16,.12)}
 # Index pickup, thumb lead (s), other digit pickup, second ramp width (s)
 PHASE = {"padA":(.600,.020,.638,.148),"padB":(.615,.032,.620,.155),
          "padC":(.628,.042,.605,.162)}
+CENTER = {"trim8":.012,"trim16":.024}
+PHASE.update(dict.fromkeys(CENTER,PHASE["padA"]))
 FLOAT.update({k:(.10,v[3]) for k,v in PHASE.items()})
 TOUCH.update(FLOAT)
 SPREAD.update(dict.fromkeys(TOUCH,(.10,.0)))
@@ -67,6 +71,9 @@ def observed_return(samples,off_ms):
 
 class Fan:
     def __init__(self,driver,shape):
+        self.center = CENTER.get(shape)
+        self.trim = 0.
+        self.lateral = []
         self.phase = PHASE.get(shape)
         self.soft = shape in FLOAT
         self.touch = TOUCH.get(shape)
@@ -113,6 +120,19 @@ class Fan:
                 if self.arc:
                     gain *= .38
                 self.bias[name] = float(np.clip(self.bias[name]+gain*err,-.065,.065))
+        if self.center and 1020<=stamp<=1460:
+            # Canonical C3 is two white-key pitches right of surveyed E3.
+            if "little" not in points:
+                ctrl.visual.fault = "missing_lateral"
+                return
+            error = 47.-1000*float(points["little"][0])
+            speed = 0.
+            if self.lateral and stamp-self.lateral[-1][0]==20:
+                speed = (self.lateral[-1][1]-error)/20
+            predicted = error-np.clip(speed,-.12,.12)*(ms-stamp+20)
+            target = float(np.clip(predicted*.004,-self.center,self.center))
+            self.trim += float(np.clip(target-self.trim,-.004,.004))
+            self.lateral.append([stamp,error,speed,self.trim])
         if stamp not in ctrl.reference.goals:
             return
         goal,rel = ctrl.reference.goals[stamp]
@@ -151,6 +171,8 @@ class Fan:
         a[11],a[17] = self.yaw*shift,-.143*shift
         for name,bias in self.bias.items():
             a[8 if name=="thumb" else FLEX[name]+1] = bias*ramp(t,.12,.56)
+        if self.center:
+            a[7] += self.trim*(1-ramp(t,1.48,.18))
         support = 0.
         pinky = 0.
         for i,c in enumerate(ctrl.task):
@@ -197,11 +219,15 @@ class Fan:
                         boost = ramp(x,-.124,.100)-ramp(u,.030,.115)
                         a[9] += .023*boost
                         a[10] += .029*boost
+                    if self.center:
+                        a[10] -= .039*(ramp(u,-.052,.066)-ramp(u,.06,.12))
                     a[9] += .395*pulse
                     a[10] += .707*pulse-.060*(ramp(end,-.096,.08)-ramp(end,.12,.24))
                 else:
                     j = FLEX[c.name]
                     lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
+                    if self.center and c.name in ("little","middle"):
+                        lift = ramp(end,-.153,.178)
                     full = .57 if self.soft and c.name=="index" else .658
                     if self.phase:
                         full = self.phase[0 if c.name=="index" else 2]
