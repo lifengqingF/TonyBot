@@ -5,7 +5,7 @@ import numpy as np
 from .semantic_mass import ARM,neutral
 
 # Forward, vertical (mm), fixed palm inclination below horizontal (rad).
-POSES = {"near":(30,14,.08),"deep":(38,16,.10),"high":(42,19,.105)}
+POSES = {"mid":(34,17,.070),"near":(30,14,.08),"deep":(38,16,.10),"high":(42,19,.105)}
 SEGMENTS = {"probe":0,"whiteG":0,"flatE":1,"sharpF":4}
 
 

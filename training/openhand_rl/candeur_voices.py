@@ -13,6 +13,10 @@ EXTEND = {"reach13a":.070,"reach13b":.130}
 VOICES.update(dict.fromkeys(EXTEND,VOICES["voice2"]))
 
 
+BLACK = {"key1":(.019,.59,.010),"key2":(.012,.55,.012),"key3":(.021,.63,.014)}
+VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
+
+
 def score():
     from .candeur_duet import Attack
     bar = json.loads(SCORE.read_text(encoding="utf-8-sig"))["bars"][12]
@@ -34,7 +38,7 @@ def score():
 def observe(driver,p,points):
     if driver.spec["segment"]=="probe":
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
-            {k:(v*1000).tolist() for k,v in points.items()}])
+            {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
     # Keep native pixel permission mandatory. Black keys also require visual
     # evidence the pad marker can reach the raised portion in depth.
     for i,c in enumerate(driver.task):
@@ -65,12 +69,17 @@ def currents(driver,t):
         a[j] += driver.bias[i]*(1-ramp(end,-.08,.075))
         if i not in driver.ready:
             continue
+        gain = .59
+        if c.midi in (75,78) and driver.fan_shape in BLACK:
+            delay,gain,early = BLACK[driver.fan_shape]
+            u -= delay
+            end += early
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
             a[10] += .65*load
         else:
-            a[FLEX[c.name]] += .59*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
+            a[FLEX[c.name]] += gain*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
         support = max(support,ramp(u,-.095,.075)-ramp(end,-.09,.07))
     a[[12,14,16]] = np.array([-.45,-elbow,-.15])*support
     if driver.fan_shape in EXTEND and 0 in driver.ready:
