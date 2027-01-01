@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -49,7 +49,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .reduced18_case_boundary import enclose,BOXES
         inner_mount = support
         support = lambda xml: enclose(inner_mount(xml))
-    p,config = bench(seed,radius,cap,support=support)
+    if piece:
+        from .semantic_candeur import keyboard,Opening,plan,release_audit
+        if not (semantic and beat==900 and inner=="ssi" and not wave and not braking):
+            raise ValueError("invalid score bench")
+        p,config = keyboard(seed,radius,cap,support,piece)
+    else:
+        p,config = bench(seed,radius,cap,support=support)
     if rail:
         config["assumed_boundary_mm"] = BOXES
     if support:
@@ -169,7 +175,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if delay!=20 or profile in ("capture","approach"):
         config["delay_ms"] = delay
     task = ctrl.task if profile in ("nine","screen") else schedule(mode,beat)
-    f4 = next(c.on for c in task if c.midi==65)
+    if piece:
+        task = plan(piece)
+    f4 = 0. if piece else next(c.on for c in task if c.midi==65)
     amps = np.zeros(m.nu)
     volts = np.zeros(m.nu)
     excursions = np.zeros(m.nu)
@@ -240,6 +248,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 raise ValueError("guard requires 800 ms scale")
             ctrl = Guard(mode,radius,pipe.cal)
         config.update(guard=guard,drop=drop)
+        if piece:
+            ctrl = Opening(task,pipe.cal,piece)
         assert ctrl.task==task
         config["witness"] = []
     elif dual:
@@ -499,7 +509,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                                for name,(dist,stamp,a,b) in minima.items()}
     if semantic:
         config['semantic'] = pipe.finish()
-    late = after_release(p.events,contact)
+    if piece:
+        config["permissions"] = ctrl.permissions
+        late = release_audit(task,p.events,contact)
+        for cue in task:
+            if sum(a==cue.name+"_pad" and b.startswith(f"piano_key_{cue.midi}_")
+                   and -.19<start*DT-cue.on<.25 for start,_,a,b in contact)!=1:
+                bad.add("contact_count")
+    else:
+        late = after_release(p.events,contact)
     if late:
         bad.add("recontact")
     if clipped:
@@ -532,7 +550,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 bad.add("timing")
             if abs(b-a-.16)>.02000001:
                 bad.add("hold")
-            if any(row[0]*DT>b and row[2]==name+"_pad" and row[3].startswith(f"piano_key_{cue.midi}_") for row in contact):
+            if not piece and any(row[0]*DT>b and row[2]==name+"_pad" and row[3].startswith(f"piano_key_{cue.midi}_") for row in contact):
                 bad.add("recontact")
     if support:
         dist,stamp,g1,g2 = close
