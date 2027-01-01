@@ -14,6 +14,9 @@ VOICES.update(dict.fromkeys(EXTEND,VOICES["voice2"]))
 
 
 BLACK = {"key1":(.019,.59,.010),"key2":(.012,.55,.012),"key3":(.021,.63,.014)}
+# Second stage loads the raised key gently after early take-up.
+SOFT = {"feather":(.175,.49,.010),"velvet":(.192,.53,.012),"evenK":(.160,.46,.008)}
+BLACK.update({k:(0.,g,e) for k,(_,g,e) in SOFT.items()})
 VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
 
 
@@ -75,6 +78,9 @@ def currents(driver,t):
             u -= delay
             end += early
         load = ramp(u,-.14,.126)-ramp(end,-.108,.088)
+        if driver.fan_shape in SOFT and c.midi in (75,78):
+            width = SOFT[driver.fan_shape][0]
+            load = ramp(u,-.034-width*.71,width)-ramp(end,-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
             a[10] += .65*load
