@@ -12,6 +12,8 @@ SPREAD = {"arc1":(.10,.0),"arc2":(.10,.015),"arc3":(.10,.035)}
 BRACE = {"brace1":(.043,.04),"brace2":(.085,.08),"brace3":(.12,.105)}
 CHARGE = {"fillA":.06,"fillB":.096,"fillC":.134}
 PAUSES = {"gap0":0.,"gap30":.030,"gap60":.060,"gap90":.090}
+REARM = {"reset5":.005,"reset12":.012,"reset19":.019,"reset26":.026}
+PAUSES.update(REARM)
 BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
 PROFILES.update(SPREAD)
@@ -39,6 +41,7 @@ def plan(segment):
 class Fan:
     def __init__(self,driver,shape):
         self.yaw,offset = PROFILES[shape]
+        self.rearm = shape in REARM
         self.pause = PAUSES.get(shape,0.)
         self.load = CHARGE.get(shape,.096 if shape in PAUSES else 0.)
         self.brace = BRACE.get(shape)
@@ -112,6 +115,11 @@ class Fan:
             ref = 12 if c.name=="thumb" else 24
             correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
             x = u+correction
+            if self.rearm and c.name=="little":
+                if i:
+                    u += .034
+                elif len(ctrl.task)>1 and ctrl.task[-1].bar==2:
+                    end += .034
             if self.brace and c.name=="little":
                 pinky = max(pinky,ramp(u,-.137,.084)-ramp(end,.02,.15))
             if c.name=="thumb":
@@ -161,7 +169,7 @@ class Fan:
             extra = max((ramp(t-c.on,-.127,.087)-ramp(t-c.on,.024,.12)
                          for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
             a[16] -= extra*self.brace[0]
-            a[14] -= extra*self.brace[1]
+            a[14] -= extra*self.brace[1]*(1-ramp(t,7.,.30) if self.rearm else 1)
             a[10] -= .060*max(ramp(t-c.on-c.hold,-.096,.08)-ramp(t-c.on-c.hold,.12,.24) for c in ctrl.task)
         ctrl.last = a.copy()
         return a
