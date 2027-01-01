@@ -100,7 +100,9 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-LAND = {"align":.026,"sense":.032,"nudge":.022}
+SLOW_A = {"down":.06,"brisk":.10,"taper":.13,"float":.035}
+CATCH = {**dict.fromkeys(SLOW_A,(.018,.025)),"quiet":(.035,.025),"glove":(.050,.040),"slide":(.018,.015)}
+LAND = {**dict.fromkeys(CATCH,.026),"align":.026,"sense":.032,"nudge":.022}
 SOFT_G = {**dict.fromkeys(LAND,.120),"wide":.125,"long":.145,"early":.115}
 BASS = {**dict.fromkeys(SOFT_G,.71),"lightG":.705,"lowG":.65,"mildG":.74}
 TOUCH = {**dict.fromkeys(BASS,(.075,0.)),"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
@@ -271,6 +273,11 @@ class Opening:
             u = t-c.on
             j = 8 if c.name=="thumb" else FLEX[c.name]+1
             a[j] += self.bias[i]*(1-ramp(u,.32,.4))
+            if self.spec.get("touch") in SLOW_A and i+self.offset in (11,15):
+                # Park unused digits inward during F5, before C6 preparation.
+                park = ramp(u,-.43,.16)-ramp(u,.21,.16)
+                a[7] -= .023*park
+                a[5] -= .011*park
             if i not in self.ready:
                 continue
             release = .06
@@ -285,8 +292,10 @@ class Opening:
                     release += .004
                 elif c.name in ("middle","little"):
                     release -= .006
-            if self.spec.get("touch")=="align":
+            if self.spec.get("touch") in ("align",*CATCH):
                 if i+self.offset==48:
+                    u -= .006
+                elif c.midi==71 and c.name=="middle" and self.spec["touch"] in CATCH:
                     u -= .006
                 if c.name=="thumb" and i+self.offset in (21,29):
                     release -= .003
@@ -306,6 +315,8 @@ class Opening:
                 a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(u,release,.08))
                 if c.midi==84 and c.name=="little" and self.spec.get("touch"):
                     a[6] += c6_trim(u,self.spec["touch"])
+                if i+self.offset==48 and self.spec.get("touch") in CATCH:
+                    a[2] -= .034*(ramp(u,-.101,.025)-ramp(u,-.073,.025))
                 if c.name=="index" and policy!="first":
                     a[0] -= .024*(ramp(u,-.096,.025)-ramp(u,-.064,.023))
                     a[0] += .526*(ramp(u,-.135,.11)-ramp(u,-.132,.11))
@@ -313,9 +324,11 @@ class Opening:
                     if policy in ("slow","dip","soft"):
                         a[0] -= {"slow":.05,"dip":.075,"soft":.032}[policy]*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                     a[0] -= .60*(ramp(u,.05,.08)-ramp(u,.06,.08)) if policy in ("slow","dip","soft","push","press") else 0.
-                    if c.midi==69 and self.spec.get("touch")=="align":
-                        a[0] -= .025*(ramp(u,-.092,.021)-ramp(u,-.061,.018))
-                        strength -= .015
+                    if c.midi==69 and self.spec.get("touch") in ("align",*CATCH):
+                        depth,strength = CATCH.get(self.spec["touch"],(.025,.065))
+                        if self.spec["touch"] in SLOW_A:
+                            a[0] -= SLOW_A[self.spec["touch"]]*(ramp(u,-.061,.019)-ramp(u,-.031,.025))
+                        a[0] -= depth*(ramp(u,-.092,.021)-ramp(u,-.061,.018))
                     a[0] += strength*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
                 support = ramp(u,-.057,.055)-ramp(u,.07,.065)
                 a[10] -= .045*(ramp(u,.115,.05)-ramp(u,.43,.15))
