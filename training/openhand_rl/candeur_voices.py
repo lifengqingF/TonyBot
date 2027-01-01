@@ -59,6 +59,13 @@ for name,(_,_,start,brake) in CENTER13.items():
     PAIR[name] = PAIR["bend2"]
     ROTATE[name] = ROTATE["bend2"]
     DECEL[name] = (start,brake,-.002)
+FLOAT13 = {"clear1":(1.29,.67,.08),"clear2":(1.31,.70,.087),
+           "clear3":(1.34,.76,.086),"clear4":(1.30,.68,.108),"clear5":(1.31,.68,.118)}
+for name,(forward,stop,relief) in FLOAT13.items():
+    PAIR[name] = PAIR["bend2"][:3]+(forward,)
+    ROTATE[name] = ROTATE["bend2"]
+    DECEL[name] = (5.72,stop,-.002)
+    CENTER13[name] = (.016,relief,5.72,stop)
 ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
 CALM["settle17"] = CALM["settleA"]
