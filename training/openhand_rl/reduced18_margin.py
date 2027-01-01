@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -104,7 +104,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     queue = []
     if dual:
         from .reduced18_witness import witness,receive,survey
-        config["survey"] = survey()
+        if rig:
+            config["rig"] = asdict(rig)
+            cam.lookat[0] += rig.offset_mm*.001
+            cam.elevation -= rig.tilt
+            config["survey"] = survey(rig.offset_mm,rig.tilt)
+        else:
+            config["survey"] = survey()
         config["witness"] = []
     if profile=="screen":
         delivery = latency(delay,seed,f4)
@@ -139,6 +145,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                         adjacent = (dist,i/2,a,b)
             if i%2==0:
                 ms = i//2
+                if rig and rig.transport=="skew" and ms%20==19:
+                    # Expose the backup one millisecond ahead of the primary.
+                    cam.elevation = -63-rig.tilt
+                    renderer.update_scene(d,camera=cam,scene_option=opt)
+                    previous = detect(renderer.render(),ms)
+                    cam.elevation = -48-rig.tilt
                 _,pending,alt = queue.pop(0) if queue and queue[0][0]==ms else (None,None,None)
                 if pending is not None and (loss is None or ms<round(1000*f4)+loss):
                     if fault and ms==20*round((f4-.45)*50) and len(pending)==5:
@@ -157,7 +169,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if i%40==0:
                 renderer.update_scene(d,camera=cam,scene_option=opt)
                 packet = detect(renderer.render(),ms)
-                alt = witness(renderer,d,cam,opt,ms,packet) if dual else None
+                alt = None
+                if dual:
+                    if rig and rig.transport!="sync":
+                        if len(packet)==4:
+                            alt = previous if rig.transport=="skew" and ms else ()
+                    else:
+                        alt = witness(renderer,d,cam,opt,ms,packet,rig.tilt if rig else 0.)
                 queue.append((ms+delivery(ms),packet,alt))
                 for a,b in pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)

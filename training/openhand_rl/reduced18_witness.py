@@ -43,16 +43,17 @@ from functools import lru_cache
 
 
 @lru_cache(maxsize=1)
-def survey():
+def survey(offset_mm=0.,tilt=0.):
     m = plate()
     d = mj.MjData(m)
     mj.mj_forward(m,d)
     cam = camera(m)
+    cam.lookat[0] += offset_mm*.001
     xy = np.array(BOARD)[:,:2]*1000
     report = {}
     with mj.Renderer(m,height=160,width=320) as renderer:
         for angle in (48,ANGLE):
-            cam.elevation = -angle
+            cam.elevation = -angle-tilt
             renderer.update_scene(d,camera=cam)
             uv = centers(renderer.render())
             A,b = [],[]
@@ -74,13 +75,13 @@ def survey():
     return report
 
 
-def witness(renderer,d,cam,opt,stamp,primary):
+def witness(renderer,d,cam,opt,stamp,primary,tilt=0.):
     # Lazy evaluation of the second synchronized exposure before physics advances.
     if len(primary)!=4 or {s.name for s in primary}!=set(NAMES[:-1]):
         return None
     original = cam.elevation
     try:
-        cam.elevation = -ANGLE
+        cam.elevation = -ANGLE-tilt
         renderer.update_scene(d,camera=cam,scene_option=opt)
         return detect(renderer.render(),stamp)
     finally:

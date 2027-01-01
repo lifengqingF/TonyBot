@@ -44,3 +44,10 @@ def test_reference_plate():
     assert set(calibration)=={"48","63"}
     for fit in calibration.values():
         assert len(fit["centers_px"])==6 and fit["max_fit_px"]<.5
+
+
+@pytest.mark.parametrize("offset,tilt",[(.5,0),(-.5,0),(0,1),(0,-1)])
+def test_installation_checks_real_survey_images(offset,tilt):
+    assert set(survey(offset,tilt))=={"48","63"}
+    with pytest.raises(ValueError,match="inconsistent keyboard reference"):
+        survey(2*offset,2*tilt)
