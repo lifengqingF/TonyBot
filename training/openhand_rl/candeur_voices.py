@@ -37,6 +37,10 @@ ENTRY13 = {"duo0":0.,"duo1":.55,"duo2":.90,"duo3":1.15}
 # M4, M8 relief, M12 relief, longitudinal reversal amplitude
 PAIR = {"span1":(.045,.04,.010,.99),"span2":(.060,.065,.025,1.08),
         "span3":(.070,.075,.040,1.15),"span4":(.050,.090,.045,1.18)}
+# Inactive ring spread, wrist rotation and active forward sweep
+ROTATE = {"fanA":(.057,.12,1.16),"fanB":(.064,.20,1.20),
+          "fanC":(.072,.28,1.26),"fanD":(.058,.35,1.30)}
+PAIR.update({k:(.036,.072,.030-.17*v[1],v[2]) for k,v in ROTATE.items()})
 ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
 CALM["settle17"] = CALM["settleA"]
@@ -47,6 +51,7 @@ LINK.update(TUNE)
 for name in LINK:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
+BLACK.update(dict.fromkeys(ROTATE,(-.004,.485,.005)))
 VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
 
 
@@ -179,6 +184,11 @@ def currents(driver,t):
                 a[3] += spread*blend
                 a[7] -= relief*blend
                 a[11] -= yaw*blend
+                if driver.fan_shape in ROTATE:
+                    ring,turn,_ = ROTATE[driver.fan_shape]
+                    a[5] += ring*(ramp(t,4.97,.28)-ramp(t,7.13,.40))
+                    a[17] -= turn*blend
+                    pull += .19*ramp(t,7.54,.60)
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         if driver.fan_shape in CALM:
             pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
