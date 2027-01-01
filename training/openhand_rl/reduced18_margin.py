@@ -59,6 +59,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         else:
             route_trace = Trace(m)
     from .semantic_settle import PROFILES
+    from .semantic_stop import STOPS,StagedStop
+    stop_trace = None
+    if getattr(fixture,"shape","") in STOPS and drop:
+        from .stop_trace import Window
+        stop_trace = Window(p,drop[0])
     approach = None
     if getattr(fixture,"shape","") in ("settle","ease","fill","blend",*PROFILES):
         from .settle_trace import ApproachTrace
@@ -164,7 +169,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 from .semantic_cable_guard import CableGuard
                 if hasattr(fixture,"mm"):
                     from .semantic_reel import ReelGuard
-                    if approach is not None:
+                    if fixture.shape in STOPS:
+                        ctrl = StagedStop(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                    elif approach is not None:
                         from .semantic_settle import Settle
                         ctrl = Settle(mode,radius,pipe.cal,fixture.mm,fixture.shape)
                     elif fixture.shape.startswith("rollback"):
@@ -311,7 +318,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if approach is not None:
                 approach.before(i)
                 d4.before(i)
+            if stop_trace is not None:
+                stop_trace.before(i)
             p.step()
+            if stop_trace is not None:
+                stop_trace.after(i)
             if approach is not None:
                 approach.after(i)
                 d4.after(i)
@@ -360,6 +371,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if stop_trace is not None:
+        config["stop_window"] = stop_trace.rows
     if approach is not None:
         config["g4"] = approach.rows
         config["d4"] = d4.rows

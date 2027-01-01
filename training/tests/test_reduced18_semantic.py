@@ -558,3 +558,36 @@ def test_dfmix_advance_is_gated_and_preserves_release(pose):
     assert b.command(1435)[0]-a.command(1435)[0]==pytest.approx(.035*.88)
     np.testing.assert_allclose(a.prepare(1.52),b.prepare(1.52))
     assert a.variant_name==b.variant_name=="rollback2"
+
+
+@pytest.mark.parametrize("stamp",[543,580,3195,3240,3360,4100,4141,4180,4260])
+def test_staged_stop_latches_and_preserves_dfmix_before_loss(pose,stamp):
+    from openhand_rl.semantic_stop import StagedStop
+    a,b = [StagedStop("scale",42,pose[-1],4.4,k) for k in ("observe","stage2")]
+    for ctrl in (a,b):
+        ctrl.ready.update((60,65,67))
+        ctrl.slow_index = True
+        ctrl.visual.last = stamp-1
+    np.testing.assert_array_equal(a.command(stamp-1),b.command(stamp-1))
+    for ctrl in (a,b):
+        ctrl.visual.fault = "identity"
+    for t in range(stamp,stamp+201):
+        base,cmd = a.command(t),b.command(t)
+        assert b.abort==pytest.approx(stamp*.001)
+        assert np.isfinite(cmd).all() and max(abs(cmd))<=.675
+        if stamp in (543,3195,3240,3360,4100):
+            np.testing.assert_array_equal(base,cmd)
+        if stamp==4141:
+            assert cmd[0]<=base[0]
+            np.testing.assert_array_equal(base[1:],cmd[1:])
+
+
+def test_stop_screen_distinct_real_receipts():
+    from openhand_rl.stop_screen import cases
+    from openhand_rl.reduced18_nine_screen import latency
+    schedule = latency("jitter",20311600,3.25)
+    valid = {t+schedule(t) for t in range(0,5000,20)}
+    drops = list(cases(20311600,"jitter",[-50,-10,30,110]))
+    assert len(set(drops))==12
+    assert all(t in valid for t,_ in drops)
+    assert [d for _,d in drops]==["thumb"]*8+["index"]*4

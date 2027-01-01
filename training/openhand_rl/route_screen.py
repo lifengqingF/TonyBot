@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 from .semantic_route import Route,hardware
 from .semantic_settle import PROFILES
+from .semantic_stop import STOPS
 from .reduced18_margin import run
 from .reduced18_nine_screen import FIXTURES
 
@@ -13,7 +14,7 @@ def fixture(design,base):
         from .semantic_reel import Reel
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,
                     shape="ease",trim_turns=-.25 if design=="easeLoose" else .25)
-    if design in PROFILES or design in ("settle","ease","fill","blend"):
+    if design in STOPS or design in PROFILES or design in ("settle","ease","fill","blend"):
         from .semantic_reel import Reel
         return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=4.4,shape=design)
     if design.startswith("rollback"):
@@ -52,6 +53,7 @@ if __name__=="__main__":
     p.add_argument("--seed",required=True,type=int)
     p.add_argument("--base",default="reference",choices=["reference","stackHi","stackLo"])
     p.add_argument("--paths",nargs="+",default=["ideal","0","10"])
+    p.add_argument("--identity",choices=("thumb","index","middle","ring","little"))
     p.add_argument("--loss",nargs="+",type=int)
     p.add_argument("--workers",type=int,default=5)
     p.add_argument("--guard",action="store_true")
@@ -68,10 +70,10 @@ if __name__=="__main__":
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
     for design in args.paths:
-        if (design in PROFILES or design in ("settle","ease","fill","blend","easeLoose","easeTight") or design.startswith(("reel","rollback"))) and not args.guard:
+        if (design in STOPS or design in PROFILES or design in ("settle","ease","fill","blend","easeLoose","easeTight") or design.startswith(("reel","rollback"))) and not args.guard:
             p.error("reel requires --guard")
         for t in args.loss or [None]:
-            drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
+            drop = (t,args.identity or ("thumb" if t<1000 or t>3000 else "index")) if t is not None else None
             jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
                          None,"screen",fixture(design,args.base),args.delay,True,None,True,True,
                          "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True,args.caps))
