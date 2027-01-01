@@ -56,6 +56,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("invalid score bench")
         if duet:
             from .candeur_duet import Duet as Opening,plan,audit as audit_duet
+            if piece.get("segment")=="bridge":
+                from .candeur_bridge import Bridge as Opening,plan
         p,config = keyboard(seed,radius,cap,support,piece)
     else:
         p,config = bench(seed,radius,cap,support=support)
@@ -540,7 +542,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if ctrl.second:
                 config["second_approach"] = dict(origin_ms=57600,**vars(ctrl.second))
         config["permissions"] = ctrl.permissions
-        if piece["policy"] in ("track","lead"):
+        if piece["policy"] in ("track","lead") or piece.get("segment")=="bridge":
             config["capture_feedback"] = ctrl.feedback
         late = release_audit(task,p.events,contact)
         for cue in task:

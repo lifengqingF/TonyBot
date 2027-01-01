@@ -205,7 +205,7 @@ class Duet(Opening):
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
-        shift = ramp(t,.09,.62)
+        shift = ramp(t,114.49 if self.spec["segment"]=="bridge" else .09,.62)
         yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
@@ -326,8 +326,10 @@ class Duet(Opening):
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
         a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
-        if self.ease and len(self.task)==20:
+        if self.ease and (len(self.task)==20 or self.spec["segment"]=="bridge"):
             for i in (2,3,6,7,10,12,13,16,17):
+                if i>=len(self.task):
+                    continue
                 u = t-self.task[i].on
                 if i in self.ready:
                     gain = .150 if self.slew and i==10 else self.ease[0]
@@ -360,7 +362,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["chord","line","phrase","bridge"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     args = parser.parse_args()
