@@ -32,6 +32,9 @@ def score():
 
 
 def observe(driver,p,points):
+    if driver.spec["segment"]=="probe":
+        driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
+            {k:(v*1000).tolist() for k,v in points.items()}])
     # Keep native pixel permission mandatory. Black keys also require visual
     # evidence the pad marker can reach the raised portion in depth.
     for i,c in enumerate(driver.task):
@@ -77,5 +80,8 @@ def currents(driver,t):
         j = EXTEND[driver.fan_shape]*h
         a[14] -= j
         a[12] += .82*j
+    if driver.spec["segment"]=="probe":
+        from .candeur_depth import sweep
+        a[[12,14,11]] += sweep(t)
     driver.last = a.copy()
     return a

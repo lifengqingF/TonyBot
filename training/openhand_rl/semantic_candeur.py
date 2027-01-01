@@ -67,11 +67,16 @@ def keyboard(seed,radius,cap,support,spec):
                stiffness=rng.uniform(1300,1500))
     down = rng.uniform(46,54)
     left = spec.get('mirror',False)
+    depth = {}
     def assemble(xml,keys):
         rig = support(mount(xml,keys,cfg,radius,cap))
         if "setback_mm" in spec:
             from .candeur_install import install
             rig = install(rig,spec["setback_mm"])
+        if spec.get("pose"):
+            from .candeur_depth import assemble as indexed
+            rig,info = indexed(rig,spec["pose"])
+            depth.update(info)
         if left:
             from .hand_mirror import reflect_rig
             rig = reflect_rig(rig)
@@ -86,6 +91,8 @@ def keyboard(seed,radius,cap,support,spec):
     bounds = (36,67) if fan else (35,65) if opening_left else (45,76) if score_left else (33,64) if left else (60,101 if second else 91)
     p = Piano(*bounds,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
     p.reset(0)
+    if depth:
+        cfg["pose_fit"] = depth
     assert abs(p.geometry[52 if fan else 50 if opening_left else 60 if score_left else 48 if left else (81 if second else 76)].x_m)<1e-8
     source = SCORE.with_name("la_candeur_lh_v1.json") if score_left else SCORE
     return p,dict(seed=seed,down=down,yaw_mm=radius,cap_A=cap,**cfg,piece=spec,

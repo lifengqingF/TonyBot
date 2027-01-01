@@ -45,13 +45,13 @@ class Survey:
         axis = d.geom_xmat[j,2::3]
         x,y,z = d.geom_xpos[j]*1000 + (self.half if axis[1]>0 else -self.half)*axis
         lo,hi = BOXES["front_rail"]
-        if not (lo[0]<x<hi[0] and y<lo[1] and z>hi[2]):
+        if not (lo[0]<x<hi[0] and y<hi[1] and z>hi[2]):
             raise ValueError("tip outside front corner calculation")
-        dy,dz = lo[1]-y,z-hi[2]
+        dy,dz = max(0.,lo[1]-y),z-hi[2]
         dist = math.hypot(dy,dz)-self.radius
         if dist < self.min_tip[0]:
             self.min_tip = [dist,ms,x,y,z]
-        shift = math.sqrt(max(0.,self.radius**2-dz**2))-dy
+        shift = math.sqrt(max(0.,self.radius**2-dz**2))+y-lo[1] if dz<self.radius else 0.
         if shift>self.required[0]:
             self.required = [shift,ms]
         for (a,b),record in self.pairs.items():

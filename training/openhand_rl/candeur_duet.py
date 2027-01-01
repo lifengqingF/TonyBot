@@ -6,7 +6,7 @@ from itertools import groupby
 import json
 from pathlib import Path
 import numpy as np
-from . import candeur_voices as voices
+from . import candeur_voices as voices, candeur_depth as depth
 from .semantic_candeur import Opening,SCORE,FINGERS,midi,Cue,FLEX,ramp
 
 
@@ -50,9 +50,13 @@ def triads(count):
 
 
 def plan(spec):
-    if spec["segment"]=="voices":
+    if spec["segment"] in depth.SEGMENTS or spec["segment"]=="voices":
         if spec["shape"] not in voices.VOICES:
             raise ValueError("choose an isolated two-voice profile")
+        if spec["segment"] in depth.SEGMENTS:
+            from dataclasses import replace
+            cue = voices.score()[depth.SEGMENTS[spec["segment"]]]
+            return (replace(cue,on=5. if spec["segment"]=="probe" else 1.35),)
         return voices.score()
     if spec.get("shape") in voices.VOICES:
         raise ValueError("voice profiles require bar 13")
@@ -288,7 +292,7 @@ class Duet(Opening):
 
     def observe_packet(self,p):
         points = super().observe_packet(p)
-        if self.spec["segment"]=="voices" and not self.visual.fault:
+        if (self.spec["segment"]=="voices" or self.spec["segment"] in depth.SEGMENTS) and not self.visual.fault:
             voices.observe(self,p,points)
             return points
         # Require both fingers in the same accepted exposure.
@@ -389,7 +393,7 @@ class Duet(Opening):
             if self.frame_gains:
                 halt[10] -= self.frame_gains[2]*ramp(t,self.abort,.075)
             return halt
-        if self.spec["segment"]=="voices":
+        if (self.spec["segment"]=="voices" or self.spec["segment"] in depth.SEGMENTS):
             self.last = voices.currents(self,t)
             return self.last
         if self.fan:
@@ -615,6 +619,8 @@ def run(job):
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
     if segment.startswith("lh") or (options and options[0]):
         spec["mirror"] = True
+    if len(options)>2 and options[2]:
+        spec["pose"] = options[2]
     if len(options)>1 and options[1]:
         if segment!="lhA":
             raise ValueError("resolution probe limited to m1")
@@ -639,15 +645,16 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["voices","lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=[*depth.SEGMENTS,"voices","lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*voices.VOICES,*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
     parser.add_argument("--mirror",action="store_true")
     parser.add_argument("--resolution",action="store_true")
+    parser.add_argument("--pose",choices=depth.POSES)
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,g,s,b,w,pad,args.mirror,args.resolution) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
+    jobs = [(args.out,g,s,b,w,pad,args.mirror,args.resolution,args.pose) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
             print(result,flush=True)
