@@ -63,3 +63,16 @@ def test_aborted_lift_latched():
     assert ctrl.command(15736)[10]==pytest.approx(-.205)
     assert ctrl.command(16000)[10]==pytest.approx(-.205)
     assert ctrl.abort==pytest.approx(15.660)
+
+
+def test_high_resolution_and_visibility(prior):
+    from openhand_rl.rail_audit import trial
+    cals,_ = prior
+    records = trial(cals,True,5,20313200,2)
+    for row in records:
+        for residual in row["errors"].values():
+            assert residual is not None and abs(residual)<.5
+    spec = dict(policy="duet",shape="fine",segment="phrase")
+    ctrl = Duet(plan(spec),None,spec)
+    assert ctrl.reference.scale==2 and ctrl.reference.frame
+    assert ctrl.frame_gains[:2]==(.030,.025)

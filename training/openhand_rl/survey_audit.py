@@ -20,7 +20,8 @@ def record(path):
 
 
 if __name__=="__main__":
-    rows = [record(p) for p in sorted(Path("artifacts/reduced18").glob("eye-*/*.json"))]
+    pattern = sys.argv[2] if len(sys.argv)>2 else "eye-*/*.json"
+    rows = [record(p) for p in sorted(Path("artifacts/reduced18").glob(pattern))]
     with open(sys.argv[1],"x",newline="") as stream:
         writer = csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
