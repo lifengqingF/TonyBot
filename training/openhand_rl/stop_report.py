@@ -46,4 +46,4 @@ def record(path):
 
 if __name__=="__main__":
     base = Path(sys.argv[1])
-    write(base/"halt-results.csv",[record(f) for f in sorted(base.glob("halt-*/*.json"))])
+    write(base/(sys.argv[2] if len(sys.argv)>2 else "halt-results.csv"),[record(f) for f in sorted(base.glob("halt-*/*.json"))])

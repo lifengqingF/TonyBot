@@ -2,7 +2,7 @@
 from .semantic_settle import Settle
 from .reduced18_visual_policy import ramp
 
-STOPS = ("observe","stage1","stage2")
+STOPS = ("observe","stage1","stage2","fade50","fade60")
 
 
 class StagedStop(Settle):
@@ -16,11 +16,14 @@ class StagedStop(Settle):
             return a
         dt = ms*.001-self.abort
         c,f,g = (self.abort-self.task[j].on for j in (0,3,4))
-        if self.stop_variant=="stage2":
+        if self.stop_variant in ("stage2","fade50","fade60"):
             if 60 in self.ready and 0<=c<.085 and self.last[10]>.35:
                 a[10] -= .035*ramp(dt,.040,.070)
             if 67 in self.ready:
                 if -.060<=g<.052 and self.last[0]*self.gain>.445:
+                    if self.stop_variant!="stage2" and -.045<=g<-.020:
+                        width = .050 if self.stop_variant=="fade50" else .060
+                        a[0] = self.gain*(self.last[0]+(self.retract[0]-self.last[0])*ramp(dt,0.,width))
                     a[0] -= .024*ramp(dt,.060,.090)
                 elif .052<=g<.14:
                     # Finish the already scheduled release from the last

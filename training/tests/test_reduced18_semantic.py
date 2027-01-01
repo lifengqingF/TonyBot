@@ -591,3 +591,21 @@ def test_stop_screen_distinct_real_receipts():
     assert len(set(drops))==12
     assert all(t in valid for t,_ in drops)
     assert [d for _,d in drops]==["thumb"]*8+["index"]*4
+
+
+@pytest.mark.parametrize("variant",["fade50","fade60"])
+def test_g4_fade_only_changes_m1_after_latch(pose,variant):
+    from openhand_rl.semantic_stop import StagedStop
+    a,b = [StagedStop("scale",42,pose[-1],4.4,k) for k in ("stage2",variant)]
+    for ctrl in (a,b):
+        ctrl.ready.add(67)
+        ctrl.slow_index = True
+        ctrl.visual.last = 4119
+    np.testing.assert_array_equal(a.command(4119),b.command(4119))
+    for ctrl in (a,b):
+        ctrl.visual.fault = "identity"
+    np.testing.assert_array_equal(a.command(4120),b.command(4120))
+    x,y = a.command(4150),b.command(4150)
+    assert y[0]<x[0]
+    np.testing.assert_array_equal(x[1:],y[1:])
+    np.testing.assert_array_equal(a.command(4270),b.command(4270))
