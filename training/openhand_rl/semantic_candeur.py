@@ -89,6 +89,17 @@ BRAKE = {**dict.fromkeys(TRIM,7.34),"brake":7.42,"check":7.37,"coast":7.47}
 SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 
+# M7 dip before bottoming and optional smooth follow-through, relative to
+# the existing little finger waveform. No measurements of key/contact state.
+TOUCH = {"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
+
+
+def c6_trim(u,shape):
+    dip,load = TOUCH[shape]
+    return (-dip*(ramp(u,-.109,.03)-ramp(u,-.070,.024))
+            +load*(ramp(u,-.054,.021)-ramp(u,-.018,.034)))
+
+
 class Opening:
     def __init__(self,task,cal,spec):
         self.task,self.cal,self.spec = task,cal,spec
@@ -226,6 +237,8 @@ class Opening:
             else:
                 pulse = ramp(u,-.132,.11)
                 a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(u,release,.08))
+                if c.midi==84 and c.name=="little" and self.spec.get("touch"):
+                    a[6] += c6_trim(u,self.spec["touch"])
                 if c.name=="index" and policy!="first":
                     a[0] -= .024*(ramp(u,-.096,.025)-ramp(u,-.064,.023))
                     a[0] += .526*(ramp(u,-.135,.11)-ramp(u,-.132,.11))
@@ -246,10 +259,12 @@ def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,seed,base,delay,rail,count,policy,start,setback = job
+    out,seed,base,delay,rail,count,policy,start,setback,touch = job
     spec = dict(count=count,policy=policy,start=start)
     if setback is not None:
         spec["setback_mm"] = setback
+    if touch:
+        spec["touch"] = touch
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
@@ -257,6 +272,8 @@ def simulate(job):
     row["mode"] = "la_candeur_rh"
     names = {p.name:digest(p) for p in SCORE.parent.glob("*.py")}
     tag = "" if setback is None else f"sb{setback:g}-"
+    if touch:
+        tag += touch+"-"
     with (out/f"{tag}{seed}-m{start}-{base}-{delay}-{policy}-{count}.json").open("x") as f:
         json.dump(dict(rows=[row],sources=names),f,allow_nan=False,separators=(",",":"))
     return seed,policy,count,row["sustained"],row["faults"],len(row["events"])
@@ -272,10 +289,12 @@ if __name__=="__main__":
     parser.add_argument("--delay",default="20")
     parser.add_argument("--start",type=int,choices=[1,2,3,4],default=1)
     parser.add_argument("--setback-mm",nargs="+",type=float,default=[None])
+    parser.add_argument("--touch",nargs="+",choices=["stock",*TOUCH],default=["stock"])
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b) for b in args.setback_mm for s in args.seed
+    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape)
+            for shape in args.touch for b in args.setback_mm for s in args.seed
             for n in args.count for w in args.policy]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(simulate,jobs):
