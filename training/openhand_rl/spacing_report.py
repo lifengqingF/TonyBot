@@ -12,7 +12,7 @@ from .witness_report import identity_check,ROOT
 
 DIGITS = ["thumb","little","ring","middle","index"]
 PAIRS = [a+"-"+b for a,b in combinations(DIGITS,2)]
-COUNTS = {"check":6,"mount":30,"jitter":12,"backup":6,"stop":30}
+COUNTS = {"check":6,"mount":30,"jitter":12,"backup":6,"stop":30,"early":6,"reserve":6}
 
 
 def audit(path,kind):
@@ -47,7 +47,7 @@ def audit(path,kind):
                     assert not alt
                 result.append(contained(r))
                 continue
-        if kind=="stop":
+        if kind in ("stop","early","reserve"):
             result.append(clean_abort(r))
             continue
         for t,spots in r["frames"]:
@@ -90,7 +90,7 @@ thresholds only. Collision detection and strike scoring remain unchanged.</p>
     return page+"""</table></div>
 <p>Check replays six development cases. Mount and jitter require sustained full scales.
 Backup requires two successful synchronized recoveries and four clean aborts after deliberately
-dropping the primary thumb observation. Stop requires clean aborts in interrupted crossings.
+dropping the primary thumb observation. Stop requires clean aborts in interrupted crossings. Early repeats the early-stop subset with a wider opening. Reserve tests that gesture on new fixtures.
 An abort never counts as a musical pass.</p><p>Fixtures repeat across conditions.
 Camera data does not establish real physical clearance.</p></html>"""
 

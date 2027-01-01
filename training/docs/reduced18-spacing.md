@@ -63,3 +63,11 @@ minimum gap 3.227 mm. The four aborts fail the musical criterion.
 
 All 30 camera stops were physically contained and musically failed.
 The early group still has a 2.046 mm thumb/middle minimum during abort.
+
+Use fb3df7e for the original screens. The updated early abort adds
+−.032 A of middle and index spread over the same 75 ms. Only this abort
+window changes. Replay with python -m openhand_rl.spacing_trial EARLY early
+or run the reserve batch with python -m openhand_rl.spacing_trial RESERVE reserve.
+All six matched early stops were clean and the minimum gap increased to
+2.550 mm. New seeds 20308300–301 also had six clean stops with minimum
+2.516 mm. Both are below 3 mm and remain clearance warnings.

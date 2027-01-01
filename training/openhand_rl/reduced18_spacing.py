@@ -13,3 +13,11 @@ class Spacing(Lead):
         a[3] += .003*(ramp(g,-.45,.10)-ramp(g,-.25,.09))
         a[5] += .011*(ramp(g,-.36,.13)-ramp(g,-.06,.14))
         return a
+
+    def command(self,ms):
+        out = super().command(ms)
+        if self.abort is not None and -.16<=self.abort-self.e-.9<-.05:
+            opening = ramp(ms*.001,self.abort,.075)
+            out[3] -= .032*opening
+            out[1] -= .032*opening
+        return out
