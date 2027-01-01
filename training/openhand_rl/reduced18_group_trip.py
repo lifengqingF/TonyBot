@@ -13,6 +13,9 @@ LINKS = {"single":(None,None,None),"group":(500,500,None),
 # M9, M10, M12, M14, M16, M18 targets in A. None preserves relief.
 UNLOAD = {
     "relief":None,
+    "pivot":(-.335,.108,-.065,None,None,.224),
+    "curl":(-.335,.145,-.065,None,None,.224),
+    "glide":(-.335,.075,-.065,None,None,.224),
     "guide":(-.335,.035,-.078,None,None,.224),
     "tuck":(-.335,.068,-.078,None,None,.224),
     "slowarc":(-.335,.035,-.078,None,None,.224),
@@ -32,6 +35,20 @@ def unload(link,elapsed,origin,standard):
         if goal is None:
             continue
         start,width = (45000,250000) if j!=9 else (0,60000)
+        if link in ("pivot","curl","glide"):
+            start,width = (0,90000)
+            if j==8:
+                # Let the yaw move begin before swinging across the front edge.
+                mid = origin[j]+.055
+                if elapsed<=45000:
+                    u = elapsed/45000
+                    standard[j] = origin[j]+(mid-origin[j])*u*u*(3-2*u)
+                else:
+                    u = min(1.,(elapsed-45000)/165000)
+                    standard[j] = mid+(goal-mid)*u*u*(3-2*u)
+                continue
+            if j==9:
+                width = 65000
         if link in ("guide","tuck","slowarc","early"):
             start,width = {8:(55000,220000),9:(0,60000),11:(0,190000),
                            17:(0,190000)}[j]
