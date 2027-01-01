@@ -77,3 +77,21 @@ def test_post_release_failure_preserved():
         row = json.loads(path.read_text())["rows"][0]
         assert not row["passed"] and row["abort"] is not None
         assert not row["late_contacts"]
+
+
+def test_1800_qualification_and_headroom():
+    import json
+    from pathlib import Path
+    from openhand_rl.tempo_report import render
+    from openhand_rl.tempo_audit import audit
+    root = Path(__file__).resolve().parents[1]/"artifacts/reduced18"
+    qualified = root/"tempo-1800-d"
+    a = audit(qualified)
+    assert a["stage_pass"] and a["sustained"]==8
+    assert a["headroom"]["shoulder_yaw"]["reserve_A"]==pytest.approx(.0545)
+    html = render([qualified,root/"tempo-1800-a"])
+    assert "Qualified" in html and "Held" in html and "Contact gap" in html
+    for path in qualified.glob("*.json"):
+        r = json.loads(path.read_text())["rows"][0]
+        assert not r["late_contacts"] and not r["clipped"]
+        assert all(min(v.values())>=0 for v in r["motors"].values())

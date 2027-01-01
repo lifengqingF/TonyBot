@@ -49,9 +49,20 @@ class Tempo(Octave):
         self.visual.tick(ms)
         if not self.visual.fault:
             a = super().command(ms)
-            if self.beat<2 and 72 in self.ready:
-                u = ms*.001-self.task[-1].on
-                a[6] -= .018*(ramp(u,-.12,.08)-ramp(u,-.018,.038))
+            # Advance only the rising motor profiles. The task, visual
+            # permission, initial lead and release clocks do not move.
+            if self.beat<2:
+                for cue in self.task:
+                    if cue.midi not in self.ready or cue.midi not in (69,72):
+                        continue
+                    u = ms*.001-cue.on
+                    early = .010 if cue.midi==72 else .004
+                    delta = ramp(u+early,-.126,.11)-ramp(u,-.126,.11)
+                    a[6 if cue.midi==72 else 2] += (.60-.074)*delta
+                    support = ramp(u+early,-.051,.055)-ramp(u,-.051,.055)
+                    a[[12,14,16]] += np.array([-.45,-.32,-.15])*support
+                    if cue.midi==72:
+                        a[6] -= .018*(ramp(u+early,-.12,.08)-ramp(u+early,-.018,.038))
             return a
         t = ms*.001
         if self.abort is None:

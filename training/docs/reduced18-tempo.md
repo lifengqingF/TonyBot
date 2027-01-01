@@ -43,3 +43,49 @@ crossing dropout trials. tempo-1800-b-loss (20296300–307) had eight intended
 aborts without physical contact faults. tempo-1800-c 20296200–207 retained
 eight continuous contact intervals each but four C5 timing/hold failures
 (21–23 ms late). 4/8 qualified. Do not advance on this candidate.
+
+## 1800 ms clearance
+
+The next policy advanced only the rising portion and arm support for C5
+by 10 ms and A4 by 4 ms. Release targets and stroke durations at the
+evaluator remain unchanged. LF-normalized policy SHA-256
+99bb8ee9382e6d2cc086efa8ff2c18ae3cc4a5c9c029041033077eba98943737.
+tempo-1800-d 20296400–407 qualified 8/8 sustained. Hold 151.5–177.5 ms,
+worst event error 17.5 ms, peak 1.863 N, closest sampled gap 2.620 mm.
+No current clipping, slack or post-release contact. Use the commands below
+from training. The independent log audit exits nonzero on an incomplete or
+failed stage. Use separate output directories for every attempt.
+
+```
+python -m openhand_rl.reduced18_tempo d scale --beat 1800 --seed 20296400 --count 8 --workers 4
+python -m openhand_rl.tempo_audit d
+python -m openhand_rl.tempo_report d.html d
+```
+
+## Hardware constraints for Tony's support audit
+
+At this stage M12 shoulder yaw peaks at 0.6955 A and 0.04173 Nm, leaving
+0.0545 A or 0.00327 Nm (7.27%). M11 thumb abduction has 0.11 A left,
+ordinary flexion 0.20 A, wrist deviation 0.23 A and shoulder pitch
+0.30 A. The voltage peak is 3.864 V or less on a 12 V bus and travel
+at most 2.024 rad of 5 rad. Tightest branch reserve is about 0.285 N.
+Current reserves assume a cool motor, 0.06 Nm/A and ideal transmission.
+Peak loads occur at different times. The shoulder and forearm roll channels
+are present but do not receive active currents on this trajectory.
+
+Keep ideal 95% arm support as an explicit benchmark assumption. The actual
+mechanism must supply an angle-dependent torque while permitting free yaw.
+A spring or cam attached off axis can consume yaw margin. The M12 5 mm spool
+and 25 mm joint radius give an ideal additional differential line load
+of 0.654 N, or about 0.0164 Nm joint torque at peak demand, before friction
+and inertia. Shoulder pitch has about 0.090 Nm equivalent joint margin.
+These are screening numbers, not measured tolerance to added loads. Use
+the logged arm angle trajectory to check cable routing, spring moment arms,
+worst-case residual torques, friction and hysteresis under payload on both
+motion directions. Tony owns the independent mechanism evaluation. No new
+gravity model or hardware qualification is claimed here.
+
+First 1500 ms attempt tempo-1500-a, 20296500–507, failed 0/8.
+The thumb clipped the G4 surface while pressing F4 and the index
+was not visually aligned in time for G4. Late recontacts scored even
+with missing events. Stop acceleration until this stage passes.
