@@ -77,6 +77,9 @@ SHAPES = {"stock":(.147,.32,0.,0.,0.),"seat":(.134,.46,.008,-.006,.045),
 # current rise width and timing at its end, s
 GLIDE = {"arc":(.15,-.004),"soft":(.17,.006),"press":(.14,-.015),
          "even":(.11,-.022),"low":(.13,-.002)}
+BALANCE = {"dual":(.15,-.021,.04),"dual2":(.16,-.021,.03),"dual3":(.15,-.012,.06),
+           "dual4":(.13,-.016,.04),"dual5":(.17,-.014,.05)}
+GLIDE.update({k:v[:2] for k,v in BALANCE.items()})
 SHAPES.update(dict.fromkeys(GLIDE,(.134,.38,0.,0.,.060)))
 
 
@@ -116,6 +119,7 @@ class Duet(Opening):
         yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
+        balance = BALANCE.get(self.spec["shape"])
         extra = 0.
         for group in self.groups:
             for i,c in group:
@@ -126,6 +130,8 @@ class Duet(Opening):
                 if i not in self.ready:
                     continue
                 if len(group)==2:
+                    if balance and c.name=="index":
+                        a[10] -= .065*(ramp(tail,.045,.075)-ramp(tail,.45,.14))
                     extra = max(extra,(elbow-.32)*(ramp(u,-.085,.075)-ramp(tail,.07,.065)))
                     u += index if c.name=="index" else ring
                     a[FLEX[c.name]] -= relief*(ramp(u,.04,.10)-ramp(tail,-.12,.10))
@@ -139,7 +145,7 @@ class Duet(Opening):
                     if glide:
                         width,end = GLIDE[self.spec["shape"]]
                         if c.name=="index":
-                            end -= .010
+                            end -= .002 if balance else .010
                             tail += .003
                     elif c.name=="index":
                         u += .003
@@ -149,6 +155,9 @@ class Duet(Opening):
                         a[0] -= .05*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                         a[0] += .08*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
                     pulse = ramp(u,end-width,width) if glide else ramp(u,-.132,.11)
+                    if glide and balance:
+                        force = balance[2] if c.name=="index" else -balance[2]
+                        a[FLEX[c.name]] += force*(pulse-ramp(u,.055,.09))
                     release = .05 if c.name=="index" else .054
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
