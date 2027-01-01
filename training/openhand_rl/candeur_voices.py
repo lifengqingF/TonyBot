@@ -45,6 +45,12 @@ DECEL = {"park1":(5.40,.54,.000),"park2":(5.48,.70,-.006),
          "park3":(5.55,.88,-.010),"park4":(5.48,.88,.004)}
 ROTATE.update(dict.fromkeys(DECEL,ROTATE["fanC"]))
 PAIR.update({k:(.036,.072,.030-.17*v[1],v[2]) for k,v in ROTATE.items()})
+PIVOT = {"bend1":(.28,.42,.000),"bend2":(.30,.42,-.002),
+         "bend3":(.33,.43,-.004),"bend4":(.36,.44,-.005),"bend5":(.40,.47,-.007)}
+for name,(turn,brake,side) in PIVOT.items():
+    PAIR[name] = (.036,.072,.030-.19*turn,1.26)
+    ROTATE[name] = (.072,turn,1.26)
+    DECEL[name] = (5.56,brake,side)
 ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
 CALM["settle17"] = CALM["settleA"]
