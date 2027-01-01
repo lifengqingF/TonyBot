@@ -85,3 +85,8 @@ original readiness and the failed screen alongside matched follow-up runs.
 
 Use the [paired 900 ms screen](reduced18-nine-screen.md) for combined
 errors and jitter. Keep clean aborts separate from successful scales.
+
+## D21 · Synchronized thumb visibility
+
+Keep the [secondary camera](reduced18-witness.md) opt-in. It can preserve
+identity only. All strike permissions require primary measurements.
