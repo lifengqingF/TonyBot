@@ -11,12 +11,27 @@ PAIRS = {"center1":(.34,-.61),"center2":(.355,-.61),"center3":(.37,-.61),
          "center4":(.365,-.625),"center5":(.38,-.625)}
 
 
+# Steer the lateral arc after optical permission as the pad flexes left.
+STEER = {"swing1":.036,"swing2":.060,"swing3":.085,"swing4":.110}
+PAIRS.update(dict.fromkeys(STEER,PAIRS["center1"]))
+original = voices.currents
+
+
+def steer(driver,t):
+    a = original(driver,t)
+    if 0 in driver.ready and driver.fan_shape in STEER:
+        delta = STEER[driver.fan_shape]
+        a[11] -= delta*(voices.ramp(t,1.175,.145)-voices.ramp(t,4.96,.20))
+    return a
+
+
 def trial(job):
     out,shape,seed,base = job
     voices.LIGHT[shape] = voices.ARC[shape] = PAIRS[shape]
     voices.SOFT[shape] = voices.SOFT["pin1"]
     voices.BLACK[shape] = voices.BLACK["pin1"]
     voices.VOICES[shape] = voices.VOICES["pin1"]
+    voices.currents = steer
     return run((out,"whiteG",seed,base,shape,100,False,False,"light"))
 
 
