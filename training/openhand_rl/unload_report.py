@@ -32,6 +32,20 @@ def collect(base):
                                     and g["end_total_N"]<=.01) if trip else None,
                       end_y_mm=1000*samples[-1][2] if samples else None,
                       end_z_mm=1000*samples[-1][3] if samples else None)
+        # All times relative to the actual watchdog trip. Contact spans
+        # are inclusive, and physics bins are 0.5 ms wide.
+        later = [c for c in row["contacts"] if trip and c[0]*500>trip]
+        front = [x for x in samples if x[2]<=0]
+        fields.update(first_new_ms=later[0][0]*.5-trip/1000 if later else None,
+                      last_end_ms=max(0,(last+1)*.5-trip/1000) if trip else None,
+                      post_span_ms=sum((c[1]+1-c[0])*.5 for c in later),
+                      min_front_bottom_mm=min((x[3]*1000-5 for x in front),default=None),
+                      min_y_mm=min((x[2]*1000 for x in samples),default=None),
+                      M9_peak_A=row["motors"]["thumb_opposition"]["request_A"],
+                      M10_peak_A=row["motors"]["thumb_flex"]["request_A"],
+                      M11_end_A=samples[-1][13] if samples else None,
+                      M11_end_tracked_A=t["trace"][-1][-1],
+                      min_line_N=row["drive"]["min_N"])
         records.append(fields)
     write(base/"unload-summary.csv",records)
 
