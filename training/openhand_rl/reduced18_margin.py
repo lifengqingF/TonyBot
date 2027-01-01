@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -45,7 +45,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("return screen requires relief")
         base = support
         support = lambda xml: mount(base(xml),seat)
+    if rail:
+        from .reduced18_case_boundary import enclose,BOXES
+        inner_mount = support
+        support = lambda xml: enclose(inner_mount(xml))
     p,config = bench(seed,radius,cap,support=support)
+    if rail:
+        config["assumed_boundary_mm"] = BOXES
     if support:
         config.update(profile=profile,branches=p.model.ntendon)
         if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():

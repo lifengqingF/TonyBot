@@ -3,7 +3,7 @@ from .reduced18_visual_policy import ramp
 from .semantic_stop import StagedStop
 
 # thumb early and late mA, share on M10, percent unload on M9, G4 mA
-CADENCE = {"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
+CADENCE = {"phase":(0,0,0,0,14),"tempo":(0,0,0,0,14),"mild":(12,16,.25,0,14)}
 WAVES = dict(**CADENCE,pair=(40,55,.25,2,20),broad=(55,65,.46,0,20),
              base=(0,0,0,0,0),soft=(30,36,.46,0,0),wide=(55,65,.46,0,0),
              share=(40,55,.25,2,0),index=(0,0,0,0,20),deep=(0,0,0,0,40))
@@ -54,6 +54,16 @@ class Cadence(Touch):
         return points
 
     def lead_ms(self,note):
+        if self.wave=="phase":
+            # Compensate for our own head start before estimating delayed descent.
+            first = min(11.,max(0.,30*(self.sight.get(360,(-7.,))[0]+6.875)))
+            if note==60:
+                return first
+            lag = 0.
+            if 540 in self.sight:
+                adjusted = self.sight[540][0]-.085*first
+                lag = min(12.,max(0.,10*(2.0-adjusted)))
+            return lag+{65:5,67:8}.get(note,0)
         if note==60:
             v = self.sight.get(360,(-7.,))[0]
             return (6 if self.wave=="mild" else 0)+min(10.,max(0.,20*(v+6.875)))

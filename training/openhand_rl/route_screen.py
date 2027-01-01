@@ -73,7 +73,10 @@ if __name__=="__main__":
     p.add_argument("--wave",nargs="+",choices=WAVES)
     from .reduced18_group_trip import UNLOAD
     p.add_argument("--posture",nargs="+",choices=UNLOAD)
+    p.add_argument("--rail",action="store_true")
     args = p.parse_args()
+    if args.rail and not args.posture:
+        p.error("--rail requires --posture")
     if args.posture and not args.wave:
         p.error("--posture requires --wave")
     if args.wave and (args.seat!=["stock"] or args.paths!=["stage2"]):
@@ -115,6 +118,8 @@ if __name__=="__main__":
     if args.posture:
         jobs = [(args.out/f"{job[0].stem}-{item}.json",*job[1:],item)
                 for job in jobs for item in args.posture]
+    if args.rail:
+        jobs = [(job[0],*job[1:],True) for job in jobs]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)
