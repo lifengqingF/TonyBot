@@ -32,6 +32,9 @@ for name in ARC:
 LINK = {"draw1":.25,"draw2":.36,"draw3":.44}
 TRACK = {"slide1":.022,"slide2":.040,"slide3":.058}
 LINK.update(dict.fromkeys(TRACK,.36))
+TUNE = {"rail1":.319,"rail2":.332,"rail3":.345,"rail4":.356}
+TRACK.update(dict.fromkeys(TUNE,.047))
+LINK.update(TUNE)
 for name in LINK:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
@@ -135,8 +138,10 @@ def currents(driver,t):
         if driver.fan_shape in TRACK and driver.task[0].midi==79:
             if driver.spec["segment"]=="probe":
                 pull = ramp(t,.14,.65)-ramp(t,1.74,.75)+ramp(t,3.2,.75)
+                if driver.fan_shape in TUNE:
+                    pull -= .40*(ramp(t,1.75,.45)-ramp(t,2.79,.45))
             tm,y = getattr(driver,"depth_reading",(-1000,0.))
-            if 0<=t*1000-tm<=46:
+            if 0<=t*1000-tm<=(60 if driver.fan_shape in TUNE else 46):
                 # Brake the return towards the surveyed rear target.
                 target = 76.-27.*pull
                 trim = np.clip((y-target)*.006,-.085,.085)
