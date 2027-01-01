@@ -45,3 +45,57 @@ def test_phase_age():
     assert approach_gain(samples(46,39)) is None
     assert approach_gain({}) is None
     assert approach_gain(samples(20,float("nan"))) is None
+
+
+def test_registered_chord():
+    from openhand_rl.piano import piano_geometry
+    keys = {k.midi:k for k in piano_geometry(45,76)}
+    assert keys[60].x_m==pytest.approx(0.)
+    assert keys[64].x_m==pytest.approx(.047)
+
+
+def test_phase_missing_latches():
+    from openhand_rl.candeur_duet import Duet
+    spec = dict(policy="duet",shape="load2",segment="phrase")
+    driver = Duet(plan(spec),None,spec)
+    driver.visual.tick = lambda ms: None
+    driver.ready.add(0)
+    driver.command(1406)
+    assert driver.visual.fault=="missing_phase"
+    assert driver.abort==pytest.approx(1.406)
+
+
+def test_no_gain_matches_existing_controller():
+    from openhand_rl.candeur_duet import Duet
+    import numpy as np
+    def make(shape):
+        spec = dict(policy="duet",shape=shape,segment="phrase")
+        driver = Duet(plan(spec),None,spec)
+        driver.visual.tick = lambda ms: None
+        driver.ready.update(range(20))
+        driver.reference.deadlines.clear()
+        driver.advance = 0.
+        return driver
+    base,target = make("early2"),make("load2")
+    for ms in (4020,8540,15500):
+        np.testing.assert_array_equal(base.command(ms),target.command(ms))
+    target.advance = 1.
+    assert target.command(22940)[0]>base.command(22940)[0]
+
+
+def test_release_leaves_target_and_attack_unchanged():
+    from openhand_rl.candeur_duet import Duet
+    import numpy as np
+    def make(shape):
+        spec = dict(policy="duet",shape=shape,segment="lh17")
+        driver = Duet(plan(spec),None,spec)
+        driver.visual.tick = lambda ms: None
+        driver.ready.update((0,1))
+        driver.reference.deadlines.clear()
+        return driver
+    base,target = make("load2"),make("tail5")
+    assert base.task==target.task
+    for ms in (1320,4000,5100):
+        np.testing.assert_array_equal(base.command(ms),target.command(ms))
+    delta = target.command(4880)-base.command(4880)
+    assert np.flatnonzero(delta).tolist()==[4] and delta[4]>0

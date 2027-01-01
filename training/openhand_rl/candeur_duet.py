@@ -169,6 +169,7 @@ PHASE = {"phase1":(.022,.020,.009),"phase2":(.030,.027,.014)}
 PRESS = {"assist1":.05,"assist2":.10,"assist3":.15}
 PHASE.update(dict.fromkeys(PRESS,(.016,.014,.008)))
 LOAD = {"load1":.055,"load2":.092,"load3":.118}
+LOAD["tail5"] = LOAD["load2"]
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
 SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
@@ -198,6 +199,7 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.ring_delay = .005 if spec["shape"]=="tail5" and len(task)==2 else 0.
         self.loading = LOAD.get(spec["shape"],0.)
         self.press = PRESS.get(spec["shape"],0.)
         self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
@@ -460,7 +462,7 @@ class Duet(Opening):
                     if glide and balance:
                         force = balance[2] if c.name=="index" else -balance[2]
                         a[FLEX[c.name]] += force*(pulse-ramp(u,.055,.09))
-                    release = .05 if c.name=="index" else .054
+                    release = .05 if c.name=="index" else .054+(self.ring_delay if c.name=="ring" else 0.)
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
         a[[12,14,16]] = np.array([-.45,-.32,-.15])*max(supports,default=0.)
