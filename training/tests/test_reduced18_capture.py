@@ -53,3 +53,14 @@ def test_approach_requires_real_permission_and_preserves_finger_clock():
     for p in (old,new):
         p.visual.last = 4650
     assert new.command(4650)[0]==old.command(4650)[0]
+
+
+def test_nine_stays_separate_and_uses_raw_permission():
+    from openhand_rl.reduced18_nine import Nine
+    p = Nine("scale",42)
+    assert [round(c.on*1000) for c in p.task]==list(range(550,6851,900))
+    p.observe(3060,image(3040,7.))
+    assert 65 not in p.ready
+    p.observe(3080,image(3060))
+    assert 65 in p.ready
+    assert list(p.ready)==[65]

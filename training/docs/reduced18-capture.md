@@ -82,3 +82,27 @@ minimum 2.987 mm. Ring/little reached 3.144 mm at 20 ms and 2.468 mm at
 40 ms. All-finger sampled minimum was 2.251 mm between ring and middle.
 Flag the sub-3 mm clearances. The trial count does not establish robustness
 to untested fixtures, camera jitter, actual construction or rapid playing.
+
+## Separate 900 ms feasibility experiment
+
+    python -m openhand_rl.reduced18_margin NINE scale --profile nine --beat 900 --cap .675 --radius 42 --seed 20304400 --count 8 --workers 4
+
+This is a separate nominal 20 ms model using the passive springs, fixed
+900 ms clock, captured thumb window, current pulses and native visual
+corrections. It does not transfer the two calibrated 1000 ms image samples
+to different movement phases. No claim about delayed or perturbed operation.
+
+Three development crossings starting at 20304200 failed raw G4 readiness
+(nine-cross). Earlier index spread restored the three crossings (nine-cross-b)
+and four full scales (nine-scale, 20304300). Their minimum sampled full-scale
+gap was only 1.239 mm. Increasing the first index lift from .026 to .046 A
+gave three sustained crossings (nine-cross-c) with every-step thumb/index
+minimum 2.257 mm. The final test also increased the second lift from .012 to
+.021 A. Each earlier crossing directory archives its policy.txt for replay.
+
+Nine-check sustained 8/8 fresh nominal scales, 64 actual simulated presses
+and releases, 143.5–175.5 ms holds, 18.5 ms worst error, 1.729 N peak.
+Every-step thumb/index and ring/little minima were 3.247 and 5.340 mm.
+All-finger sampled minimum was 2.916 mm (middle/index), a sub-3 mm warning.
+This is nominal feasibility only. Keep the 1000 ms approach policy for
+matched tolerance and 40 ms tests. No physical safety margin is established.

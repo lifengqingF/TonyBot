@@ -53,7 +53,14 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
-    drive,ctrl = LimitedDrive(m,d,radius,cap),SectorPolicy(mode,beat,radius)
+    drive = LimitedDrive(m,d,radius,cap)
+    if profile=="nine":
+        from .reduced18_nine import Nine
+        if beat!=900 or radius!=42:
+            raise ValueError("nine is a 900 ms sector-only development profile")
+        ctrl = Nine(mode,radius)
+    else:
+        ctrl = SectorPolicy(mode,beat,radius)
     if profile=="clearance":
         from .reduced18_clearance import ClearancePolicy
         ctrl = ClearancePolicy(mode,beat,radius)
@@ -67,7 +74,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         raise ValueError("expected 20 or 40 ms camera latency")
     if delay!=20 or profile in ("capture","approach"):
         config["delay_ms"] = delay
-    task = schedule(mode,beat)
+    task = ctrl.task if profile=="nine" else schedule(mode,beat)
     f4 = next(c.on for c in task if c.midi==65)
     amps = np.zeros(m.nu)
     volts = np.zeros(m.nu)
@@ -81,7 +88,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     clearance = (1.,0,0,0)
     close = (1.,0,0,0)
     thumb_index = [(a,b) for a in geoms[-1] for b in geoms[0]]
-    if profile in ("capture","approach"):
+    if profile in ("capture","approach","nine"):
         small_gap = (1.,0,0,0)
         small_pairs = [(a,b) for a in geoms[2] for b in geoms[3]]
     arm = []
@@ -106,7 +113,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<close[0]:
                         close = (dist,i/2,a,b)
-            if profile in ("capture","approach"):
+            if profile in ("capture","approach","nine"):
                 for a,b in small_pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<small_gap[0]:
@@ -185,7 +192,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             return [float(values.min()),float(values.max()),float(np.abs(np.diff(values)).sum())]
         config["geometry"] = dict(yaw_rad=travel(angles),sector_mm=travel(angles*radius*fixture.yaw),
                                   spool_mm=travel(spool*5),peak_mm_s=float(abs(speed).max()*5))
-    if profile in ("capture","approach"):
+    if profile in ("capture","approach","nine"):
         dist,stamp,g1,g2 = small_gap
         config["ring_little_mm_ms_geoms"] = [1000*dist,stamp,m.geom(g1).name,m.geom(g2).name]
     late = after_release(p.events,contact)
@@ -256,13 +263,13 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory",type=Path)
     parser.add_argument("mode",choices=["scale","cross","loss","association"])
-    parser.add_argument("--beat",type=int,choices=[1200,1000],default=1200)
+    parser.add_argument("--beat",type=int,choices=[1200,1000,900],default=1200)
     parser.add_argument("--radius",type=int,choices=[25,42],required=True)
     parser.add_argument("--cap",type=float,choices=[.675,.75],required=True)
     parser.add_argument("--seed",type=int,required=True)
     parser.add_argument("--count",type=int,default=1)
     parser.add_argument("--workers",type=int,default=3)
-    parser.add_argument("--profile",choices=["original","passive","clearance"],default="original")
+    parser.add_argument("--profile",choices=["original","passive","clearance","nine"],default="original")
     args = parser.parse_args()
     if args.count<1 or args.workers<1:
         parser.error("positive count and workers required")
