@@ -126,3 +126,26 @@ def test_semantic_schedule(pose):
         ctrl = cls("scale",42,pose[-1])
         assert np.allclose(np.diff([c.on for c in ctrl.task]),beat)
         assert len(ctrl.command(0))==18
+
+
+def test_precontact_gate_and_latency(pose,packet):
+    from openhand_rl.semantic_guard import Guard
+    ctrl = Guard("scale",42,pose[-1])
+    ctrl.observe_packet(replace(packet,receipt_ms=40))
+    assert ctrl.lag
+    ctrl.ready.add(60)
+    ctrl.visual.last = 450
+    ctrl.command(451)
+    assert ctrl.visual.fault=="late_gate"
+    assert ctrl.abort==pytest.approx(.451)
+
+
+def test_abort_audit():
+    from openhand_rl.semantic_phase import audit
+    trial = dict(abort=.54,passed=False,late_contacts=[],faults=["identity","sequence"],
+                 contacts=[[949,1128]],events=[])
+    assert audit(trial)
+    assert not audit(dict(trial,events=[dict(type="key_on",time_s=.546)]))
+    assert not audit(dict(trial,contacts=[[1081,1128]]))
+    assert not audit(dict(trial,faults=["drive"]))
+    assert not audit(dict(trial,late_contacts=[1]))
