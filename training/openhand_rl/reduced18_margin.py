@@ -411,7 +411,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("unplanned")
     if foc is not None:
         if seat:
-            config["thumb_return"] = thumb_return.report()
+            config["thumb_return"] = dict(thumb_return.report(),end_F4_N=float(p._contact[65]),
+                                          end_F4_mm=float(1000*p.depth_m(65)))
         config["inner"] = foc.report(drive)
         bad.update(foc.bad)
         if interlock:

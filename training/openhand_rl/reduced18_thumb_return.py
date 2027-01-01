@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from .reduced18_drive import KT,R,P
 
 # Differential spring seat offset (rad), common preload per line (N), trim flag
-CASES = dict(stock=(0.,4.5,False),light=(0.,4.1,False),loose=(0.,3.7,False),
+CASES = dict(edge=(.042,4.46,True),stock=(0.,4.5,False),light=(0.,4.1,False),loose=(0.,3.7,False),
              raw=(.0672,4.5,False),small=(.042,4.5,True),seat=(.0672,4.5,True),
              lean=(.0672,4.1,True),over=(.126,4.5,True))
 K = .04

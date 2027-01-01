@@ -46,3 +46,11 @@ def test_seat_mount_preserves_motor_count_and_range():
     for suffix in ("pull","return"):
         i = m.tendon("thumb_abduction_"+suffix).id
         assert -m.tendon_lengthspring[i,1]*m.tendon_stiffness[i]==pytest.approx(4.1)
+
+def test_report_uses_previous_full_bin_and_absolute_preload():
+    from openhand_rl.seat_report import approach
+    x = [99.5,0.,0.,0.,4.,4.,16.,1.,2.]
+    row = dict(contacts=[[200,220,"thumb_pad","piano_key_65_surface_0"]],
+               config=dict(thumb_return=dict(trace=[x],preload_N=4.,k=1000.)))
+    assert approach(row,65)==[100.,4.,4.,16.,1.,2.,19.,3.]
+    assert approach(row,60)==[None]*8
