@@ -50,3 +50,33 @@ Ideal sensors except quantization and sample timing. No real sensor latency test
 The evaluator alone checks geometry, key events and force limits. This bench
 does not implement the complete R4 independent I/O or strict trial gates.
 Next test adjacent digit collisions, offsets outside training and sensor delay.
+
+## M9–11 thumb and M12–18 arm
+
+```
+python -m openhand_rl.reduced18_reach thumb thumb.json
+python -m openhand_rl.reduced18_reach arm arm.json
+python -m pytest -q tests/test_reduced18_reach.py
+```
+
+Deterministic reach screens, no split, seed or trained weights. See artifacts/reduced18/*-dyn-v2.json.
+v1 preserved the same thumb outcomes and a pre-trial XML name error. v2 separates the
+elbow hinge from the rotor. Each bench starts at rest. Offline nominal inverse statics
+generates spool goals from specified poses, independent of the live plant. Only the servo
+samples live sensors. Travel, current, slack, cumulative joint travel, endpoint error,
+local X direction relative to the commanded pose and settling are evaluated separately.
+Screen tolerances 5 mm, 5 degrees, 0.1 rad/s over last 200 ms, 0.005 rad joint
+overshoot, no slack or spool overtravel, feasible nominal statics. No collision model
+or key contact on reach benches. No optimization over redundant postures yet.
+
+Thumb uses passive 0.6 pronation and 0.65 IP linkages with 3 N branch preload.
+3/4 reach targets passed. Zero palm shift missed by 10.52 mm. With a 23.5 mm
+shift the miss fell to 0.39 mm. No physical shift actuator was simulated here.
+
+Seven arm drives use a fixed shoulder, two 320 mm links, wrist centre B and a
+300 g surrogate hand extending 80 mm. Ideal per-link gravity compensation is a
+hypothesis, not a spring design. Plan assumes 95% even under disturbance.
+0/13 passed. All had slack with the static preload design. At 95%, 300–500 mm
+reaches missed by 0.81–3.01 mm, 600 mm by 17.60 mm. The off-plane case missed
+by 11.83 mm. At 90% and 80% every pose failed position. Next screen increased
+fixed mechanical preload and slower ramps, preserving saturation and slack gates.
