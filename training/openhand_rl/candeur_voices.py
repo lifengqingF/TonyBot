@@ -30,6 +30,8 @@ for name in ARC:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
 LINK = {"draw1":.25,"draw2":.36,"draw3":.44}
+TRACK = {"slide1":.022,"slide2":.040,"slide3":.058}
+LINK.update(dict.fromkeys(TRACK,.36))
 for name in LINK:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
@@ -58,6 +60,8 @@ def observe(driver,p,points):
     if driver.spec["segment"]=="probe":
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
+    if driver.fan_shape in TRACK and "middle" in points:
+        driver.depth_reading = (p.views[0].capture_ms,1000*points["middle"][1])
     # Keep native pixel permission mandatory. Black keys also require visual
     # evidence the pad marker can reach the raised portion in depth.
     for i,c in enumerate(driver.task):
@@ -128,6 +132,17 @@ def currents(driver,t):
         if driver.spec["segment"]=="probe":
             pull -= ramp(t,1.55,.95)
             pull += ramp(t,3.,1.)
+        if driver.fan_shape in TRACK and driver.task[0].midi==79:
+            if driver.spec["segment"]=="probe":
+                pull = ramp(t,.14,.65)-ramp(t,1.74,.75)+ramp(t,3.2,.75)
+            tm,y = getattr(driver,"depth_reading",(-1000,0.))
+            if 0<=t*1000-tm<=46:
+                # Brake the return towards the surveyed rear target.
+                target = 76.-27.*pull
+                trim = np.clip((y-target)*.006,-.085,.085)
+                pull += trim/strength*(1-ramp(t,driver.task[0].on-.35,.18))
+            u = t-driver.task[0].on
+            a[7] += TRACK[driver.fan_shape]*(ramp(u,-.11,.22)-ramp(u,3.65,.24))
         if driver.task[0].midi!=79:
             pull = 0.
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
