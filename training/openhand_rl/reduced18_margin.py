@@ -526,6 +526,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if piece:
         if survey:
             config["installation"] = survey.report(m)
+        if ctrl.approach:
+            config["approach"] = vars(ctrl.approach)
         config["permissions"] = ctrl.permissions
         if piece["policy"] in ("track","lead"):
             config["capture_feedback"] = ctrl.feedback

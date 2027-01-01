@@ -120,9 +120,35 @@ def c6_trim(u,shape):
             +load*(ramp(u,-.054,.021)-ramp(u,-.018,.034)))
 
 
+class Approach:
+    """Estimate a local timing bias from observed middle pad motion at B4."""
+    def __init__(self):
+        self.frames = {}
+        self.advance = None
+
+    def observe(self,points,stamp,receipt):
+        if stamp not in (43740,43760) or not 0<=receipt-stamp<=45 or "middle" not in points:
+            return
+        z = float(points["middle"][2])*1000
+        if not np.isfinite(z):
+            return
+        self.frames[stamp] = [receipt,z]
+        if stamp==43760 and 43740 in self.frames:
+            speed = (self.frames[43740][1]-z)/20  # mm/ms down
+            # No reliable separation from free-flight samples alone. Use the
+            # preceding attack as a local proxy, never a key event.
+            weight = np.clip((z-38.5)/3.5,0.,1.) * np.clip((.34-speed)/.15,0.,1.)
+            self.advance = float(.014*weight)
+
+    def phase(self,u):
+        # Advance the rising segment only. Resume the stock release clock.
+        return u+self.advance*(1-ramp(u,-.012,.052))
+
+
 class Opening:
     def __init__(self,task,cal,spec):
         self.task,self.cal,self.spec = task,cal,spec
+        self.approach = Approach() if spec.get("adaptive") else None
         self.ready,self.permissions,self.bias = set(),[],np.zeros(len(task))
         self.visual,self.abort = Tracker(),None
         self.last = np.zeros(18)
@@ -165,6 +191,8 @@ class Opening:
         if self.visual.fault or ms-self.visual.stamp>45:
             self.visual.fault = self.visual.fault or "age"
             return {}
+        if self.approach:
+            self.approach.observe(points,self.visual.stamp,ms)
         if self.spec.get("touch") in LAND and len(self.task)+self.offset>48:
             self.estimate_landing(points,self.visual.stamp,ms)
         if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
@@ -222,6 +250,8 @@ class Opening:
         if (self.spec.get("touch")=="paired" and self.offset==0 and len(self.task)>11
                 and ms>9345 and 9300 not in self.feedback):
             self.visual.fault = self.visual.fault or "missing_trajectory"
+        if self.approach and ms>43805 and self.approach.advance is None:
+            self.visual.fault = self.visual.fault or "missing_approach"
         if self.visual.fault:
             if self.abort is None:
                 self.abort = t
@@ -306,6 +336,8 @@ class Opening:
                 a[5] -= .011*park
             if i not in self.ready:
                 continue
+            if self.approach and i in (49,55,56,60):
+                u = self.approach.phase(u)
             release = .06
             if self.spec["policy"] in JOIN:
                 if c.name=="index":
@@ -385,8 +417,12 @@ def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,seed,base,delay,rail,count,policy,start,setback,touch,centered,repeat = job
+    out,seed,base,delay,rail,count,policy,start,setback,touch,centered,repeat,adaptive = job
     spec = dict(count=count,policy=policy,start=start)
+    if adaptive:
+        if start!=1 or touch!="paired" or not centered or count<50:
+            raise ValueError("adaptive needs the centered paired full approach")
+        spec["adaptive"] = True
     if setback is not None:
         spec["setback_mm"] = setback
     if repeat:
@@ -422,10 +458,11 @@ if __name__=="__main__":
     parser.add_argument("--touch",nargs="+",choices=["stock",*TOUCH],default=["stock"])
     parser.add_argument("--centered",action="store_true")
     parser.add_argument("--repeat",action="store_true")
+    parser.add_argument("--adaptive",action="store_true")
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape,args.centered,args.repeat)
+    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape,args.centered,args.repeat,args.adaptive)
             for shape in args.touch for b in args.setback_mm for s in args.seed
             for n in args.count for w in args.policy]
     with ProcessPoolExecutor(max_workers=5) as pool:
