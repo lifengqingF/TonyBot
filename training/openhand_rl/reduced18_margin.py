@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -84,6 +84,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("FOC screen requires explicit axis caps and semantic observations")
         foc = LocalFOC(inner,seed)
         foc.previous = foc.prev2 = d.qpos[drive.q].copy()
+    if interlock:
+        from .reduced18_group_trip import Interlock,Audit
+        from dataclasses import replace
+        link,motor,start = interlock
+        if inner!="ssi" or motor not in (1,11) or start<0 or start>7000:
+            raise ValueError(interlock)
+        if start:
+            foc.spec = replace(foc.spec,motor=motor,start_ms=start,fault="crc",bad_frames=8)
+        supervisor,audit = Interlock(link),Audit()
     if axis_caps is not None:
         limits = np.asarray(axis_caps,dtype=float)
         if limits.shape!=(18,) or not np.all((limits>0)&(limits<=cap)):
@@ -307,6 +316,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if interlock:
+                    request = supervisor.command(i*500,foc.trip_us,motor,request,d.ctrl)
             np.maximum(request_peaks,abs(request),out=request_peaks)
             over = abs(request)>drive.axis_caps+1e-10
             over_steps += over
@@ -330,6 +341,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if foc is not None:
                 accepted = d.ctrl.copy()
                 d.ctrl[:] = foc.apply(i,drive)
+                if interlock:
+                    audit.sample(i*500,drive,foc)
             p.step()
             if foc is not None:
                 d.ctrl[:] = accepted
@@ -386,6 +399,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     if foc is not None:
         config["inner"] = foc.report(drive)
         bad.update(foc.bad)
+        if interlock:
+            config["interlock"] = {**supervisor.report(),**audit.report()}
     if stop_trace is not None:
         config["stop_window"] = stop_trace.rows
     if approach is not None:

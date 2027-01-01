@@ -137,6 +137,7 @@ class LocalFOC:
         current_peak = np.maximum(np.abs(current).max(axis=0),np.maximum(abs(end),abs(self.amps)))
         self.amps = end
         projected = current*np.cos(err)
+        self.tracked,self.torque_current = current,projected
         volts = KT*abs(v)+P["phase_resistance_ohm"]*current_peak
         if np.any(current_peak>drive.axis_caps+1e-9):
             self.bad.add("foc_current")
