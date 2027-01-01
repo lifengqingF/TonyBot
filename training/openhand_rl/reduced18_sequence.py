@@ -82,6 +82,7 @@ class Policy:
                 a[2 if name=="middle" else 0] += (amp+.05)*pulse
                 a[10] -= .045*(ramp(u,.115,.05)-ramp(u,.24,.08))
                 support = ramp(u,-start+.075,.055)-ramp(u,release+.01,.065)
+
             a[[12,14,16]] += np.array([-.45,-.32,-.15])*support
         self.last = np.clip(a,-.75,.75)
         return self.last

@@ -33,7 +33,7 @@ def trial(seed,mode,params,fault=None):
     task = plan(mode)
     end = task[-1][1]+.4 if task else .5
     bad,contact,track,frames = set(),[],[],[]
-    peak = limit = 0.
+    peak = limit = compression = 0.
     pads = {m.geom(n+"_pad").id:n for n in DIGITS}
     pending = None
     wrist = d.site("wrist_B").xpos.copy()
@@ -80,6 +80,8 @@ def trial(seed,mode,params,fault=None):
                     a,b = b,a
                 name = pads.get(a,"other")
                 key = p.key_geoms.get(b)
+                if a in pads and key is not None:
+                    compression = max(compression,float(-c.dist*1000))
                 pair = [m.geom(a).name,m.geom(b).name]
                 prior = spans.get((a,b))
                 if prior is None or prior[1]<i-1:
@@ -124,7 +126,7 @@ def trial(seed,mode,params,fault=None):
                 bad.add("recontact")
     return dict(config=config,mode=mode,params=params,task=task,events=p.events,peak_N=peak,
                 crossing=crossing,wrist_pitch_rad=[min(pitch),max(pitch)],
-                limit=limit,drive=drive.peak,under=bool(passed_under),contacts=contact,track=track,
+                penetration_mm=compression,limit=limit,drive=drive.peak,under=bool(passed_under),contacts=contact,track=track,
                 frames=frames,abort=ctrl.abort,ready=sorted(ctrl.ready),faults=sorted(bad),
                 passed=not bad,sustained=not bad and len(contact)==len(task))
 

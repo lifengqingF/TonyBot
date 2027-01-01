@@ -44,6 +44,9 @@ def build(xml,keys,offset,gap,stiffness):
                 geom.set("conaffinity",str(253^(4<<i)))
                 if geom.get("name")==name+"_pad":
                     geom.set("rgba",PIGMENT[i])
+                    if i<4:
+                        geom.set("solref",".009 1")
+                        geom.set("size",".0065")
                 else:
                     geom.set("name",name+f"_bone{j}")
             for joint in digit.iter("joint"):

@@ -84,3 +84,23 @@ two of three isolated presses passed. E4 held 135.5 ms. All three association
 faults aborted at 2.1 s after E4 with no F4 or G4. Fresh crossings 20292107–112
 passed 6/6 for events and physical gates, 0/6 sustained. Next tune the current
 profile to soften bottom impact and retest on new seeds.
+
+## Larger ordinary pads · experimental contact sensitivity
+
+Manual middle-finger development reused 20292200–20292202. full-s1..3 varied
+the ramp and support current. s4 increased arm damping, s5–6 increased finger
+damping, s7 added a late current pulse. None reliably removed gaps. s8 used
+softer 5 mm pads and failed nonpad contact. s9–10 increased radius to 6.5 mm
+and used a 7 ms contact time constant. s11 used 9 ms. The arm and hinge damping
+and pulse shape reverted to the original configuration for the pad tests.
+
+```
+python -m openhand_rl.reduced18_matrix pads --seed 20292300 --count 4 --workers 3 --params .47 .13 .064
+```
+
+full-pad records 20292300–310. The same gates yielded home and 3/3 isolated
+passes, three intended association aborts, 4/4 ordered crossings and 3/4
+sustained. Worst timing error 10 ms. Peak simulated pad penetration reached
+4.32 mm in these four trials, a substantial fraction of a 6.5 mm radius.
+This is solver overlap, not a measured compression curve. Treat these results
+as contact sensitivity only. Prefer less penetration before claiming a design.
