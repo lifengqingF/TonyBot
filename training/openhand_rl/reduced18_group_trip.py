@@ -13,6 +13,10 @@ LINKS = {"single":(None,None,None),"group":(500,500,None),
 # M9, M10, M12, M14, M16, M18 targets in A. None preserves relief.
 UNLOAD = {
     "relief":None,
+    "guide":(-.335,.035,-.078,None,None,.224),
+    "tuck":(-.335,.068,-.078,None,None,.224),
+    "slowarc":(-.335,.035,-.078,None,None,.224),
+    "early":(-.335,.035,-.078,None,None,.224),
     "arc":(-.335,-.012,None,None,None,None),
     "sweep":(-.335,-.012,-.092,None,None,.04),
     "tilt":(-.334,-.012,-.093,.21,.21,.04),
@@ -28,6 +32,20 @@ def unload(link,elapsed,origin,standard):
         if goal is None:
             continue
         start,width = (45000,250000) if j!=9 else (0,60000)
+        if link in ("guide","tuck","slowarc","early"):
+            start,width = {8:(55000,220000),9:(0,60000),11:(0,190000),
+                           17:(0,190000)}[j]
+            if link=="slowarc" and j==8:
+                start,width = 80000,400000
+            if link=="early" and j==8:
+                start,width = 0,120000
+            if j==9 and elapsed>60000:
+                start,width = 60000,120000
+                u = min(1.,(elapsed-start)/width)
+                standard[j] = -.012+(goal+.012)*u*u*(3-2*u)
+                continue
+            if j==9:
+                goal = -.012
         u = max(0.,min(1.,(elapsed-start)/width))
         standard[j] = origin[j]+(goal-origin[j])*u*u*(3-2*u)
     return standard
