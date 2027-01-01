@@ -189,7 +189,9 @@ LANDING.update({"ease1":(-.048,.02),"ease2":(-.064,.04),
 # observed index descent relative to the surveyed plane at -45 ms.
 RECOVER = {"seat1":(.040,.040),"seat2":(.075,.065),"seat3":(.095,.085)}
 RING_RATIO = {"split1":.30,"split2":.55,"split3":.78}
+RING_RATIO.update({"taper1":.70,"taper2":.78})
 RECOVER.update(dict.fromkeys(RING_RATIO,RECOVER["seat2"]))
+RECOVER.update({"taper1":(.075,.093),"taper2":(.075,.095)})
 LANDING.update(dict.fromkeys(RECOVER,(-.068,.047)))
 LOAD.update(dict.fromkeys(LANDING,LOAD["tail5"]))
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
