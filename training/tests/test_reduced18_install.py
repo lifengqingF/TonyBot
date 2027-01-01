@@ -55,3 +55,29 @@ def test_corner_distance_matches_capsule_at_neutral():
 def test_reject_out_of_screen(value):
     with pytest.raises(ValueError,match="setback"):
         build(value)
+
+
+def test_installation_trace_and_negative_control():
+    import json
+    from openhand_rl.semantic_candeur import SCORE
+    root = SCORE.parent.parent/"artifacts"/"reduced18"
+    def row(pattern):
+        return json.loads(next(root.glob(pattern)).read_text())["rows"][0]
+    stock = row("rt-next/20312320-*.json")
+    free = row("fit-open/sb0-*.json")
+    assert all(free[k]==stock[k] for k in stock if k!="config")
+    assert free["config"]["installation"]["additional_tip_setback_mm_ms"][0] > 1.8
+    fixed = row("fit-dev/sb0-*.json")
+    assert not fixed["sustained"]
+    contacts = [c for c in fixed["contacts"] if "front_rail" in c]
+    assert len(contacts)==22
+    assert all("wrist_adapter" in c for c in contacts)
+    for mm in [3,5,7]:
+        r = row(f"fit-dev/sb{mm}-*.json")
+        assert r["sustained"] and len(r["events"])==64
+        info = r["config"]["installation"]
+        assert info["samples"]==58300
+        assert len(info["gaps_mm_ms"])==46
+        assert min(x[0] for x in info["gaps_mm_ms"].values()) > 0
+        assert info["tip_mm_ms_xyz"][0] == pytest.approx(
+            info["gaps_mm_ms"]["wrist_adapter/front_rail"][0],abs=.001)
