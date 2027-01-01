@@ -89,6 +89,9 @@ LINE = {"song1":(.018,.71,.06),"song2":(.024,.68,.10),
 SHARED = {"set1":(.025,.015,.025),"set2":(.030,.010,.045),
           "set3":(.035,.005,.065),"set4":(.025,.020,.085)}
 REACH = {"reach1":(.025,.030),"reach2":(.030,.035),"reach3":(.036,.04)}
+# Late paired force additions, after the first deceleration.
+TRANSFER = {"pass1":.025,"pass2":.045,"pass3":.065}
+REACH.update(dict.fromkeys(TRANSFER,(.036,.040)))
 SHARED.update(dict.fromkeys(REACH,(.025,.015,.035)))
 LINE.update(dict.fromkeys(SHARED,(.026,.65,.14)))
 ADVANCE.update(dict.fromkeys(LINE,.050))
@@ -120,17 +123,14 @@ class Duet(Opening):
                         err = self.visual.points[c.name][0]-c.column
                         self.bias[i] = float(np.clip(self.bias[i]-.00025*err,-.030,.030))
         if self.spec["shape"] in SHARED:
-            saved = self.bias.copy()
-            if self.spec["shape"] in REACH:
-                bounds = REACH[self.spec["shape"]]
-                for i,c in enumerate(self.task):
-                    limit = bounds[int(c.name=="thumb")]
-                    saved[i] = np.clip(saved[i],-limit,limit)
-            np.clip(self.bias,-.016,.016,out=self.bias)
-            if self.spec["shape"] in REACH:
-                for i,c in enumerate(self.task):
-                    if c.name in ("little","thumb"):
-                        self.bias[i] = saved[i]
+            shape = self.spec["shape"]
+            for i,c in enumerate(self.task):
+                limit = .016
+                if shape in REACH and c.name in ("little","thumb"):
+                    limit = REACH[shape][int(c.name=="thumb")]
+                if shape in TRANSFER and c.hold>1 and i>=8:
+                    limit = .032
+                self.bias[i] = min(limit,max(-limit,self.bias[i]))
         return points
 
     def command(self,ms):
@@ -148,6 +148,7 @@ class Duet(Opening):
         yaw,elbow,index,ring,relief = SHAPES[self.spec["shape"]]
         a[11],a[17] = yaw*shift,-.143*shift
         supports = []
+        boost_pair = TRANSFER.get(self.spec["shape"],0.)
         line = LINE.get(self.spec["shape"])
         balance = BALANCE.get(self.spec["shape"])
         extra = 0.
@@ -161,6 +162,9 @@ class Duet(Opening):
                     continue
                 if len(group)==1 and line:
                     u -= line[0]*(.5 if c.name=="index" or i==0 else 1.)
+                    if boost_pair and c.name=="thumb":
+                        u += .006
+                        a[10] -= .025*(ramp(u,-.095,.05)-ramp(u,.01,.07))
                     if c.name=="middle" and self.spec["shape"] in SHARED:
                         a[2] -= SHARED[self.spec["shape"]][2]*(ramp(u,-.10,.026)-ramp(u,-.064,.026))
                     if c.name!="thumb":
@@ -169,6 +173,10 @@ class Duet(Opening):
                     u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
                         a[10] -= .065*(ramp(tail,.045,.075)-ramp(tail,.45,.14))
+                    if boost_pair:
+                        a[FLEX[c.name]] += boost_pair*(ramp(u,-.039,.044)-ramp(u,.08,.085))
+                        if c.name=="ring":
+                            a[4] -= .018*(ramp(u,-.11,.047)-ramp(u,-.045,.037))
                     extra = max(extra,(elbow-.32)*(ramp(u,-.085,.075)-ramp(tail,.07,.065)))
                     u += index if c.name=="index" else ring
                     a[FLEX[c.name]] -= relief*(ramp(u,.04,.10)-ramp(tail,-.12,.10))
