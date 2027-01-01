@@ -45,6 +45,8 @@ def schedule(mode,beat):
 
 
 class SectorPolicy(Tempo):
+    capture_window = False
+
     def __init__(self,mode,beat,radius):
         super().__init__(mode,1200 if beat==1000 else beat)
         self.ratio = BASE_MM/radius
@@ -58,7 +60,10 @@ class SectorPolicy(Tempo):
         previous = self.bias[65]
         super().observe(ms,spots)
         if self.beat==1.:
-            dt = self.e+self.beat-ms*.001
+            if self.visual.fault or not spots:
+                return
+            stamp = spots[0].capture if self.capture_window else ms
+            dt = self.e+self.beat-stamp*.001
             self.bias[65] = previous if dt>.34 else previous+.5*(self.bias[65]-previous)
 
     def prepare(self,t):

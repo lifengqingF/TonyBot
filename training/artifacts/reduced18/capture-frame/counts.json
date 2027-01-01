@@ -1,0 +1,76 @@
+[
+  {
+    "capture_ms": 3620,
+    "cyan_pixels": 19,
+    "span_xy": [
+      11,
+      7
+    ],
+    "detected": [
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thumb"
+    ]
+  },
+  {
+    "capture_ms": 3640,
+    "cyan_pixels": 12,
+    "span_xy": [
+      10,
+      6
+    ],
+    "detected": [
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thumb"
+    ]
+  },
+  {
+    "capture_ms": 3660,
+    "cyan_pixels": 9,
+    "span_xy": [
+      10,
+      6
+    ],
+    "detected": [
+      "index",
+      "middle",
+      "ring",
+      "little"
+    ]
+  },
+  {
+    "capture_ms": 3680,
+    "cyan_pixels": 13,
+    "span_xy": [
+      10,
+      6
+    ],
+    "detected": [
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thumb"
+    ]
+  },
+  {
+    "capture_ms": 3700,
+    "cyan_pixels": 26,
+    "span_xy": [
+      3,
+      9
+    ],
+    "detected": [
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thumb"
+    ]
+  }
+]

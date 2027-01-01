@@ -42,6 +42,9 @@ CASES = dict(reference=Fixture(), light=Fixture(.01,.05), heavy=Fixture(.03,.10)
              yawLo=Fixture(yaw=.95), yawHi=Fixture(yaw=1.05))
 
 
+EXTRA = dict(stackLo=Fixture(.03,.10,.99,.90,.95,.95),
+             stackHi=Fixture(.03,.10,1.01,1.10,1.05,1.05))
+
 if __name__=="__main__":
     import argparse
     from concurrent.futures import ProcessPoolExecutor
@@ -52,8 +55,11 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int,required=True)
     parser.add_argument("--count",type=int,default=4)
     parser.add_argument("--workers",type=int,default=6)
-    parser.add_argument("--cases",nargs="+",choices=list(CASES),default=list(CASES))
-    parser.add_argument("--spread",action="store_true")
+    parser.add_argument("--cases",nargs="+",choices=list(CASES)+list(EXTRA),default=list(CASES))
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--spread",action="store_true")
+    group.add_argument("--capture",action="store_true")
+    parser.add_argument("--delay",type=int,choices=(20,40),default=20)
     args = parser.parse_args()
     if args.count<1 or len(set(args.cases))!=len(args.cases):
         parser.error("positive count and distinct cases required")
@@ -63,7 +69,7 @@ if __name__=="__main__":
         folder.mkdir(exist_ok=False,parents=True)
         for i in range(args.count):
             jobs.append((folder/f"{i:02}-scale.json",args.seed+i,"scale",1000,42,.675,
-                         None,None,"spread" if args.spread else "clearance",CASES[case]))
+                         None,None,"capture" if args.capture else "spread" if args.spread else "clearance",(CASES|EXTRA)[case],args.delay))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0].parent.name,result,flush=True)

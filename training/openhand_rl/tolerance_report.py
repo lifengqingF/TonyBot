@@ -15,8 +15,9 @@ def audit(path):
             raise ValueError(f"empty profile {folder.name}")
         if sources is None:
             sources = runs[0]["sources"]
+            delay = runs[0]["rows"][0]["config"].get("delay_ms",20)
             profile = runs[0]["rows"][0]["config"]["profile"]
-            if profile not in ("clearance","spread"):
+            if profile not in ("clearance","spread","capture"):
                 raise ValueError("unsupported profile")
         if any(d["sources"]!=sources or d["fault"] or len(d["rows"])!=1 for d in runs):
             raise ValueError("mixed source or fault injection")
@@ -24,6 +25,11 @@ def audit(path):
         f = rows[0]["config"]["fixture"]
         for r in rows:
             c = r["config"]
+            if c.get("delay_ms",20)!=delay:
+                raise ValueError("mixed camera delay")
+            if profile=="capture":
+                if not r["frames"] or any(t-s[1]!=delay for t,spots in r["frames"] for s in spots):
+                    raise ValueError("camera timestamp mismatch")
             if (c["fixture"]!=f or c["branches"]!=44 or c["profile"]!=profile
                     or c["cap_A"]!=.675 or c["yaw_mm"]!=42 or r["beat_ms"]!=1000):
                 raise ValueError("mixed protocol")
@@ -46,15 +52,16 @@ def render(batches):
         f = rows[0]["config"]["fixture"]
         gap = min(r["min_gap"][0] for r in rows)
         thumb = min(r["config"]["thumb_index_mm_ms_geoms"][0] for r in rows)
+        ring = min(r["config"].get("ring_little_mm_ms_geoms",[float("inf")])[0] for r in rows)
         ok = sum(map(passed,rows))
         problems = [str(r["config"]["seed"])+" "+(", ".join(r["faults"]) or "contact gap")
                     for r in rows if not passed(r)]
         fields = [name,f['friction_N'],f['damping_Ns_m'],*[f"{(f[k]-1)*100:+.0f}%" for k in
-                  ("bias","rate","radius","yaw")],f"{ok}/{len(rows)}",f"{thumb:.3f}",f"{gap:.3f}"]
-        status = "fail" if problems else "warn" if min(thumb,gap)<2 else "watch" if min(thumb,gap)<3 else "ok"
+                  ("bias","rate","radius","yaw")],f"{ok}/{len(rows)}",f"{thumb:.3f}",f"{ring:.3f}" if ring!=float("inf") else "—",f"{gap:.3f}"]
+        status = "fail" if problems else "warn" if min(thumb,ring,gap)<2 else "watch" if min(thumb,ring,gap)<3 else "ok"
         sections.append(f'<tr class="{status}">'+''.join(f'<td>{escape(str(x))}</td>' for x in fields)+'</tr>')
         if problems:
-            sections.append('<tr><td colspan="10">'+escape(" · ".join(problems))+'</td></tr>')
+            sections.append('<tr><td colspan="11">'+escape(" · ".join(problems))+'</td></tr>')
     return """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TonyBot · Mechanical tolerances</title>
@@ -68,10 +75,10 @@ tr.watch{color:#f7d495}tr.fail{background:#632c37}</style>
 Only the eight passive branches receive friction (N) and damping (N·s/m).
 Radius refers to those branches. Yaw refers to the driven shoulder sector.</p>
 <p>Red marks a strict failure. Orange flags gaps under 2 mm and yellow flags gaps under 3 mm.
-Neither warning changes acceptance. Thumb–index gaps use 0.5 ms samples.
+Neither warning changes acceptance. Thumb–index and ring–little gaps use 0.5 ms samples.
 All-finger gaps use 20 ms samples. Both are in mm.</p>
 <div><table><tr><th>Profile</th><th>Friction</th><th>Damping</th><th>Bias</th>
-<th>Rate</th><th>Radius</th><th>Yaw</th><th>Strict</th><th>Thumb–index</th><th>All</th></tr>""" + "".join(sections) + """</table></div>
+<th>Rate</th><th>Radius</th><th>Yaw</th><th>Strict</th><th>Thumb–index</th><th>Ring–little</th><th>All</th></tr>""" + "".join(sections) + """</table></div>
 <p>The sector model uses constant moment arms. No collision geometry represents cables, flanges or shafts.
 Fixture counts describe a sensitivity screen and cannot predict hardware reliability.</p></html>"""
 
