@@ -100,7 +100,7 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-SLOW_A = {"down":.06,"brisk":.10,"taper":.13,"float":.035}
+SLOW_A = {"settleLeft":.040,"down":.06,"brisk":.10,"taper":.13,"float":.035}
 CATCH = {**dict.fromkeys(SLOW_A,(.018,.025)),"quiet":(.035,.025),"glove":(.050,.040),"slide":(.018,.015)}
 LAND = {**dict.fromkeys(CATCH,.026),"align":.026,"sense":.032,"nudge":.022}
 SOFT_G = {**dict.fromkeys(LAND,.120),"wide":.125,"long":.145,"early":.115}
@@ -124,6 +124,7 @@ class Opening:
         self.brake = 0.
         self.landing = {}
         self.trim = 0.
+        self.opposition = {}
         self.arrival = (48-8*(spec.get('start',1)-1))*900+550
         self.feedback = {}
         self.offset = 8*(spec.get("start",1)-1) if spec["policy"] in RETURNS else 0
@@ -186,6 +187,8 @@ class Opening:
                     bound = .015
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
+                    if self.spec.get("touch")=="settleLeft" and c.name=="thumb" and c.midi==77:
+                        self.opposition[i] = float(np.clip(.004*(err-1.),0,.024))
                     self.ready.add(i)
                     self.permissions.append([i,c.midi,ms,self.visual.stamp,err])
         return points
@@ -300,6 +303,8 @@ class Opening:
                 if c.name=="thumb" and i+self.offset in (21,29):
                     release -= .003
             if c.name=="thumb":
+                if i in self.opposition:
+                    a[8] += self.opposition[i]*(ramp(u,-.14,.09)-ramp(u,.19,.14))
                 amplitude = .785
                 if c.midi==67 and self.spec.get("touch") in BASS:
                     amplitude = BASS[self.spec["touch"]]
