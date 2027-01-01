@@ -7,7 +7,7 @@ class CableGuard(Brake):
     def __init__(self,mode,radius,calibrations):
         super().__init__(mode,radius,calibrations,"thumb14")
         self.lift = 0.
-        self.unload = (.04,.036,.012,-.006,0.)
+        self.unload = (.04,.036,.012,-.006,0.,0.,0.)
 
     def observe_packet(self,packet):
         points = super().observe_packet(packet)
@@ -41,9 +41,11 @@ class CableGuard(Brake):
             if .41<=self.abort<.55:
                 a[10] -= .035*ramp(t,self.abort+.022,.073)
             if -.095<=self.abort-self.e-self.beat<0:
-                width,op,middle,index,lower = self.unload
+                width,op,middle,index,lower,flex,raise_mid = self.unload
                 a = self.last+(self.retract-self.last)*ramp(t,self.abort,width)
-                a[10] += lower*ramp(t,self.abort,.042)
+                a[10] += lower*ramp(t,self.abort,.055)
+                a[9] += flex*ramp(t,self.abort,.050)
+                a[2] -= raise_mid*ramp(t,self.abort,.046)
                 a[8] += op*ramp(t,self.abort,.044)
                 a[3] += middle*ramp(t,self.abort,.045)
                 a[1] += index*ramp(t,self.abort,.045)
