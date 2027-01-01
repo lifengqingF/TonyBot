@@ -31,8 +31,8 @@ class CableGuard(Brake):
             if .41<=self.abort<.55:
                 a[10] -= .035*ramp(t,self.abort+.022,.073)
             if -.095<=self.abort-self.e-self.beat<0:
-                a = self.last+(self.retract-self.last)*ramp(t,self.abort,.014)
-                a[8] += .040*ramp(t,self.abort,.065)
-                a[3] -= .115*ramp(t,self.abort,.075)
-                a[1] -= .045*ramp(t,self.abort,.075)
+                a = self.last+(self.retract-self.last)*ramp(t,self.abort,.030)
+                a[8] += .080*ramp(t,self.abort,.065)
+                a[3] += .030*ramp(t,self.abort,.075)
+                a[1] += .005*ramp(t,self.abort,.075)
         return a
