@@ -49,6 +49,9 @@ def triads(count):
 
 
 def plan(spec):
+    from . import candeur_fan
+    if spec["segment"] in candeur_fan.SEGMENTS:
+        return candeur_fan.plan(spec["segment"])
     if spec["segment"] in ("lh1","lh12"):
         return triads(1 if spec["segment"]=="lh1" else 2)
     if spec["segment"]=="lh17":
@@ -198,6 +201,8 @@ PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
 SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
+from .candeur_fan import PROFILES as FAN
+FINE_FRAME.update(dict.fromkeys(FAN,FINE_FRAME["fine"]))
 RIGID.update(FINE_FRAME)
 PRELOAD.update(dict.fromkeys(RIGID,.032))
 SURVEY.update(dict.fromkeys(PRELOAD,(.085,.040,.036)))
@@ -243,6 +248,7 @@ class Duet(Opening):
         self.scale_pair = None
         self.ring_delay = .005 if (spec["shape"]=="tail5" or self.landing_gain) and len(task)==2 else 0.
         self.loading = LOAD.get(spec["shape"],0.)
+        self.fan_shape = spec["shape"]
         self.press = PRESS.get(spec["shape"],0.)
         self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
         self.trend = {}
@@ -268,6 +274,10 @@ class Duet(Opening):
             spec = dict(spec,shape=FINAL)
         super().__init__(task,cal,spec)
         self.groups = tuple(groups(task))
+        from .candeur_fan import SEGMENTS,Fan
+        self.fan = None
+        if spec["segment"] in SEGMENTS:
+            self.fan = Fan(self,self.fan_shape)
 
     def observe_packet(self,p):
         points = super().observe_packet(p)
@@ -292,6 +302,9 @@ class Duet(Opening):
                 if shape in TRANSFER and c.hold>1 and i>=8:
                     limit = .044 if shape==FINAL else .032
                 self.bias[i] = min(limit,max(-limit,self.bias[i]))
+        if self.fan and not self.visual.fault:
+            self.fan.observe(self,p,points)
+            return points
         if self.reference and not self.visual.fault:
             if not self.reference.observe(p,points,self.cal,self.sidecar):
                 self.visual.fault = "survey"
@@ -341,6 +354,11 @@ class Duet(Opening):
 
     def command(self,ms):
         self.visual.tick(ms)
+        if self.fan:
+            for c in self.task:
+                goal = round(c.on*1000)
+                if ms>=goal-204 and str(goal)+c.name not in self.fan.estimates:
+                    self.visual.fault = self.visual.fault or "missing_pad"
         if self.reference and any(ms>=t and i not in self.reference.estimates
                                   for i,t in self.reference.deadlines.items()):
             self.visual.fault = self.visual.fault or "missing_survey"
@@ -361,6 +379,8 @@ class Duet(Opening):
             if self.frame_gains:
                 halt[10] -= self.frame_gains[2]*ramp(t,self.abort,.075)
             return halt
+        if self.fan:
+            return self.fan.command(self,ms)
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
@@ -602,7 +622,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("--seed",nargs="+",type=int,required=True)
-    parser.add_argument("--segment",nargs="+",choices=["lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
+    parser.add_argument("--segment",nargs="+",choices=["lhA","lhB","lhAB","lhCC","lh1","lh12","lh17","chord","line","phrase","bridge","complete"],required=True)
     parser.add_argument("--base",nargs="+",choices=["reference","stackHi"],default=["reference"])
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])

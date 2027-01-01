@@ -1,0 +1,106 @@
+"""E3 centred left triads, using anatomically ordered shared channels."""
+from .semantic_candeur import FLEX,ramp,midi
+from .candeur_reference import plane
+import numpy as np
+
+SEGMENTS = {"lhA":(1,), "lhB":(2,), "lhAB":(1,2), "lhCC":(1,2)}
+FINGERS = {1:("little","ring","index"),2:("little","middle","thumb")}
+PROFILES = {"fan1":(.11,.0),"fan2":(.14,.0),"fan3":(.08,.0)}
+
+
+def plan(segment):
+    from .piano import piano_geometry
+    from .candeur_duet import Attack
+    from .candeur_clock import shared
+    keys = {k.midi:k.x_m*1000 for k in piano_geometry(36,67)}
+    rows = shared()["hands"]["LH"]
+    task = []
+    for slot,bar in enumerate(SEGMENTS[segment]):
+        notes = [n for n in rows if n["slot"]==bar]
+        for n,finger in zip(notes,FINGERS[bar],strict=True):
+            key = midi(n["pitch"])
+            if segment=="lhCC" and key!=48:
+                continue
+            x = keys[key]
+            task.append(Attack(key,finger,1.35+7.2*slot,-83+26.95*((25-x)/23.5+2),
+                               .9*(n["end8"]-n["start8"]),bar))
+    return tuple(task)
+
+
+class Fan:
+    def __init__(self,driver,shape):
+        self.yaw,self.pause = PROFILES[shape]
+        self.bias = dict.fromkeys(("index","middle","ring","little","thumb"),0.)
+        self.visible = {}
+        self.windows = {}
+        self.estimates = {}
+        # Collect both free and active pads using the surveyed reference.
+        for c in driver.task:
+            goal = round(c.on*1000)
+            for rel in (-290,-270,-250):
+                driver.reference.goals[goal+rel] = (goal,rel)
+
+    def observe(self,ctrl,p,points):
+        ms = p.receipt_ms
+        stamp = p.views[0].capture_ms
+        for name in self.bias:
+            cues = [c for c in ctrl.task if c.name==name]
+            if not cues or name not in points:
+                continue
+            # Pre-position free digits, including the second triad, throughout m1.
+            if 600<=ms<=cues[0].on*1000-140:
+                err = ctrl.visual.points[name][0]-cues[0].column
+                gain = .00032 if name=="thumb" else -.00036
+                self.bias[name] = float(np.clip(self.bias[name]+gain*err,-.065,.065))
+        if stamp not in ctrl.reference.goals:
+            return
+        goal,rel = ctrl.reference.goals[stamp]
+        datum = plane(ctrl.cal,ctrl.sidecar[1],True) if ctrl.sidecar and ctrl.sidecar[0]==stamp else None
+        if not datum:
+            ctrl.visual.fault = "survey"
+            return
+        ctrl.reference.frames[stamp] = ctrl.sidecar[1]
+        for name in ("thumb","ring","middle","index","little"):
+            if name not in points or sum(any(f.label==name and f.status=="visible" and f.confidence>=.5
+                for f in v.features) for v in p.views)<2:
+                ctrl.visual.fault = "missing_pad"
+                return
+            series = self.windows.setdefault(str(goal)+name,[])
+            series.append([rel,ms-stamp,1000*points[name][2]-datum[0]])
+            if rel==-250 and len(series)==3:
+                self.estimates[str(goal)+name] = [float(np.mean([s[2] for s in series])),
+                                                  (series[2][2]-series[0][2])/40]
+
+    def command(self,ctrl,ms):
+        a = np.zeros(18)
+        a[:8:2] = -.05
+        a[9:11] = [-.012,-.145]
+        t = ms*.001
+        shift = ramp(t,.09,.62)
+        a[11],a[17] = self.yaw*shift,-.143*shift
+        for name,bias in self.bias.items():
+            a[8 if name=="thumb" else FLEX[name]+1] = bias
+        support = 0.
+        for i,c in enumerate(ctrl.task):
+            if i not in ctrl.ready:
+                continue
+            u = t-c.on
+            end = u-c.hold
+            h,v = self.estimates[str(round(c.on*1000))+c.name]
+            ref = 12 if c.name=="thumb" else 24
+            correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
+            x = u+correction
+            if c.name=="thumb":
+                pulse = ramp(x,-.178,.105)-ramp(end,-.105,.085)
+                a[9] += .385*pulse
+                a[10] += .705*pulse
+            else:
+                j = FLEX[c.name]
+                rising = ramp(x,-.155,.125)
+                if i and c.name=="little":
+                    rising = ramp(u,-.055+self.pause,.066)
+                a[j] += (.53 if c.name=="index" else .55)*(rising-ramp(end,-.115,.105))
+            support = max(support,ramp(u,-.088,.065)-ramp(end,-.09,.08))
+        a[[12,14,16]] = np.array([-.45,-.38,-.15])*support
+        ctrl.last = a.copy()
+        return a

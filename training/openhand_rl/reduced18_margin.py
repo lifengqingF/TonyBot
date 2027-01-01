@@ -53,7 +53,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     left = bool(piece and piece.get("mirror"))
     if left:
         from .hand_mirror import drill,canonical_rays,currents
-        if not (duet and piece["segment"] in ("phrase","chord","line","lh17","lh1","lh12") and semantic=="direct" and not optical and rail and piece.get("centered")):
+        if not (duet and piece["segment"] in ("phrase","chord","line","lh17","lh1","lh12","lhA","lhB","lhAB","lhCC") and semantic=="direct" and not optical and rail and piece.get("centered")):
             raise ValueError("unsupported mirror drill")
     if piece:
         from .semantic_candeur import keyboard,Opening,plan,release_audit
@@ -607,6 +607,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["transfer"] = dict(samples=ctrl.samples,correction=ctrl.motion)
         if receiver.reference:
             config["rail_vision"] = vars(receiver.reference)
+        if getattr(receiver,"fan",None):
+            config["fan"] = vars(receiver.fan)
         if getattr(receiver,"landing_gain",None):
             config["descent"] = dict(samples=receiver.descent,gains=receiver.scale_pair)
         if getattr(receiver,"phase",None):
