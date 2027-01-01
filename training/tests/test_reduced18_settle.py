@@ -31,3 +31,13 @@ def test_lost_authorization():
         driver.ready.remove(10)
     np.testing.assert_array_equal(ctrl.command(15675),base.command(15675))
     assert ctrl.visual.fault=="unready"
+
+
+@pytest.mark.parametrize("i",[8,18])
+def test_early_braking_confined_to_index(i):
+    base,ctrl = profile("catch"),profile("soft2")
+    for offset,delta in ((-150,0),(-97,-.026*.88),(-49,0)):
+        stamp = round(ctrl.task[i].on*1000)+offset
+        expected = np.zeros(18)
+        expected[0] = delta
+        np.testing.assert_allclose(ctrl.command(stamp)-base.command(stamp),expected,atol=1e-12)

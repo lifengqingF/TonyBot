@@ -137,6 +137,7 @@ FINE_FRAME = {"fine":(.030,.025,.060)}
 SETTLE = {"coast":(.018,0.),"catch":(.018,.028),"float7":(.035,.045)}
 # Additional early deceleration before the index lands, then restore loading.
 ENTRY = {"soft1":.012,"soft2":.026,"soft3":.040,"soft4":.055}
+ENTRY.update({"early1":-.009,"early2":-.018,"early3":-.027})
 SETTLE.update(dict.fromkeys(ENTRY,(.018,.028)))
 FINE_FRAME.update(dict.fromkeys(SETTLE,FINE_FRAME["fine"]))
 RIGID.update(FINE_FRAME)
