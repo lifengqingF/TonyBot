@@ -22,6 +22,8 @@ PAUSES.update(REARM)
 BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
 TOUCH = {"bed1":(.16,.105),"bed2":(.21,.090),"bed3":(.26,.075)}
+FLOAT = {"low1":(.10,.140),"low2":(.13,.130),"low3":(.16,.12)}
+TOUCH.update(FLOAT)
 SPREAD.update(dict.fromkeys(TOUCH,(.10,.0)))
 PROFILES.update(SPREAD)
 
@@ -47,6 +49,7 @@ def plan(segment):
 
 class Fan:
     def __init__(self,driver,shape):
+        self.soft = shape in FLOAT
         self.touch = TOUCH.get(shape)
         self.yaw,offset = PROFILES[shape]
         self.width,self.boost = RETURN.get(shape,(0.,.032,.119))[1:]
@@ -131,18 +134,26 @@ class Fan:
                 x += {"index":.005,"ring":.003,"middle":.002,"thumb":-.008,"little":0.}[c.name]
                 rise1 = ramp(x,-.202,.091)
                 rise2 = ramp(x,-.138,width)
+                if self.soft:
+                    x += {"index":-.016,"ring":.018,"middle":.013,"thumb":.017,"little":.022}[c.name]
+                    rise1 = ramp(x,-.178,.089)
+                    rise2 = ramp(x,-.136,width)
                 if c.name=="little":
                     a[7] += .035*(ramp(u,-.147,.087)-ramp(end,.01,.15))
                 if c.name=="thumb":
                     a[8] -= .024*(ramp(u,-.12,.18)-ramp(end,.01,.1))
                     pulse = .23*rise1+.77*rise2-ramp(end,-.125,.084)
+                    if self.soft:
+                        a[9] += .066*(ramp(u,-.108,.092)-ramp(u,.03,.1))
+                        a[10] += .068*(ramp(u,-.108,.092)-ramp(u,.03,.1))
                     a[9] += .395*pulse
                     a[10] += .707*pulse-.060*(ramp(end,-.096,.08)-ramp(end,.12,.24))
                 else:
                     j = FLEX[c.name]
                     lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
-                    a[j] += rise*rise1+(.658-rise)*rise2-.658*lift
-                    a[j] -= .15*(ramp(u,.03,.13)-ramp(end,-.155,.115))
+                    full = .57 if self.soft and c.name=="index" else .658
+                    a[j] += rise*rise1+(full-rise)*rise2-full*lift
+                    a[j] -= (full-.508)*(ramp(u,.03,.13)-ramp(end,-.155,.115))
                 support = max(support,ramp(u,-.15,.12)-ramp(end,-.096,.085))
                 continue
             if self.rearm and c.name=="little":
@@ -203,6 +214,8 @@ class Fan:
                         for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
             a[14] -= .09*load
             a[16] -= .105*load
+            if self.soft:
+                a[10] -= .066*max(ramp(t-c.on-c.hold,-.096,.08)-ramp(t-c.on-c.hold,.12,.24) for c in ctrl.task)
         if self.brace:
             extra = max((ramp(t-c.on,-.127,.087)-ramp(t-c.on,.024,.12)
                          for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
