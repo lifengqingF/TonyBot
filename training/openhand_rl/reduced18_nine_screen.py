@@ -79,6 +79,7 @@ if __name__=="__main__":
     parser.add_argument("--cases",nargs="+",choices=list(FIXTURES),default=["reference","stackLo","stackHi"])
     parser.add_argument("--delays",nargs="+",choices=DELAYS,default=["20","40"])
     parser.add_argument("--mode",choices=("scale","cross"),default="scale")
+    parser.add_argument("--dual",action="store_true")
     args = parser.parse_args()
     jobs = []
     for delay in args.delays:
@@ -87,7 +88,7 @@ if __name__=="__main__":
             folder.mkdir(exist_ok=False,parents=True)
             for i in range(args.count):
                 jobs.append((folder/f"{i:02}-{args.mode}.json",args.seed+i,args.mode,900,42,.675,
-                             None,None,"screen",FIXTURES[case],delay))
+                             None,None,"screen",FIXTURES[case],delay,args.dual))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
             print(job[0],result,flush=True)

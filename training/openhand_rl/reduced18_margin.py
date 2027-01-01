@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -102,6 +102,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     sliders = [m.joint(n+"_compression").qposadr[0] for n in DIGITS]
     pads = {m.geom(n+"_pad").id:n for n in DIGITS}
     queue = []
+    if dual:
+        from .reduced18_witness import witness,receive,survey
+        config["survey"] = survey()
+        config["witness"] = []
     if profile=="screen":
         delivery = latency(delay,seed,f4)
         adjacent = (1.,0,0,0)
@@ -135,15 +139,26 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                         adjacent = (dist,i/2,a,b)
             if i%2==0:
                 ms = i//2
-                pending = queue.pop(0)[1] if queue and queue[0][0]==ms else None
+                _,pending,alt = queue.pop(0) if queue and queue[0][0]==ms else (None,None,None)
                 if pending is not None and (loss is None or ms<round(1000*f4)+loss):
                     if fault and ms==20*round((f4-.45)*50) and len(pending)==5:
                         pending = corrupt(pending,fault)
-                    ctrl.observe(ms,pending)
+                    if dual and alt is not None:
+                        accepted = receive(ctrl,ms,pending,alt)
+                        config["witness"].append([ms,accepted,[[s.name,s.capture,s.u,s.v] for s in alt]])
+                    else:
+                        ctrl.observe(ms,pending)
                     frames.append([ms,[[s.name,s.capture,round(s.u,2),round(s.v,2)] for s in pending]])
+            if dual and i%40:
+                for a,b in pairs:
+                    dist = mj.mj_geomDistance(m,d,a,b,.1,None)
+                    if dist<clearance[0]:
+                        clearance = (dist,i/2,a,b)
             if i%40==0:
                 renderer.update_scene(d,camera=cam,scene_option=opt)
-                queue.append((ms+delivery(ms),detect(renderer.render(),ms)))
+                packet = detect(renderer.render(),ms)
+                alt = witness(renderer,d,cam,opt,ms,packet) if dual else None
+                queue.append((ms+delivery(ms),packet,alt))
                 for a,b in pairs:
                     dist = mj.mj_geomDistance(m,d,a,b,.1,None)
                     if dist<clearance[0]:
