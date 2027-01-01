@@ -92,3 +92,32 @@ and 180 bank solids. The bank includes 126 cassette parts, 36 rails and
 18 placeholder motors. Standard fasteners and mating frame are omitted.
 Individual STEP parts are included. SVGs are projections for inspection.
 No structural, thermal, bearing-life or manufacturing qualification.
+
+## Experimental M1 insert and housing distribution
+
+Run reel44.py for M1-44.step. The separate solid has an effective 4.4 mm
+developed radius at 1.2 mm pitch (line center 4.39585, groove root 3.99585).
+It retains the shaft flat and moves the tail counterbores inward. With a
+2.03 mm bore radius and 1.15 mm stop counterbore radius, nominal intervening
+wall at the stop is only 1.216 mm. Check bearing stress, creep, line entry,
+retention and fatigue at this smaller bend. Offset the guides inward by
+0.604 mm per side or verify fleet angle with the existing ±5 mm outlets.
+The validated STEP import checks topology only. The original bank and
+assembly files still use prototype A.
+
+fanout.py writes the data shown in fanout.json to stdout. It screens
+a possible static section *beyond* the existing rack. Start the section
+on a clear plane past fasteners, aligned with the 36 adjusters. End it
+250 mm downstream at a 12 × 3 comb on 5 mm pitch, preserving outlet order.
+Cubic paths have axial end tangents. Use split templates along the path
+and a supported comb with strain relief. Housing envelope at the comb
+is 58 × 13 mm before the frame. This cannot enter a 30 mm ID arm tube
+as a single flat array. A second transition or external routing is needed.
+
+For exact centerlines and 3 mm OD the analytical surface gap lower bound
+is 0.955 mm and the tightest radius is 80.79 mm. These exclude errors,
+sag, supports, ferrules and installation access. Arc lengths 250.95–286.22
+mm total 9.645 m. Up to 1.317 rad of absolute bend is added per housing.
+If appended ahead of the 820 mm route, installed lengths would exceed
+1.07 m and stiffness, friction, moving core mass and trim must be remeasured.
+No combined bank-to-hand dynamics or 36-line routing clearance is implied.

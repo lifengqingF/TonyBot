@@ -16,13 +16,14 @@ def box(x,y,z,w,h,d):
     return cq.Solid.makeBox(w,h,d,(x,y,z))
 
 
-def reel():
+def reel(radius=5.):
+    cutter = radius+.06
     body = cyl(6.8,19,(0,0,5))
     for z,angle in [(11,-90),(19,90)]:
-        waste = cyl(7,4.4,(0,0,z-2.2)).cut(cyl(5.06,5,(0,0,z-2.5)))
+        waste = cyl(7,4.4,(0,0,z-2.2)).cut(cyl(cutter,5,(0,0,z-2.5)))
         body = body.cut(waste)
-        path = cq.Wire.makeHelix(1.2,3,5.06)
-        tool = cq.Workplane("XZ").center(5.06,0).circle(.46).sweep(path,isFrenet=True).val()
+        path = cq.Wire.makeHelix(1.2,3,cutter)
+        tool = cq.Workplane("XZ").center(cutter,0).circle(.46).sweep(path,isFrenet=True).val()
         tool = tool.rotate((0,0,0),Z,angle).translate((0,0,z-1.5))
         body = body.cut(tool)
     # D stub (prototype interface), M3 set screw on flat at center land.
@@ -30,8 +31,8 @@ def reel():
     body = body.cut(shaft).cut(cyl(1.25,6,(1,0,15),(1,0,0)))
     for z,direction in ((5,1),(24,-1)):
         axis = (0,0,direction)
-        body = body.cut(cyl(.60,5.1,(0,-5,z),axis))
-        body = body.cut(cyl(1.15,1.9,(0,-5,z),axis))
+        body = body.cut(cyl(.60,5.1,(0,-radius,z),axis))
+        body = body.cut(cyl(1.15,1.9,(0,-radius,z),axis))
     return body
 
 
