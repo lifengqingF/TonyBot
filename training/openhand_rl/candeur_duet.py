@@ -82,6 +82,8 @@ BALANCE = {"dual":(.15,-.021,.04),"dual2":(.16,-.021,.03),"dual3":(.15,-.012,.06
 STAGE = {"pad1":.16,"pad2":.21,"pad3":.26,"pad4":.31,"pad5":.36}
 BOOST = {"push1":(.020,.025),"push2":(.040,.045),"push3":(.060,.065),
          "push4":(.085,.09),"push5":(.11,.11)}
+ADVANCE = {"cue1":.035,"cue2":.043,"cue3":.050}
+BOOST.update(dict.fromkeys(ADVANCE,(.020,.025)))
 STAGE.update(dict.fromkeys(BOOST,.27))
 BALANCE.update(dict.fromkeys(STAGE,(.145,-.012,.035)))
 GLIDE.update({k:v[:2] for k,v in BALANCE.items()})
@@ -135,6 +137,7 @@ class Duet(Opening):
                 if i not in self.ready:
                     continue
                 if len(group)==2:
+                    u += ADVANCE.get(self.spec["shape"],0.)
                     if balance and c.name=="index":
                         a[10] -= .065*(ramp(tail,.045,.075)-ramp(tail,.45,.14))
                     extra = max(extra,(elbow-.32)*(ramp(u,-.085,.075)-ramp(tail,.07,.065)))
