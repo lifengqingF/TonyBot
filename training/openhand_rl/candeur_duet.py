@@ -171,6 +171,8 @@ PHASE.update(dict.fromkeys(PRESS,(.016,.014,.008)))
 LOAD = {"load1":.055,"load2":.092,"load3":.118}
 LOAD["tail5"] = LOAD["load2"]
 LANDING = {"even1":(.015,.022),"even2":(.030,.044),"even3":(.045,.066),"even4":(-.025,.040)}
+LANDING.update({"ease1":(-.048,.02),"ease2":(-.064,.04),
+                "ease3":(-.080,.060),"ease4":(-.050,-.012)})
 LOAD.update(dict.fromkeys(LANDING,LOAD["tail5"]))
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
