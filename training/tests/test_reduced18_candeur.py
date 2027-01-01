@@ -61,3 +61,31 @@ def test_repeat_requires_new_permission_and_clean_release():
     assert not release_audit(task,events,spans)
     spans.insert(1,[1600,1640,"little_pad","piano_key_79_surface_0"])
     assert len(release_audit(task,events,spans)) == 1
+
+
+def test_return_score_audit():
+    # Read from the first system of printed page 2.
+    for bar,last,printed in [(3,[76,77],[5,None,None,1,2,1,3,None]),
+                             (4,[74,76],[5,None,None,1,2,1,None,None])]:
+        cues = plan(dict(policy="track",start=bar,count=8))
+        assert [e["printed"] for e in bars[bar-1]["events"]] == printed
+        assert [c.midi for c in cues] == [79,76,74,72,71,72]+last
+        assert [c.name for c in cues[3:6]] == ["thumb","index","thumb"]
+        assert cues[3].column-cues[4].column == pytest.approx(26.95)
+    task = plan(dict(policy="track",count=32))
+    assert [c.on for c in task] == pytest.approx([.55+.9*i for i in range(32)])
+    assert task[16].column == task[0].column
+    with pytest.raises(ValueError):
+        plan(dict(policy="join",count=32))
+
+
+def test_missing_motion_estimate_latches_before_attack():
+    spec = dict(policy="track",count=32)
+    ctrl = Opening(plan(spec),None,spec)
+    ctrl.visual.last = ctrl.visual.stamp = 7580
+    ctrl.command(7586)
+    assert ctrl.visual.fault == "missing_trajectory"
+    assert ctrl.abort == pytest.approx(7.586)
+    ctrl.feedback[7540] = (7580,100,.2,116)
+    ctrl.command(7590)
+    assert ctrl.visual.fault == "missing_trajectory"

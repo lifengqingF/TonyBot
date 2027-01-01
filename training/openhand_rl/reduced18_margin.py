@@ -511,6 +511,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config['semantic'] = pipe.finish()
     if piece:
         config["permissions"] = ctrl.permissions
+        if piece["policy"]=="track":
+            config["capture_feedback"] = ctrl.feedback
         late = release_audit(task,p.events,contact)
         for cue in task:
             if sum(a==cue.name+"_pad" and b.startswith(f"piano_key_{cue.midi}_")

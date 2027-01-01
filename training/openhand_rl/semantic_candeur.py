@@ -28,6 +28,8 @@ def plan(spec):
     cues = []
     second = spec.get("start",1)==2
     start = spec.get("start",1)
+    if start>=3 and spec.get("policy") not in RETURNS:
+        raise ValueError("requires return policy")
     for bar in bars[start-1:2 if second else 4]:
         for event in bar["events"]:
             n = midi(event["pitch"])
@@ -73,7 +75,7 @@ def release_audit(task,events,contacts):
     return late
 
 
-RETURN_GAIN = {"balance":.27,"gentle":.23,"level":.30}
+RETURN_GAIN = {"track":.23,"balance":.27,"gentle":.23,"level":.30}
 FLAT = {**dict.fromkeys(RETURN_GAIN,.22),"left":.20,"line":.22,"land":.24}
 FINE = {**FLAT,"low":.21,"mid":.23,"high":.25}
 RETURNS = {**FINE,"reverse":.28,"veer":.36,"turn":.44}
@@ -91,6 +93,7 @@ class Opening:
         self.last = np.zeros(18)
         self.history = {}
         self.brake = 0.
+        self.feedback = {}
         self.offset = 8*(spec.get("start",1)-1) if spec["policy"] in RETURNS else 0
 
     def observe_packet(self,p):
@@ -108,10 +111,12 @@ class Opening:
         if self.spec["policy"] in RETURNS and "little" in points:
             stamp = self.visual.stamp
             x = self.visual.points["little"][0]
-            if stamp==7540 and stamp-40 in self.history and self.offset==0:
+            if stamp in (7540,14720) and stamp-40 in self.history and self.offset==0:
                 velocity = (x-self.history[stamp-40])/40
                 pred = x+velocity*(ms-stamp+40)
-                self.brake = float(np.clip((pred-109)*.0025,0,.028))
+                if stamp==7540:
+                    self.brake = float(np.clip((pred-109)*.0025,0,.028))
+                self.feedback[stamp] = (ms,x,velocity,pred)
             self.history = {k:v for k,v in self.history.items() if stamp-k<=40}
             self.history[stamp] = x
         for i,c in enumerate(self.task):
@@ -122,6 +127,8 @@ class Opening:
                 bound = .016 if 8<=i+self.offset<16 and self.spec["policy"] in SWINGS else .05
                 if self.spec["policy"] in FLAT and (c.midi==71 or (i and self.task[i-1].midi==71)):
                     bound = .012
+                if self.spec["policy"]=="track" and i+self.offset==16:
+                    bound = .022
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
                     self.ready.add(i)
@@ -134,6 +141,10 @@ class Opening:
         a = np.zeros(18)
         a[:8:2] = -.05
         a[9:11] = [-.012,-.145]
+        if self.spec["policy"]=="track" and self.offset==0:
+            for idx,stamp in ((8,7540),(16,14720)):
+                if len(self.task)>idx and ms>stamp+45 and stamp not in self.feedback:
+                    self.visual.fault = self.visual.fault or "missing_trajectory"
         if self.visual.fault:
             if self.abort is None:
                 self.abort = t
@@ -172,6 +183,9 @@ class Opening:
                     if self.spec["policy"] in FLAT:
                         a[11] -= .068*(ramp(v,7.03,.13)-ramp(v,7.52,.22))
                         a[10] -= .065*(ramp(v,7.06,.12)-ramp(v,7.68,.23))
+                    if self.spec["policy"]=="track" and 14720 in self.feedback:
+                        correction = np.clip((25-self.feedback[14720][-1])*.002,-.010,.014)
+                        a[7] += correction*(ramp(t,14.77,.080)-ramp(t,15.09,.14))
                     a[7] += .043*(ramp(v,7.58,.084)-ramp(v,7.89,.14))
             for cue in self.task:
                 if cue.midi==71:
