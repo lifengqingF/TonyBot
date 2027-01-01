@@ -21,6 +21,8 @@ REARM.update(RESTRIKE)
 PAUSES.update(REARM)
 BRACE.update(dict.fromkeys((*CHARGE,*PAUSES),BRACE["brace2"]))
 SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
+TOUCH = {"bed1":(.16,.105),"bed2":(.21,.090),"bed3":(.26,.075)}
+SPREAD.update(dict.fromkeys(TOUCH,(.10,.0)))
 PROFILES.update(SPREAD)
 
 
@@ -45,6 +47,7 @@ def plan(segment):
 
 class Fan:
     def __init__(self,driver,shape):
+        self.touch = TOUCH.get(shape)
         self.yaw,offset = PROFILES[shape]
         self.width,self.boost = RETURN.get(shape,(0.,.032,.119))[1:]
         self.restrike = shape in RESTRIKE
@@ -122,6 +125,26 @@ class Fan:
             ref = 12 if c.name=="thumb" else 24
             correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
             x = u+correction
+            if self.touch:
+                # Smooth preload from readiness, then load through a second ramp.
+                rise,width = self.touch
+                x += {"index":.005,"ring":.003,"middle":.002,"thumb":-.008,"little":0.}[c.name]
+                rise1 = ramp(x,-.202,.091)
+                rise2 = ramp(x,-.138,width)
+                if c.name=="little":
+                    a[7] += .035*(ramp(u,-.147,.087)-ramp(end,.01,.15))
+                if c.name=="thumb":
+                    a[8] -= .024*(ramp(u,-.12,.18)-ramp(end,.01,.1))
+                    pulse = .23*rise1+.77*rise2-ramp(end,-.125,.084)
+                    a[9] += .395*pulse
+                    a[10] += .707*pulse-.060*(ramp(end,-.096,.08)-ramp(end,.12,.24))
+                else:
+                    j = FLEX[c.name]
+                    lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
+                    a[j] += rise*rise1+(.658-rise)*rise2-.658*lift
+                    a[j] -= .15*(ramp(u,.03,.13)-ramp(end,-.155,.115))
+                support = max(support,ramp(u,-.15,.12)-ramp(end,-.096,.085))
+                continue
             if self.rearm and c.name=="little":
                 if i:
                     u += .034
@@ -175,6 +198,11 @@ class Fan:
             support = max(support,ramp(u,-.088,.065)-ramp(end,-.09,.08))
         a[7] += (.033 if self.load else .016)*pinky
         a[[12,14,16]] = np.array([-.45,-.38,-.15])*support
+        if self.touch:
+            load = max((ramp(t-c.on,-.14,.112)-ramp(t-c.on,.02,.13)
+                        for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
+            a[14] -= .09*load
+            a[16] -= .105*load
         if self.brace:
             extra = max((ramp(t-c.on,-.127,.087)-ramp(t-c.on,.024,.12)
                          for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
