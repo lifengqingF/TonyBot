@@ -113,3 +113,30 @@ def test_missing_right_measurement_stops_paired_only():
         ctrl.visual.last = ctrl.visual.stamp = 9340
         ctrl.command(9346)
         assert ctrl.visual.fault == ("missing_trajectory" if name=="paired" else None)
+
+
+def test_repeat_uses_original_registration_and_rest():
+    spec = dict(policy="lead",touch="paired",centered=True,start=1)
+    original = plan(dict(spec,count=61))
+    repeated = plan(dict(spec,count=69,repeat=True))
+    assert repeated[:61]==original
+    assert repeated[61].on-original[-1].on==pytest.approx(3.6)
+    for first,again in zip(original[:8],repeated[61:],strict=True):
+        assert (again.name,again.midi,again.column)==(first.name,first.midi,first.column)
+        assert again.on-first.on==pytest.approx(57.6)
+    with pytest.raises(ValueError):
+        plan(dict(spec,count=70,repeat=True))
+
+
+def test_home_is_slewed_after_release_and_needs_new_permissions():
+    spec = dict(policy="lead",touch="paired",start=1,count=69,repeat=True,centered=True)
+    ctrl = Opening(plan(spec),None,spec)
+    ctrl.feedback = {t: (t+20,0.,0.,0.) for t in (7540,9300,14720,43600)}
+    ctrl.ready.update(range(61))
+    ctrl.trim = .026
+    for t,expected in [(55050,.414),(55810,.207),(56570,0.),(58150,0.)]:
+        ctrl.visual.last = ctrl.visual.stamp = t
+        a = ctrl.command(t)
+        assert a[11]==pytest.approx(expected)
+        assert a[6]==pytest.approx(-.05)
+        assert not ctrl.visual.fault
