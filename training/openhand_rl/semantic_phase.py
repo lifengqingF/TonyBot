@@ -30,7 +30,7 @@ if __name__=="__main__":
     p.add_argument("--cases",nargs="+",choices=list(FIXTURES),default=["reference"])
     p.add_argument("--delays",nargs="+",choices=["20","40","jitter"],default=["20"])
     p.add_argument("--providers",nargs="+",choices=["direct","rgb"],default=["direct"])
-    p.add_argument("--braking",choices=["original","fast","gentle"])
+    p.add_argument("--braking",choices=["original","fast","gentle","split","soft"])
     args = p.parse_args()
     beat = 900 if args.braking else 800
     drops = [None]

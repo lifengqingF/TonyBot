@@ -15,9 +15,12 @@ class Brake(SemanticPolicy):
         t = ms*.001
         if self.abort is not None:
             if self.abort<1.5:
-                return self.last+(self.retract-self.last)*ramp(t,self.abort,.014)
+                width = .014
+                if self.profile in ("split","soft") and self.abort>1.:
+                    width = .040
+                return self.last+(self.retract-self.last)*ramp(t,self.abort,width)
             return a
-        if self.profile=="gentle":
+        if self.profile in ("gentle","soft"):
             # Spread rising current over a longer interval. Do not advance
             # permission, alter support, or move the release/beat clocks.
             for c in self.task[:2]:
@@ -25,9 +28,11 @@ class Brake(SemanticPolicy):
                     continue
                 v = t-c.on
                 if c.midi==60:
-                    delta = ramp(v,-.145,.126)-ramp(v,-.131,.09)
+                    start,width = (.145,.126) if self.profile=="gentle" else (.137,.102)
+                    delta = ramp(v,-start,width)-ramp(v,-.131,.09)
                     a[9] += .362*delta
                     a[10] += .785*delta
                 elif c.midi==62:
-                    a[0] += .526*(ramp(v,-.145,.144)-ramp(v,-.132,.11))
+                    start,width = (.145,.144) if self.profile=="gentle" else (.138,.122)
+                    a[0] += .526*(ramp(v,-start,width)-ramp(v,-.132,.11))
         return a
