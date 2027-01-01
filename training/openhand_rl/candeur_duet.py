@@ -88,6 +88,8 @@ LINE = {"song1":(.018,.71,.06),"song2":(.024,.68,.10),
         "song3":(.026,.65,.14),"song4":(.022,.74,.08)}
 SHARED = {"set1":(.025,.015,.025),"set2":(.030,.010,.045),
           "set3":(.035,.005,.065),"set4":(.025,.020,.085)}
+REACH = {"reach1":(.025,.030),"reach2":(.030,.035),"reach3":(.036,.04)}
+SHARED.update(dict.fromkeys(REACH,(.025,.015,.035)))
 LINE.update(dict.fromkeys(SHARED,(.026,.65,.14)))
 ADVANCE.update(dict.fromkeys(LINE,.050))
 BOOST.update(dict.fromkeys(ADVANCE,(.020,.025)))
@@ -118,7 +120,17 @@ class Duet(Opening):
                         err = self.visual.points[c.name][0]-c.column
                         self.bias[i] = float(np.clip(self.bias[i]-.00025*err,-.030,.030))
         if self.spec["shape"] in SHARED:
+            saved = self.bias.copy()
+            if self.spec["shape"] in REACH:
+                bounds = REACH[self.spec["shape"]]
+                for i,c in enumerate(self.task):
+                    limit = bounds[int(c.name=="thumb")]
+                    saved[i] = np.clip(saved[i],-limit,limit)
             np.clip(self.bias,-.016,.016,out=self.bias)
+            if self.spec["shape"] in REACH:
+                for i,c in enumerate(self.task):
+                    if c.name in ("little","thumb"):
+                        self.bias[i] = saved[i]
         return points
 
     def command(self,ms):
