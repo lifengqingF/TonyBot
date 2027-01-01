@@ -602,6 +602,10 @@ def run(job):
     spec = dict(policy="duet",start=1,segment=segment,shape=shape,centered=True,setback_mm=7)
     if segment.startswith("lh") or (options and options[0]):
         spec["mirror"] = True
+    if len(options)>1 and options[1]:
+        if segment!="lhA":
+            raise ValueError("resolution probe limited to m1")
+        spec["resolution"] = True
     if pad!=100:
         spec["pad_percent"] = pad
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
@@ -627,9 +631,10 @@ if __name__=="__main__":
     parser.add_argument("--shape",nargs="+",choices=[*SHAPES,*HANDOFF],default=["stock"])
     parser.add_argument("--pad",nargs="+",type=int,choices=[90,100,110],default=[100])
     parser.add_argument("--mirror",action="store_true")
+    parser.add_argument("--resolution",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,g,s,b,w,pad,args.mirror) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
+    jobs = [(args.out,g,s,b,w,pad,args.mirror,args.resolution) for pad in args.pad for g in args.segment for w in args.shape for s in args.seed for b in args.base]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
             print(result,flush=True)

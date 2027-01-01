@@ -455,7 +455,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 thumb_note = 60 if 380<=i*.5<=740 else 65 if 3080<=i*.5<=3570 else None
                 if thumb_note:
                     pre = [i*.5,p.depth_m(thumb_note)*1000,*d.qvel[drive.v[8:10]].tolist()]
+            if duet and piece.get("resolution") and i==0:
+                from .candeur_resolution import Replay
+                replay = Replay(p)
+                config["resolution"] = replay.results
             p.step()
+            if duet and piece.get("resolution"):
+                replay.sample(p)
+            if watch and 8.2<=t<=8.95:
+                config.setdefault("normal_C3_N",[]).append([i*.5,float(p._contact[48])])
             if duet and drive.peak["slack_steps"] and "first_slack" not in config:
                 config["first_slack"] = [i*.5,m.tendon(int(np.argmin(drive.tensions()))).name]
             if posture and foc.trip_us is not None and (i%10==0 or i==15099):
