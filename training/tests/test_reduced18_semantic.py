@@ -439,3 +439,36 @@ def test_seeded_jitter_uses_actual_receipts():
     for i,(stamp,digit) in enumerate(drops):
         assert stamp in receipts and 0<550+900*(i//2)-stamp<70
         assert digit==("thumb","index","middle","thumb","index","middle","ring","little")[i//2]
+
+
+def test_rollback_retains_latch_and_unwinds_support(pose):
+    from openhand_rl.semantic_rollback import Rollback
+    ctrl = Rollback("scale",42,pose[-1],4.4)
+    ctrl.variant_name = "rollback"
+    ctrl.visual.last = 3239
+    ctrl.ready.add(65)
+    previous = ctrl.command(3239)
+    ctrl.visual.fault = "identity"
+    np.testing.assert_allclose(ctrl.command(3240),previous)
+    for ms in range(3241,3441):
+        cmd = ctrl.command(ms)
+        assert abs(cmd).max()<=.675
+        assert ctrl.abort==pytest.approx(3.24)
+    np.testing.assert_allclose(cmd[[9,10,12,14,16]],[-.024,-.180,0.,0.,0.])
+
+
+@pytest.mark.parametrize("rate",[.9,1.,1.1])
+def test_rollback_energy_matches_native_lines(rate):
+    from openhand_rl.semantic_rollback import Energy
+    from openhand_rl.route_screen import fixture
+    h = fixture("rollback_"+str(rate),"reference")
+    plant,_ = bench(20311300,42,.675,support=h.mount)
+    e = Energy(plant)
+    m,d = plant.model,plant.data
+    d.joint("thumb_abduction").qpos[0] = .25
+    mj.mj_forward(m,d)
+    e.before(6480)
+    x = np.maximum(d.ten_length[e.lines]-m.tendon_lengthspring[e.lines,1],0.)
+    assert e.rows[0]["line_mJ"]==pytest.approx(500*np.dot(x*x,m.tendon_stiffness[e.lines]))
+    np.testing.assert_allclose(-m.tendon_lengthspring[e.lines,1]*m.tendon_stiffness[e.lines],
+                               [3.,3.,3.,3.,4.5,4.5])

@@ -31,7 +31,7 @@ if __name__=="__main__":
     jobs = []
     for drop in cases(args.seed):
         for profile in args.profiles:
-            name = "reel_4.4_1_"+profile
+            name = profile if profile.startswith("rollback") else "reel_4.4_1_"+profile
             jobs.append((args.out/f"{name}-{drop[0]}.json",args.seed,"scale",900,42,.675,
                          None,None,"screen",fixture(name,"stackLo"),"jitter",True,None,True,True,
                          "direct",None,False,drop,"cable",True,caps))

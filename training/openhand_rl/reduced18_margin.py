@@ -58,6 +58,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             route_trace = (ReelTrace if isinstance(fixture,Reel) else HousingTrace)(m,fixture)
         else:
             route_trace = Trace(m)
+    energy = None
+    if getattr(fixture,"shape","").startswith("rollback"):
+        from .semantic_rollback import Energy
+        energy = Energy(p)
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
@@ -154,7 +158,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 from .semantic_cable_guard import CableGuard
                 if hasattr(fixture,"mm"):
                     from .semantic_reel import ReelGuard
-                    ctrl = ReelGuard(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                    if fixture.shape.startswith("rollback"):
+                        from .semantic_rollback import Rollback
+                        ctrl = Rollback(mode,radius,pipe.cal,fixture.mm)
+                        ctrl.variant_name = fixture.shape
+                    else:
+                        ctrl = ReelGuard(mode,radius,pipe.cal,fixture.mm,fixture.shape)
                 else:
                     ctrl = CableGuard(mode,radius,pipe.cal)
             else:
@@ -280,6 +289,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             over_steps += over
             if np.any(over):
                 bad.add("request")
+            if energy is not None:
+                energy.before(i)
             drive.apply(request)
             sum2 += d.ctrl**2
             clipped += int(np.any(abs(d.ctrl-request)>1e-9))
@@ -334,6 +345,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     bad.add("wrong_digit")
                 elif not any(c.name==name and c.midi==key and -.19<t-c.on<.25 for c in task):
                     bad.add("unplanned")
+    if energy is not None:
+        config["thumb_energy"] = energy.rows
     if routing:
         config['route'] = route_trace.finish()
     if fixture:
