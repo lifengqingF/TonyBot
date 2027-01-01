@@ -188,6 +188,8 @@ LANDING.update({"ease1":(-.048,.02),"ease2":(-.064,.04),
 # Ring needs earlier reloading than index. Scale the late part from
 # observed index descent relative to the surveyed plane at -45 ms.
 RECOVER = {"seat1":(.040,.040),"seat2":(.075,.065),"seat3":(.095,.085)}
+RING_RATIO = {"split1":.30,"split2":.55,"split3":.78}
+RECOVER.update(dict.fromkeys(RING_RATIO,RECOVER["seat2"]))
 LANDING.update(dict.fromkeys(RECOVER,(-.068,.047)))
 LOAD.update(dict.fromkeys(LANDING,LOAD["tail5"]))
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
@@ -232,6 +234,7 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
+        self.ring_ratio = RING_RATIO.get(spec['shape'],1.)
         self.recover = RECOVER.get(spec["shape"])
         self.landing_gain = LANDING.get(spec["shape"]) if len(task)==2 else None
         self.descent = {}
@@ -441,7 +444,7 @@ class Duet(Opening):
                     if c.hold>1 and i<8:
                         if c.name=="ring":
                             a[4] -= soften*(ramp(u,-.121,.044)-ramp(u,-.074,.039))
-                        a[FLEX[c.name]] += late*(ramp(u,-.032,.041)-ramp(u,.042,.080))
+                        a[9 if c.name=="thumb" else FLEX[c.name]] += late*(ramp(u,-.032,.041)-ramp(u,.042,.080))
                 if self.phase and self.advance is not None:
                     if c.name=="thumb":
                         u += self.advance*self.phase[0]
@@ -528,7 +531,7 @@ class Duet(Opening):
             early,late = self.landing_gain
             adjust = early*(ramp(u,-.123,.032)-ramp(u,-.080,.037))
             adjust -= late*(ramp(u,-.047,.023)-ramp(u,-.012,.038))
-            a[[0,4]] += np.array(self.scale_pair)*adjust
+            a[[0,4]] += np.array(self.scale_pair)*[1.,self.ring_ratio]*adjust
             if self.recover and 0 in self.reference.estimates:
                 trim = self.reference.estimates[0]["trim"]
                 weight = float(np.clip(.6+4*trim,0,1))

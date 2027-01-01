@@ -19,3 +19,16 @@ def test_descent_rejection():
     for bad in ([46,60,54],[40,65,54],[40,float("nan"),54]):
         assert settle_gain({**samples,-170:bad}) is None
     assert settle_gain({}) is None
+
+
+def test_left_opening_and_thumb():
+    from openhand_rl.candeur_duet import plan,Duet
+    spec = dict(policy="duet",shape="fine",segment="lh12")
+    task = plan(spec)
+    assert [c.midi for c in task]==[48,52,55,48,53,57]
+    assert [c.name for c in task]==["little","middle","thumb","little","index","thumb"]
+    assert all(c.hold==7.2 for c in task)
+    ctrl = Duet(task,None,spec)
+    ctrl.ready.update(range(3))
+    ctrl.visual.tick = lambda ms: None
+    assert ctrl.command(1350)[9]>0
