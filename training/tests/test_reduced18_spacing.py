@@ -20,3 +20,18 @@ def test_unique_fixed_protocols():
         jobs = list(plan(batch))
         assert len(set(jobs))==len(jobs)==n
     assert set(j[0] for j in plan("mount")).isdisjoint(j[0] for j in plan("jitter"))
+
+
+def test_separate_800_clock_and_age_guard():
+    from openhand_rl.reduced18_eight import Eight
+    from openhand_rl.reduced18_sight import Spot,NAMES
+    a = Eight("scale",42)
+    assert [round(c.on*1000) for c in a.task]==list(range(550,6151,800))
+    assert a.e==2.15
+    assert Spacing("scale",42).e==2.35
+    for ms in range(0,6850,10):
+        a.visual.last = ms
+        a.ready.update(c.midi for c in a.task)
+        assert np.max(abs(a.command(ms)))<=.675
+    a.observe(7000,tuple(Spot(n,6954,20*i,0.) for i,n in enumerate(NAMES)))
+    assert a.visual.fault=="age"

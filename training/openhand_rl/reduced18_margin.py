@@ -56,14 +56,17 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     drive = LimitedDrive(m,d,radius,cap)
     if profile in ("nine","screen"):
         from .reduced18_nine import Nine
-        if beat!=900 or radius!=42:
+        if (beat!=900 and not (spacing and profile=="screen" and beat==800)) or radius!=42:
             raise ValueError("nine is a 900 ms sector-only development profile")
         if profile=="screen":
             from .reduced18_nine_screen import Screen,latency
             if spacing:
-                from .reduced18_spacing import Spacing
+                if beat==800:
+                    from .reduced18_eight import Eight as Spacing
+                else:
+                    from .reduced18_spacing import Spacing
                 ctrl = Spacing(mode,radius)
-                config.update(lead=True,spacing=True)
+                config.update(lead=beat==900,spacing=True)
             elif lead:
                 from .reduced18_install import Lead
                 ctrl = Lead(mode,radius)
@@ -227,7 +230,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             q = d.qpos[len(p.notes):-18]
             lo,hi = m.jnt_range[len(p.notes):-18].T
             cushion = max(cushion,float(d.qpos[sliders].max()*1000))
-            limit = max(limit,float(np.maximum(lo-q,q-hi).max()))
+            excursion = np.maximum(lo-q,q-hi)
+            if beat==800 and excursion.max()>limit:
+                config["worst_joint"] = [m.joint(len(p.notes)+int(excursion.argmax())).name,i/2]
+            limit = max(limit,float(excursion.max()))
             pitch.append(float(d.joint("wrist").qpos[0]))
             delta = (d.geom("thumb_pad").xpos-d.geom("index_pad").xpos)*1000
             if need_under and e4+.25<t<f4-.15:

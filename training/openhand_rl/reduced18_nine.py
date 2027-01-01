@@ -23,7 +23,7 @@ class Nine(Tempo):
     def prepare(self,t):
         a = super().prepare(t)
         u = t-self.e
-        f,g = u-.9,u-1.8
+        f,g = u-self.beat,u-2*self.beat
         a[11] = self.ratio*(-10.7*(.028*ramp(u,.14,.21)+.037*ramp(f,.14,.21))
                             -.14*(ramp(f,.15,.15)-ramp(f,.50,.23)))
         a[0] -= .046*(ramp(u,.15,.18)-ramp(u,.58,.17))
