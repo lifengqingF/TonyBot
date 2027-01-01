@@ -40,6 +40,10 @@ PAIR = {"span1":(.045,.04,.010,.99),"span2":(.060,.065,.025,1.08),
 # Inactive ring spread, wrist rotation and active forward sweep
 ROTATE = {"fanA":(.057,.12,1.16),"fanB":(.064,.20,1.20),
           "fanC":(.072,.28,1.26),"fanD":(.058,.35,1.30)}
+# Timing and magnitude of longitudinal deceleration, M4 correction
+DECEL = {"park1":(5.40,.54,.000),"park2":(5.48,.70,-.006),
+         "park3":(5.55,.88,-.010),"park4":(5.48,.88,.004)}
+ROTATE.update(dict.fromkeys(DECEL,ROTATE["fanC"]))
 PAIR.update({k:(.036,.072,.030-.17*v[1],v[2]) for k,v in ROTATE.items()})
 ENTRY13.update({k:v[3] for k,v in PAIR.items()})
 CALM = {"settleA":.143,"settleB":.153,"settleC":.163}
@@ -189,12 +193,18 @@ def currents(driver,t):
                     a[5] += ring*(ramp(t,4.97,.28)-ramp(t,7.13,.40))
                     a[17] -= turn*blend
                     pull += .19*ramp(t,7.54,.60)
+                    if driver.fan_shape in DECEL:
+                        onset,brake,side = DECEL[driver.fan_shape]
+                        pull += brake*(ramp(t,onset,.38)-ramp(t,6.49,.5))
+                        a[3] += side*blend
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         if driver.fan_shape in CALM:
             pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
         a[12] -= strength*.55*pull
         a[14] += strength*pull
         a[16] -= .22*pull
+        if driver.fan_shape in DECEL:
+            a[16] += .055*ramp(t,7.54,.60)
     elif driver.spec["segment"] in ("probe","entry13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
