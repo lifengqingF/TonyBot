@@ -442,7 +442,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             lo,hi = m.jnt_range[len(p.notes):-18].T
             cushion = max(cushion,float(d.qpos[sliders].max()*1000))
             excursion = np.maximum(lo-q,q-hi)
-            if beat==800 and excursion.max()>limit:
+            if (beat==800 or duet) and excursion.max()>limit:
                 config["worst_joint"] = [m.joint(len(p.notes)+int(excursion.argmax())).name,i/2]
             limit = max(limit,float(excursion.max()))
             pitch.append(float(d.joint("wrist").qpos[0]))

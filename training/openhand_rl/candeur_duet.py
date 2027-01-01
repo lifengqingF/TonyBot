@@ -74,6 +74,12 @@ SHAPES = {"stock":(.147,.32,0.,0.,0.),"seat":(.134,.46,.008,-.006,.045),
           "level":(.134,.32,.012,-.006,.055)}
 
 
+# current rise width and timing at its end, s
+GLIDE = {"arc":(.15,-.004),"soft":(.17,.006),"press":(.14,-.015),
+         "even":(.11,-.022),"low":(.13,-.002)}
+SHAPES.update(dict.fromkeys(GLIDE,(.134,.38,0.,0.,.060)))
+
+
 class Duet(Opening):
     def __init__(self,task,cal,spec):
         super().__init__(task,cal,spec)
@@ -87,6 +93,12 @@ class Duet(Opening):
             if self.ready & ids and not ids<=self.ready:
                 self.ready -= ids
                 self.permissions[:] = [x for x in self.permissions if x[0] not in ids]
+            if self.spec["shape"] in GLIDE and len(group)==2 and ids<=self.ready:
+                for i,c in group:
+                    u = p.receipt_ms*.001-c.on
+                    if -.14<u<c.hold-.12 and c.name in points:
+                        err = self.visual.points[c.name][0]-c.column
+                        self.bias[i] = float(np.clip(self.bias[i]-.00025*err,-.030,.030))
         return points
 
     def command(self,ms):
@@ -123,14 +135,20 @@ class Duet(Opening):
                     a[10] += .785*pulse-.012*(ramp(tail,.1,.05)-ramp(tail,.19,.10))
                     supports.append(ramp(u,-.083,.067)-ramp(tail,.072,.063))
                 else:
-                    if c.name=="index":
+                    glide = len(group)==2 and self.spec["shape"] in GLIDE
+                    if glide:
+                        width,end = GLIDE[self.spec["shape"]]
+                        if c.name=="index":
+                            end -= .010
+                            tail += .003
+                    elif c.name=="index":
                         u += .003
                         tail += .003
                         a[0] -= .024*(ramp(u,-.096,.025)-ramp(u,-.064,.023))
                         a[0] += .526*(ramp(u,-.135,.11)-ramp(u,-.132,.11))
                         a[0] -= .05*(ramp(u,-.079,.022)-ramp(u,-.049,.02))
                         a[0] += .08*(ramp(u,-.040,.019)-ramp(u,-.010,.030))
-                    pulse = ramp(u,-.132,.11)
+                    pulse = ramp(u,end-width,width) if glide else ramp(u,-.132,.11)
                     release = .05 if c.name=="index" else .054
                     a[FLEX[c.name]] += .074*(ramp(u,-.19,.09)-pulse)+.60*(pulse-ramp(tail,release,.08))
                     supports.append(ramp(u,-.057,.055)-ramp(tail,.07,.065))
