@@ -54,7 +54,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .semantic_route import Trace
         if getattr(fixture,"extra",0):
             from .semantic_bowden import HousingTrace
-            route_trace = HousingTrace(m,fixture)
+            from .semantic_reel import Reel,ReelTrace
+            route_trace = (ReelTrace if isinstance(fixture,Reel) else HousingTrace)(m,fixture)
         else:
             route_trace = Trace(m)
     cam = camera(m)
@@ -142,7 +143,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 raise ValueError("invalid brake profile")
             if braking=="cable":
                 from .semantic_cable_guard import CableGuard
-                ctrl = CableGuard(mode,radius,pipe.cal)
+                if hasattr(fixture,"mm"):
+                    from .semantic_reel import ReelGuard
+                    ctrl = ReelGuard(mode,radius,pipe.cal,fixture.mm,fixture.shape)
+                else:
+                    ctrl = CableGuard(mode,radius,pipe.cal)
             else:
                 ctrl = Brake(mode,radius,pipe.cal,braking)
             config["braking"] = braking

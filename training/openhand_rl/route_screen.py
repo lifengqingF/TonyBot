@@ -8,6 +8,13 @@ from .reduced18_nine_screen import FIXTURES
 
 
 def fixture(design,base):
+    if design.startswith("reel"):
+        from .semantic_reel import Reel
+        _,mm,rate,shape = design.split("_")
+        if shape not in ("stock","smooth","ease40","ease60","ease80"):
+            raise ValueError(shape)
+        return Reel(base,FIXTURES[base].yaw,index=True,trim=True,mm=float(mm),
+                    rate=float(rate),shape=shape)
     if design in ("fitted","fittedrough"):
         from .semantic_bowden import Housing
         return Housing(base,FIXTURES[base].yaw,trim=True,fitted=True,
@@ -33,15 +40,18 @@ if __name__=="__main__":
     p.add_argument("--loss",nargs="+",type=int)
     p.add_argument("--workers",type=int,default=5)
     p.add_argument("--guard",action="store_true")
+    p.add_argument("--delay",choices=["20","40","jitter"],default="20")
     p.add_argument("--rgb",action="store_true")
     args = p.parse_args()
     jobs = []
     args.out.mkdir(exist_ok=False,parents=True)
     for design in args.paths:
+        if design.startswith("reel") and not args.guard:
+            p.error("reel requires --guard")
         for t in args.loss or [None]:
             drop = (t,"thumb" if t<1000 or t>3000 else "index") if t else None
             jobs.append((args.out/f"{design}-{t}.json",args.seed,"scale",900,42,.675,None,
-                         None,"screen",fixture(design,args.base),"20",True,None,True,True,
+                         None,"screen",fixture(design,args.base),args.delay,True,None,True,True,
                          "rgb" if args.rgb else "direct",None,False,drop,"cable" if args.guard else "thumb14",True))
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for job,result in zip(jobs,pool.map(run,jobs)):
