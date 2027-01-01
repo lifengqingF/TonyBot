@@ -100,7 +100,8 @@ SWINGS = {**dict.fromkeys(BRAKE,.10),"arc":.20,"reach":.32,"glide":.10}
 
 # M7 dip before bottoming and optional smooth follow-through, relative to
 # the existing little finger waveform. No measurements of key/contact state.
-SOFT_G = {"wide":.125,"long":.145,"early":.115}
+LAND = {"sense":.032,"nudge":.022}
+SOFT_G = {**dict.fromkeys(LAND,.120),"wide":.125,"long":.145,"early":.115}
 BASS = {**dict.fromkeys(SOFT_G,.71),"lightG":.705,"lowG":.65,"mildG":.74}
 TOUCH = {**dict.fromkeys(BASS,(.075,0.)),"settled":(.075,0.),"ease":(.040,0.),"deep":(.075,0.),"blend":(.065,.045),"load":(.025,.080)}
 
@@ -119,8 +120,28 @@ class Opening:
         self.last = np.zeros(18)
         self.history = {}
         self.brake = 0.
+        self.landing = {}
+        self.trim = 0.
+        self.arrival = (48-8*(spec.get('start',1)-1))*900+550
         self.feedback = {}
         self.offset = 8*(spec.get("start",1)-1) if spec["policy"] in RETURNS else 0
+
+    def estimate_landing(self,points,stamp,receipt):
+        # Three inactive fingers, camera-derived x only. Target white key centres in mm.
+        relative = stamp-self.arrival
+        if relative not in (-190,-150):
+            return
+        columns = {"index":-94.,"ring":-47.,"little":-23.5}
+        if not all(name in points for name in columns):
+            return
+        x = float(np.median([1000*points[n][0]-goal for n,goal in columns.items()]))
+        self.landing[relative] = x
+        if relative==-150 and -190 in self.landing:
+            velocity = (x-self.landing[-190])/40
+            predicted = x+velocity*50
+            gain = LAND[self.spec["touch"]]
+            self.trim = gain*float(np.clip((2-predicted)/4,0,1))
+            self.feedback[stamp] = (receipt,x,velocity,predicted,self.trim)
 
     def observe_packet(self,p):
         if self.visual.fault:
@@ -134,6 +155,8 @@ class Opening:
         if self.visual.fault or ms-self.visual.stamp>45:
             self.visual.fault = self.visual.fault or "age"
             return {}
+        if self.spec.get("touch") in LAND and len(self.task)+self.offset>48:
+            self.estimate_landing(points,self.visual.stamp,ms)
         if self.spec["policy"] in RETURNS and "little" in points:
             stamp = self.visual.stamp
             x = self.visual.points["little"][0]
@@ -175,6 +198,9 @@ class Opening:
             for idx,stamp in ((8,7540),(16,14720)):
                 if len(self.task)>idx and ms>stamp+45 and stamp not in self.feedback:
                     self.visual.fault = self.visual.fault or "missing_trajectory"
+        if (self.spec.get("touch") in LAND and len(self.task)+self.offset>48
+                and ms>self.arrival-105 and self.arrival-150 not in self.feedback):
+            self.visual.fault = self.visual.fault or "missing_trajectory"
         if self.visual.fault:
             if self.abort is None:
                 self.abort = t
@@ -239,6 +265,7 @@ class Opening:
             a[10] -= .045*ramp(v,-.66,.38)
             if self.spec.get("centered"):
                 a[11] -= .065*(ramp(v,-.72,.13)-ramp(v,-.23,.21))
+            a[11] -= self.trim*ramp(v,-.10,.16)
             a[3] += .035*(ramp(v,-.17,.084)-ramp(v,.14,.14))
         for i,c in enumerate(self.task):
             u = t-c.on
@@ -263,7 +290,7 @@ class Opening:
                 if c.midi==67 and self.spec.get("touch") in BASS:
                     amplitude = BASS[self.spec["touch"]]
                     u -= .010
-                    release = .045
+                    release = .047 if self.spec.get("touch") in LAND else .045
                 width = SOFT_G.get(self.spec.get("touch"),.09) if c.midi==67 else .09
                 pulse = ramp(u,-.041-width,width)-ramp(u,release,.075)
                 a[9] += .362*pulse
