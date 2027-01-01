@@ -29,6 +29,10 @@ ARC.update(BACK)
 for name in ARC:
     SOFT[name] = SOFT["feather"]
     BLACK[name] = (-.042,.49,.007)
+LINK = {"draw1":.25,"draw2":.36,"draw3":.44}
+for name in LINK:
+    SOFT[name] = SOFT["feather"]
+    BLACK[name] = (-.042,.49,.007)
 VOICES.update(dict.fromkeys(BLACK,VOICES["voice2"]))
 
 
@@ -117,7 +121,20 @@ def currents(driver,t):
         j = EXTEND[driver.fan_shape]*h
         a[14] -= j
         a[12] += .82*j
-    if driver.spec["segment"]=="probe":
+    if driver.fan_shape in LINK:
+        a[17] = -.054*shift
+        strength = LINK[driver.fan_shape]
+        pull = ramp(t,.20,.88)
+        if driver.spec["segment"]=="probe":
+            pull -= ramp(t,1.55,.95)
+            pull += ramp(t,3.,1.)
+        if driver.task[0].midi!=79:
+            pull = 0.
+        a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
+        a[12] -= strength*.55*pull
+        a[14] += strength*pull
+        a[16] -= .22*pull
+    elif driver.spec["segment"]=="probe":
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
     driver.last = a.copy()

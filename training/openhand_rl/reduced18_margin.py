@@ -459,6 +459,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 from .candeur_resolution import Replay
                 replay = Replay(p)
                 config["resolution"] = replay.results
+            if duet and piece["segment"] in ("probe","flatE","sharpF","whiteG") and i%100==0:
+                from .candeur_link import record
+                record(p,i*.5,config)
             p.step()
             if duet and piece.get("resolution"):
                 replay.sample(p)
