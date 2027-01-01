@@ -69,14 +69,15 @@ def test_roi_exception_rejects_whole_exposure():
         capture_or_missing(pipe,None,None,None,40,config)
 
 
-def test_opposition_uses_fresh_observed_alignment():
+@pytest.mark.parametrize("variant", ["settleLeft","paired"])
+def test_opposition_uses_fresh_observed_alignment(variant):
     import json
     from openhand_rl.semantic_candeur import SCORE
     from openhand_rl.semantic_views import Calibration, Feature, View, Packet
     root = SCORE.parent.parent/"artifacts"/"reduced18"/"land-park"
     row = json.loads(next(root.glob("*.json")).read_text())["rows"][0]
     sem = row["config"]["semantic"]
-    spec = dict(row["config"]["piece"], touch="settleLeft")
+    spec = dict(row["config"]["piece"], touch=variant)
     ctrl = Opening(plan(spec),tuple(Calibration(**c) for c in sem["calibration"]),spec)
     # A recorded exposure before F5. Discard saved triangulation entirely.
     packet = next(p for p,_ in sem["samples"] if p["receipt_ms"]==10260)
@@ -102,3 +103,13 @@ def test_landing_trim_changes_only_yaw_current():
     delta = ctrl.command(15020)-before
     assert np.flatnonzero(delta).tolist()==[11]
     assert delta[11]==pytest.approx(-.032)
+
+
+def test_missing_right_measurement_stops_paired_only():
+    for name in ("paired","settleLeft"):
+        spec = dict(start=1,policy="lead",count=61,touch=name,centered=True)
+        ctrl = Opening(plan(spec),None,spec)
+        ctrl.feedback[7540] = (7580,130.,.1,139.)
+        ctrl.visual.last = ctrl.visual.stamp = 9340
+        ctrl.command(9346)
+        assert ctrl.visual.fault == ("missing_trajectory" if name=="paired" else None)

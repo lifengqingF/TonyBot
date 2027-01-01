@@ -45,6 +45,12 @@ def plan(spec):
                 column -= 3*26.95
             eighth = 8*(bar["measure"]-start)+2*(event["beat"]-1)
             cues.append(Cue(n,FINGERS[finger-1],.55+.9*eighth,column))
+    if spec.get("repeat"):
+        if start!=1 or spec.get("touch")!="paired" or not 62<=spec["count"]<=69:
+            raise ValueError("first repeat through bar one only")
+        from dataclasses import replace
+        assert json.loads(SCORE.read_text(encoding="utf-8-sig"))["play_order"][8]==1
+        cues.extend([replace(c,on=c.on+64*.9) for c in cues[:8]])
     if start!=2 and 8*(start-1)+spec["count"]>32 and spec.get("policy")!="lead":
         raise ValueError("m5-8 require lead")
     if spec.get("policy") not in RETURNS and spec["count"]>16:
@@ -190,7 +196,7 @@ class Opening:
                     bound = .012
                 if self.spec["policy"] in ("track","lead") and i+self.offset==16:
                     bound = .022
-                if i+self.offset>=48:
+                if 48<=i+self.offset<61:
                     bound = .015
                 self.bias[i] = np.clip(self.bias[i]+gain*err,-bound,bound)
                 if .14<=dt<=.21 and abs(err)<8 and i not in self.ready:
@@ -283,6 +289,12 @@ class Opening:
                 a[11] -= .065*(ramp(v,-.72,.13)-ramp(v,-.23,.21))
             a[11] -= self.trim*ramp(v,-.10,.16)
             a[3] += .035*(ramp(v,-.17,.084)-ramp(v,.14,.14))
+        if self.spec.get("repeat"):
+            # After m8 final release. Ease back to centre before the repeated m1.
+            home = ramp(t,55.05,1.52)
+            a[11] -= (.44-self.trim)*home
+            a[17] += .43*home
+            a[10] += .045*home
         for i,c in enumerate(self.task):
             u = t-c.on
             j = 8 if c.name=="thumb" else FLEX[c.name]+1
@@ -373,10 +385,12 @@ def simulate(job):
     from .route_screen import fixture
     from .reduced18_margin import trial
     from .reduced18_train import digest
-    out,seed,base,delay,rail,count,policy,start,setback,touch,centered = job
+    out,seed,base,delay,rail,count,policy,start,setback,touch,centered,repeat = job
     spec = dict(count=count,policy=policy,start=start)
     if setback is not None:
         spec["setback_mm"] = setback
+    if repeat:
+        spec["repeat"] = True
     if centered:
         spec["centered"] = True
     if touch:
@@ -407,10 +421,11 @@ if __name__=="__main__":
     parser.add_argument("--setback-mm",nargs="+",type=float,default=[None])
     parser.add_argument("--touch",nargs="+",choices=["stock",*TOUCH],default=["stock"])
     parser.add_argument("--centered",action="store_true")
+    parser.add_argument("--repeat",action="store_true")
     parser.add_argument("--rail",action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape,args.centered)
+    jobs = [(args.out,s,args.base,args.delay,args.rail,n,w,args.start,b,None if shape=="stock" else shape,args.centered,args.repeat)
             for shape in args.touch for b in args.setback_mm for s in args.seed
             for n in args.count for w in args.policy]
     with ProcessPoolExecutor(max_workers=5) as pool:
