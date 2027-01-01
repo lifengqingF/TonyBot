@@ -9,6 +9,8 @@ PROFILES = {"fan1":(.11,.0),"fan2":(.14,.0),"fan3":(.08,.0)}
 
 
 SPREAD = {"arc1":(.10,.0),"arc2":(.10,.015),"arc3":(.10,.035)}
+BRACE = {"brace1":(.043,.04),"brace2":(.085,.08),"brace3":(.12,.105)}
+SPREAD.update(dict.fromkeys(BRACE,(.10,.015)))
 PROFILES.update(SPREAD)
 
 
@@ -35,6 +37,7 @@ class Fan:
     def __init__(self,driver,shape):
         self.yaw,offset = PROFILES[shape]
         self.pause = 0.
+        self.brace = BRACE.get(shape)
         self.arc = shape in SPREAD
         self.offset = offset
         self.bias = dict.fromkeys(("index","middle","ring","little","thumb"),0.)
@@ -97,10 +100,15 @@ class Fan:
                 continue
             u = t-c.on
             end = u-c.hold
-            h,v = self.estimates[str(round(c.on*1000))+c.name]
+            estimate = self.estimates.get(str(round(c.on*1000))+c.name)
+            if estimate is None:
+                continue
+            h,v = estimate
             ref = 12 if c.name=="thumb" else 24
             correction = float(np.clip(.002*(h-ref)+.03*v,-.009,.009))
             x = u+correction
+            if self.brace and c.name=="little":
+                a[7] += .016*(ramp(u,-.137,.084)-ramp(end,.02,.15))
             if c.name=="thumb":
                 pulse = ramp(x,-.178,.105)-ramp(end,-.105,.085)
                 a[9] += .385*pulse
@@ -113,6 +121,10 @@ class Fan:
                 else:
                     rise = ramp(x+lead,-.164,.168)
                 lift = ramp(end,-.128,.134)
+                if self.brace:
+                    lift = ramp(end,-.156 if c.name=="index" else -.138,.146)
+                    if c.name=="index":
+                        rise = ramp(x+.014,-.164,.168)
                 a[j] += .56*(rise-lift)
                 a[j] += self.offset*(ramp(u,-.087,.043)-ramp(u,.028,.059))
                 a[j] -= .052*(ramp(u,.060,.125)-ramp(end,-.155,.090))
@@ -124,5 +136,11 @@ class Fan:
                 a[j] += (.53 if c.name=="index" else .55)*(rising-ramp(end,-.115,.105))
             support = max(support,ramp(u,-.088,.065)-ramp(end,-.09,.08))
         a[[12,14,16]] = np.array([-.45,-.38,-.15])*support
+        if self.brace:
+            extra = max((ramp(t-c.on,-.127,.087)-ramp(t-c.on,.024,.12)
+                         for i,c in enumerate(ctrl.task) if i in ctrl.ready),default=0.)
+            a[16] -= extra*self.brace[0]
+            a[14] -= extra*self.brace[1]
+            a[10] -= .060*max(ramp(t-c.on-c.hold,-.096,.08)-ramp(t-c.on-c.hold,.12,.24) for c in ctrl.task)
         ctrl.last = a.copy()
         return a
