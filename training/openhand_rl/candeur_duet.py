@@ -170,6 +170,8 @@ PRESS = {"assist1":.05,"assist2":.10,"assist3":.15}
 PHASE.update(dict.fromkeys(PRESS,(.016,.014,.008)))
 LOAD = {"load1":.055,"load2":.092,"load3":.118}
 LOAD["tail5"] = LOAD["load2"]
+LANDING = {"even1":(.015,.022),"even2":(.030,.044),"even3":(.045,.066),"even4":(-.025,.040)}
+LOAD.update(dict.fromkeys(LANDING,LOAD["tail5"]))
 PHASE.update(dict.fromkeys(LOAD,(0.,0.,0.)))
 ENTRY.update(dict.fromkeys(PHASE,ENTRY["early2"]))
 SETTLE.update(dict.fromkeys(PHASE,SETTLE["early2"]))
@@ -182,6 +184,19 @@ SLEW.update(dict.fromkeys(LEAD,(.020,.024)))
 PROBE.update(dict.fromkeys(SLEW,(.100,.075)))
 EASE.update({k:(v[0],.008,.001,.015) for k,v in PROBE.items()})
 HANDOFF.update(dict.fromkeys(EASE,(.033,.039,.028,.010,.013)))
+
+
+def settle_gain(samples):
+    """Estimate speed from three pre-touch exposures, with bounded authority."""
+    if set(samples)!={-210,-190,-170}:
+        return None
+    age,index,ring = np.asarray([samples[k] for k in (-210,-190,-170)]).T
+    if not np.isfinite([age,index,ring]).all() or min(age)<0 or max(age)>45:
+        return None
+    speed = np.array([(h[0]-h[2])/40 for h in (index,ring)])
+    if min(speed)<0 or max(speed)>.45:
+        return None
+    return np.clip(1+(speed-[.095,.22])*(1.5-age[-1]*.01),.75,1.25).tolist()
 
 
 def approach_gain(samples):
@@ -199,7 +214,10 @@ def approach_gain(samples):
 
 class Duet(Opening):
     def __init__(self,task,cal,spec):
-        self.ring_delay = .005 if spec["shape"]=="tail5" and len(task)==2 else 0.
+        self.landing_gain = LANDING.get(spec["shape"]) if len(task)==2 else None
+        self.descent = {}
+        self.scale_pair = None
+        self.ring_delay = .005 if (spec["shape"]=="tail5" or self.landing_gain) and len(task)==2 else 0.
         self.loading = LOAD.get(spec["shape"],0.)
         self.press = PRESS.get(spec["shape"],0.)
         self.phase = PHASE.get(spec["shape"]) if len(task)==20 else None
@@ -253,6 +271,16 @@ class Duet(Opening):
         if self.reference and not self.visual.fault:
             if not self.reference.observe(p,points,self.cal,self.sidecar):
                 self.visual.fault = "survey"
+        if self.landing_gain and not self.visual.fault:
+            stamp = p.views[0].capture_ms
+            delta = stamp-round(self.task[0].on*1000)
+            if delta in (-210,-190,-170):
+                names = ("index","ring")
+                if all(n in points and sum(any(f.label==n and f.status=="visible" and f.confidence>=.5
+                      for f in v.features) for v in p.views)>=2 for n in names):
+                    self.descent[delta] = [p.receipt_ms-stamp,*[float(points[n][2]*1000) for n in names]]
+                if delta==-170:
+                    self.scale_pair = settle_gain(self.descent)
         if self.phase and not self.visual.fault:
             # First single attack calibrates later motion, without detecting key state.
             first = round(self.task[0].on*1000)
@@ -296,6 +324,8 @@ class Duet(Opening):
             self.visual.fault = self.visual.fault or "missing_transfer"
         if not self.reference and self.transfer and len(self.task)==20 and ms>round(self.task[10].on*1000)-65 and self.motion is None:
             self.visual.fault = self.visual.fault or "missing_transfer"
+        if self.landing_gain and ms>=round(self.task[0].on*1000)-124 and self.scale_pair is None:
+            self.visual.fault = self.visual.fault or "missing_descent"
         if self.phase and ms>=round(self.task[0].on*1000)+56 and self.advance is None:
             self.visual.fault = self.visual.fault or "missing_phase"
         t = ms*.001
@@ -474,6 +504,12 @@ class Duet(Opening):
                 if i in self.ready:
                     gain = .150 if self.slew and i==10 else self.ease[0]
                     a[16] += gain*(ramp(u,-.102,.063)-ramp(u,-.022,.068))
+        if self.scale_pair is not None and {0,1}<=self.ready:
+            u = t-self.task[0].on
+            early,late = self.landing_gain
+            adjust = early*(ramp(u,-.123,.032)-ramp(u,-.080,.037))
+            adjust -= late*(ramp(u,-.047,.023)-ramp(u,-.012,.038))
+            a[[0,4]] += np.array(self.scale_pair)*adjust
         if self.loading:
             for group in self.groups:
                 i,c = group[0]

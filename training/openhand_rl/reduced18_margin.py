@@ -607,6 +607,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["transfer"] = dict(samples=ctrl.samples,correction=ctrl.motion)
         if receiver.reference:
             config["rail_vision"] = vars(receiver.reference)
+        if getattr(receiver,"landing_gain",None):
+            config["descent"] = dict(samples=receiver.descent,gains=receiver.scale_pair)
         if getattr(receiver,"phase",None):
             config["phase"] = dict(samples=receiver.trend,gain=receiver.advance)
         config["performed"] = audit_duet(task,p.events,bad)
