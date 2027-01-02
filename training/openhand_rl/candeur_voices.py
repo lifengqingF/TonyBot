@@ -2,7 +2,7 @@
 import json
 import numpy as np
 from .semantic_candeur import SCORE,FINGERS,midi,ramp,FLEX
-from . import candeur_descent as descent
+from . import candeur_descent as descent, candeur_return as recovery
 from .piano import piano_geometry, BLACK_FRONT_M
 
 # Yaw, elbow support and little finger initial spread current.
@@ -72,6 +72,7 @@ LEAD_G = {"leadG":.018,"leadH":.031}
 PICKUP.update(leadG=.154,leadH=.174)
 SOFTEN.update(dict.fromkeys(PICKUP,SOFTEN["glideH"]))
 SOFTEN.update(dict.fromkeys(descent.PROFILES,SOFTEN["glideH"]))
+SOFTEN.update(dict.fromkeys(recovery.CASES,SOFTEN["glideH"]))
 SAMPLE.update(dict.fromkeys(SOFTEN,SAMPLE["trackB"]))
 FAST.update(SAMPLE)
 ALIGN.update(FAST)
@@ -120,8 +121,8 @@ def observe(driver,p,points):
     if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
-    if driver.fan_shape in descent.PROFILES and driver.spec["segment"]=="entry13":
-        estimator = descent.robust if driver.fan_shape in ("medianG","pairedG") else descent.estimate
+    if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and driver.spec["segment"]=="entry13":
+        estimator = descent.robust if driver.fan_shape in ("medianG","pairedG",*recovery.CASES) else descent.estimate
         cue = estimator(driver.feedback["survey"],round(driver.task[0].on*1000))
         if cue is not None:
             driver.feedback["descent"] = cue
@@ -191,12 +192,12 @@ def currents(driver,t):
         if driver.fan_shape in PICKUP and c.midi==79:
             width = PICKUP[driver.fan_shape]
             load = ramp(u+LEAD_G.get(driver.fan_shape,0.),-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
-        if driver.fan_shape in descent.PROFILES and c.midi==79 and driver.spec["segment"]=="entry13":
-            load,trim = descent.pickup(driver.fan_shape,driver.feedback.get("descent"),u,end)
+        if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and c.midi==79 and driver.spec["segment"]=="entry13":
+            load,trim = descent.pickup("pairedG" if driver.fan_shape in recovery.CASES else driver.fan_shape,driver.feedback.get("descent"),u,end)
             a[6] += trim
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
-            tweak = driver.fan_shape=="pairedG" and c.midi==75 and driver.spec["segment"]=="entry13"
+            tweak = driver.fan_shape in ("pairedG",*recovery.CASES) and c.midi==75 and driver.spec["segment"]=="entry13"
             load = ramp(u+.009*tweak,-.034-width*.71,width)-ramp(end-.007*tweak,-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
@@ -295,6 +296,8 @@ def currents(driver,t):
         a[6] = -.05
     if driver.fan_shape in ALIGN:
         align(driver,t,a)
+    if driver.fan_shape in recovery.CASES and driver.spec["segment"]=="entry13":
+        recovery.modify(driver,t,a)
     driver.last = a.copy()
     return a
 

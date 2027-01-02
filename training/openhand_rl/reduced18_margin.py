@@ -512,6 +512,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             excursion = np.maximum(lo-q,q-hi)
             if (beat==800 or duet) and excursion.max()>limit:
                 config["worst_joint"] = [m.joint(len(p.notes)+int(excursion.argmax())).name,i/2]
+            if duet and piece["segment"]=="entry13" and (4800<=i*.5<=5100 or 8480<=i*.5<=8820):
+                joint = m.joint("little_bend2")
+                qid = joint.qposadr[0]
+                vid = joint.dofadr[0]
+                config.setdefault("rebound",[]).append([
+                    i*.5,float(request[6]),float(d.ctrl[6]),float(d.qpos[qid]-joint.range[0]),
+                    float(d.qvel[vid]),float(d.qfrc_passive[vid]),float(d.qfrc_constraint[vid])])
             limit = max(limit,float(excursion.max()))
             pitch.append(float(d.joint("wrist").qpos[0]))
             delta = (d.geom("thumb_pad").xpos-d.geom("index_pad").xpos)*1000

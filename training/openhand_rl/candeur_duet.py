@@ -400,6 +400,8 @@ class Duet(Opening):
             if t>group[0][1].on-.14 and any(i not in self.ready for i,_ in group):
                 self.visual.fault = self.visual.fault or "unready"
         if self.visual.fault:
+            if self.fan_shape in voices.recovery.CASES and self.spec["segment"]=="entry13":
+                return voices.recovery.withdraw(self,t)
             if self.fan_shape in voices.FRONT:
                 return voices.unload(self,t)
             halt = super().command(ms)

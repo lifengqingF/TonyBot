@@ -9,6 +9,17 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("return","check","abort"):
+        for j in (range(4) if group=="check" else (2,3)):
+            base = "reference" if j%2==0 else "stackHi"
+            seed = (20314800 if group=="check" else 20314700)+j
+            if group=="abort":
+                for stamp in (4840,4880):
+                    yield seed,base,"40",0,(stamp+40,"little")
+            else:
+                for delay in ("20","40"):
+                    yield seed,base,delay,0,None
+        return
     first = 20314700 if group=="new" else 20314600
     for j in range(4):
         base = "reference" if j%2==0 else "stackHi"
@@ -32,6 +43,8 @@ def run(job):
                 inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop)
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
     key = f"{kind}-{seed}-{base}-{delay}-{z}-{shape}"
+    if drop and drop[0]!=4920:
+        key += "-at"+str(drop[0])
     with (out/(key+".json")).open("x") as f:
         json.dump(dict(rows=[row],fixture=job[1:],sources={p.name:digest(p)
                   for p in Path(__file__).parent.glob("*.py")}),f,allow_nan=False,separators=(",",":"))
@@ -41,7 +54,7 @@ def run(job):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["cal","tune","new"])
+    parser.add_argument("group",choices=["cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
