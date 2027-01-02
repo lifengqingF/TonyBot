@@ -13,7 +13,7 @@ SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 REACH = {"yaw12":(.042,0.),"fold8":(0.,.086),"match48":(.064,.12),"digit48":(.064,.12)}
 TIMING = {"pick48":(True,False),"off48":(False,True),"clock48":(True,True)}
-BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045,"gentle48":.058,"continuous48":.045,"stageD":.045,"curveD":.045,"recoilD":.045}
+BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045,"gentle48":.058,"continuous48":.045,"stageD":.045,"curveD":.045,"recoilD":.045,"pulseD":.045}
 TIMING.update(dict.fromkeys(BRAKE,(False,False)))
 REACH.update(dict.fromkeys(TIMING,REACH["digit48"]))
 ROUTED = {"digit48",*TIMING}
@@ -157,11 +157,11 @@ def apply(driver,t,a):
     old = getattr(driver,"index_trim",0.)
     driver.index_trim = float(old+np.clip(target-old,-.00023,.00023))
     a[1] += driver.index_trim
-    if driver.fan_shape in ("stageD","curveD","recoilD"):
+    if driver.fan_shape in ("stageD","curveD","recoilD","pulseD"):
         # Only after visual admission. Redistribute current from late descent
         # into take-up without advancing the scheduled note.
         a[0] += .065*(ramp(t,6.600,.028)-ramp(t,6.640,.036))
-        if driver.fan_shape in ("curveD","recoilD"):
+        if driver.fan_shape in ("curveD","recoilD","pulseD"):
             a[0] -= .048*(ramp(t,6.654,.030)-ramp(t,6.690,.022))
         else:
             a[0] -= .058*(ramp(t,6.654,.030)-ramp(t,6.710,.032))
@@ -198,7 +198,7 @@ def apply(driver,t,a):
             a[0] += .025*(ramp(t,6.728,.032)-ramp(t,6.841,.060))
         if driver.fan_shape=="stageD":
             a[0] += .035*(ramp(t,6.721,.032)-ramp(t,6.841,.060))
-        if driver.fan_shape in ("curveD","recoilD") and update:
+        if driver.fan_shape in ("curveD","recoilD","pulseD") and update:
             capture,receipt,_,_,height,speed = update
             if capture==6660 and 0<=receipt-capture<=40 and t*1000>=receipt+2:
                 # Project the accepted frame to 6702 ms. +/-10 mA based on
@@ -232,3 +232,9 @@ def regulate(now,rows,ready):
     if delta is None:
         return 0.
     return float(np.clip(2.*(delta-.082),0.,.075))*(ramp(now,6761,14)-ramp(now,6805,55))
+
+
+def pulse(now,rows,ready):
+    # Remove support ahead of the second winding peak, then restore the hold.
+    amplitude = regulate(now,rows,ready)
+    return amplitude*(1-1.65*(ramp(now,6774,20)-ramp(now,6801,35)))
