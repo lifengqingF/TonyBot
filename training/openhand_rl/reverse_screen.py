@@ -7,7 +7,8 @@ from .reduced18_visual_policy import ramp
 
 
 class Reversal:
-    def __init__(self,seed):
+    def __init__(self,seed,small=False):
+        self.span = .118 if small else .15
         self.rng = np.random.default_rng(seed+310000)
         self.rows = []
         self.anchor = None
@@ -22,7 +23,7 @@ class Reversal:
         if fault:
             self.stop = self.stop or t
         out = self.anchor.copy()
-        demand = -.05 if self.stop else -.05+.15*(ramp(t,1600,300)-ramp(t,2050,300)
+        demand = -.05 if self.stop else -.05+self.span*(ramp(t,1600,300)-ramp(t,2050,300)
                                                     +ramp(t,2500,300)-ramp(t,2950,300))
         self.amps += float(np.clip(demand-self.amps,-.001,.001))
         out[0] = self.amps
@@ -39,15 +40,15 @@ class Reversal:
 
 def execute(job):
     from .descent_screen import run
-    case,variant = job
-    return run(case,meter=variant,reversal=True)
+    case,variant,small = job
+    return run(case,meter=variant,reversal="small" if small else True)
 
 
 def cases(out,phase):
-    for seed in {"dev":[20315800],"fresh":[20316100,20316101]}[phase]:
+    for seed in {"dev":[20315800],"fresh":[20316100,20316101],"matched":[20316100,20316101],"check":[20316200,20316201]}[phase]:
         for delay in (("20",) if phase=="dev" else ("20","40")):
             for variant in ("normal","partial","loose","rough"):
-                yield (out,"soft48_54",seed,"reference",delay,0,None,"impact"),variant
+                yield (out,"soft48_54",seed,"reference",delay,0,None,"impact"),variant,phase in ("matched","check")
 
 
 if __name__=="__main__":

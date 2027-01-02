@@ -92,7 +92,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .reverse_screen import Reversal
         if not meter or fairlead or meter not in ("normal","partial","loose","rough"):
             raise ValueError("unloaded diagnostics only")
-        reverse = Reversal(seed)
+        reverse = Reversal(seed,reversal=='small')
         tip = m.geom("index_pad").id
         keys = np.array(list(p.key_geoms))
         nearest = [.1,None,None]
@@ -708,7 +708,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             config["patch"]["current"] = calibration.monitor
     if reverse:
         bad.add("offline_reversal")
-        config["reverse"] = dict(rows=reverse.rows,stop=reverse.stop,anchor=reverse.anchor.tolist(),nearest_m=nearest)
+        config["reverse"] = dict(rows=reverse.rows,span=reverse.span,stop=reverse.stop,anchor=reverse.anchor.tolist(),nearest_m=nearest)
     if chain:
         config["chain"] = chain.report(p)
     if landing:
