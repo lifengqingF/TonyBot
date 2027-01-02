@@ -612,6 +612,14 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 shaft_speed = float(d.qvel[drive.v[0]])
                 effective = float(d.ctrl[0])
             p.step()
+            if duet and piece.get("little") and (9600<=i<=10200 or 16900<=i<=17400):
+                # Forward buffers describe step start, integrated positions its end.
+                gap = mj.mj_geomDistance(m,d,m.geom("little_pad").id,
+                                         m.geom("piano_key_79_surface_0").id,.1,None)
+                config.setdefault("g_trace",[]).append([
+                    i*.5,float(request[6]),float(d.ctrl[6]),1000*gap,
+                    1000*float(d.joint("little_compression").qpos[0]),
+                    float(p.depth_m(79)*1000),float(p._contact[79])])
             if chain:
                 chain.sample(p)
             if landing and 13200<=i<=13700:
