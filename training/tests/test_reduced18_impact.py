@@ -38,3 +38,10 @@ def test_delay_pairs():
     assert list(conditions("optPlay"))==list(conditions("optProbe"))
     assert len(list(conditions("optPlay")))==2
     assert not set(conditions("impact")) & set(conditions("optPlay"))
+
+def test_staged_support_keeps_pickup_and_only_modifies_authorized_index():
+    for t in (6.66,6.69,6.72,6.73,6.91):
+        assert np.array_equal(request("sustain48",t),request("soft48",t))
+    diff = request("sustain48",6.79)-request("soft48",6.79)
+    assert np.flatnonzero(diff).tolist()==[0] and np.isclose(diff[0],.015)
+    assert np.array_equal(request("sustain48",6.79,permit=False),request("soft48",6.79,permit=False))
