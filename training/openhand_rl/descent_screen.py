@@ -9,6 +9,11 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("crossProbe","crossPlay"):
+        for seed in (20315800,20315801):
+            for delay in ("20","40"):
+                yield seed,"reference",delay,0,None
+        return
     if group in ("twoProbe","blindProbe","blindPlay"):
         yield (20315600 if group=="twoProbe" else 20315700),"reference","20",0,None
         return
@@ -130,12 +135,12 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["twoProbe","blindProbe","blindPlay","optProbe","optPlay","impact","matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["crossProbe","crossPlay","twoProbe","blindProbe","blindPlay","optProbe","optPlay","impact","matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
-    if args.group in ("impact","optPlay","blindPlay"):
+    if args.group in ("impact","optPlay","blindPlay","crossPlay"):
         jobs = [(*job,"impact") for job in jobs]
     elif args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
         jobs = [(*job,"hold13") for job in jobs]
