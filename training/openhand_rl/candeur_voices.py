@@ -340,6 +340,8 @@ def currents(driver,t):
             index_approach.carry(driver,t,a)
         align(driver,t,a,"time78")
         recovery.modify(driver,t,a,"time78")
+        if driver.fan_shape in index_approach.FRONT_TEST:
+            index_approach.position(driver,t,a)
     elif driver.fan_shape in ALIGN:
         align(driver,t,a)
     if driver.fan_shape in recovery.CASES and driver.spec["segment"]=="entry13":

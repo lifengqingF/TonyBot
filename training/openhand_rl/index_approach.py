@@ -11,7 +11,40 @@ PHASE = {"phaseD":.010,"rollD":.018,"exitD":.018}
 EARLY = {"earlyD","easeD",*PHASE}
 SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
+FRONT_TEST = {"freeM7","rest17","fan4","turn8","both48"}
+FOLLOW.update(dict.fromkeys(FRONT_TEST,FOLLOW["softD"]))
 CASES.update(FOLLOW)
+
+
+def position(driver,t,a):
+    name = driver.fan_shape
+    if name=="freeM7":
+        # Negative diagnostic control only. Keep the G5 clock and fail it.
+        a[6] = -.05
+        return
+    enter = ramp(t,5.18,.88)-ramp(t,7.85,.65)
+    a[16] += .085*enter
+    history = driver.feedback.get("survey",[])
+    target = np.zeros(2)
+    if history:
+        stamp,r,pts = history[-1]
+        if (0<=t*1000-r<=30 and 0<=r-stamp<=45 and
+                {"middle","little","index"}<=pts.keys()):
+            xyz = np.array([pts[k] for k in ("middle","little","index")])
+            if xyz.shape==(3,3) and np.isfinite(xyz).all():
+                mid,little,index = xyz[:,0]
+                target[0] = .034*ramp(-mid,7.,18.)*enter
+                # Move the whole hand right and simultaneously bring the
+                # little finger in. Existing align() still handles little marker drift.
+                target[1] = ramp(-index,26.,16.)*enter
+    prev = getattr(driver,"front_trim",np.zeros(2))
+    trim = prev+np.clip(target-prev,[-.00015,-.003],[.00015,.003])
+    driver.front_trim = trim
+    if name in ("fan4","both48"):
+        a[3] += trim[0]
+    if name in ("turn8","both48"):
+        a[11] -= .042*trim[1]
+        a[7] -= .086*trim[1]
 
 
 def distance(history):
