@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -111,7 +111,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     from .semantic_settle import PROFILES
     from .semantic_stop import STOPS,StagedStop
     stop_trace = None
-    if getattr(fixture,"shape","") in STOPS and drop:
+    if getattr(fixture,"shape","") in STOPS and drop and not (duet and piece["segment"]=="entry13"):
         from .stop_trace import Window
         stop_trace = Window(p,drop[0])
     approach = None
@@ -293,6 +293,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             ctrl = Guard(mode,radius,pipe.cal)
         config.update(guard=guard,drop=drop)
         if piece:
+            if survey_z_mm:
+                from dataclasses import replace
+                if not duet or piece["segment"]!="entry13" or survey_z_mm not in (-.35,.35):
+                    raise ValueError("unsupported height survey")
+                # Keep physical image rays unchanged. Misregister the entire
+                # triangulation frame relative to the fixed keyboard plane.
+                pipe.cal = tuple(replace(c,origin_m=(*c.origin_m[:2],c.origin_m[2]+.001*survey_z_mm))
+                                 for c in pipe.cal)
+                config["survey_z_mm"] = survey_z_mm
             ctrl = Opening(task,pipe.cal,piece)
         if duet:
             receiver = getattr(ctrl,"right",ctrl)

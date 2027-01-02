@@ -1,0 +1,51 @@
+"""Paired fixed assembly study. Output filenames identify the full fixture."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import json
+from .reduced18_margin import trial
+from .route_screen import fixture
+from .reduced18_train import digest
+
+
+def conditions(group):
+    first = 20314600 if group=="cal" else 20314700
+    for j in range(4):
+        base = "reference" if j%2==0 else "stackHi"
+        for delay in ("20","40"):
+            yield first+j,base,delay,0,None
+            if j==0:
+                for offset in (-.35,.35):
+                    yield first+j,base,delay,offset,None
+        if j in (0,1):
+            yield first+j,base,"jitter",0,None
+            yield first+j,base,"40",0,(4920,"little")
+
+
+def run(job):
+    out,shape,seed,base,delay,z,drop = job
+    spec = dict(policy="duet",start=1,segment="entry13",shape=shape,
+                centered=True,setback_mm=7,pose="long")
+    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
+                delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
+                axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
+                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop)
+    kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
+    key = f"{kind}-{seed}-{base}-{delay}-{z}-{shape}"
+    with (out/(key+".json")).open("x") as f:
+        json.dump(dict(rows=[row],fixture=job[1:],sources={p.name:digest(p)
+                  for p in Path(__file__).parent.glob("*.py")}),f,allow_nan=False,separators=(",",":"))
+    return key,row["sustained"],row["faults"]
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("out",type=Path)
+    parser.add_argument("group",choices=["cal","new"])
+    parser.add_argument("shapes",nargs="+")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True)
+    jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
+    with ProcessPoolExecutor(max_workers=5) as pool:
+        for result in pool.map(run,jobs):
+            print(result,flush=True)
