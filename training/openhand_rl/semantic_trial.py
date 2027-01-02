@@ -19,7 +19,7 @@ class Pipeline:
             # Separate calibration-only installation. Do not alter the lead
             # camera or change extrinsics while acquiring measurements.
             self.cams[1].azimuth,self.cams[1].elevation = 245,-65
-            self.cams[2].azimuth,self.cams[2].elevation = (230,-54) if patch_mount=="pair" else (300,-63)
+            self.cams[2].azimuth,self.cams[2].elevation = {"pair":(230,-54),"high":(253,-71)}.get(patch_mount,(300,-63))
         self.cal = calibration(m,d,self.cams,opt)
         self.kind = kind
         self.optics = None
