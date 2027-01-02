@@ -5,7 +5,21 @@ from concurrent.futures import ProcessPoolExecutor
 from .descent_screen import run
 
 
+# Tolerance sensitivities on the original reel, no added beam or outlet.
+LEVELS = {"stock":(0.,1.),"quarter":(.25,1.),"lower":(.125,1.),
+          "upper":(.375,1.),"easy":(.25,.85),"drag":(.25,1.15),
+          "corner":(.125,1.15),"back":(-.125,1.)}
+
+
 def jobs(out,group):
+    if group in ("trim","air"):
+        air = group=="air"
+        for name,(turns,drag) in LEVELS.items():
+            for weight in ((46,50,54) if not air and name in ("stock","quarter") else (54,)):
+                job = (out,f"soft48_{weight}",20316000,"reference","20",0,None,"impact")
+                yield job,dict(meter="normal" if air else None,reversal="small" if air else False,
+                               adjustment=(name,turns,drag))
+        return
     if group=="factor":
         for seed,delay,key in [(20316000,"20",50),(20316001,"40",46)]:
             for weight in (46,50,54):
