@@ -18,6 +18,14 @@ def inspect(path):
     ssi = np.array(c["pickup_ssi"])
     pitch = np.unwrap(ssi[:,3]*np.pi/8192)*4.4
     marker = c["observed_markers"]["survey"]
+    g = next((e for e in c["performed"] if e["key"]==79),{})
+    correction = [v for t,v in c.get("recoil_A",[])] or [0.]
+    stats.update(g_on=g.get("on_ms"),g_hold=g.get("hold_ms"),g_release=g.get("off_ms"),
+                 max_feedback=max(correction),min_feedback=min(correction),
+                 first_slack=c.get("first_slack"),drag=c["fixture"]["drag_scale"],
+                 reaction=abs(c["route"]["m1_peaks"]["reaction_mNm"]["reaction_mNm"]),
+                 d_pairs=sum(e["type"]=="key_off" for e in c["chain"]["registered"]),
+                 g_pairs=sum(e["type"]=="key_off" and e["midi"]==79 for e in row["events"]))
     reference = int(np.searchsorted(ssi[:,1],6600,side="right")-1)
     stats.update(permission_ms=start[2] if start else None,capture_ms=start[3] if start else None,
                  permission_gap_mm=gap[start[2]]["gap_mm"] if start and start[2] in gap else None,
