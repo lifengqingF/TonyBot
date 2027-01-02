@@ -9,6 +9,13 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("dtest","dcross","dfresh"):
+        seeds = [20314900] if group=="dtest" else ([20314900,20314901] if group=="dcross" else [20315000,20315001])
+        for seed in seeds:
+            for base in ("reference","stackHi"):
+                for age in ("20","40"):
+                    yield seed,base,age,0,None
+        return
     if group in ("return","check","abort"):
         for j in (range(4) if group=="check" else (2,3)):
             base = "reference" if j%2==0 else "stackHi"
@@ -34,8 +41,8 @@ def conditions(group):
 
 
 def run(job):
-    out,shape,seed,base,delay,z,drop = job
-    spec = dict(policy="duet",start=1,segment="entry13",shape=shape,
+    out,shape,seed,base,delay,z,drop,*segment = job
+    spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
@@ -54,11 +61,13 @@ def run(job):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
+    if args.group.startswith("d"):
+        jobs = [(*job,"index13") for job in jobs]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
             print(result,flush=True)

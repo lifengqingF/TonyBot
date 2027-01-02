@@ -3,6 +3,7 @@ import json
 import numpy as np
 from .semantic_candeur import SCORE,FINGERS,midi,ramp,FLEX
 from . import candeur_descent as descent, candeur_return as recovery
+from . import index_approach
 from .piano import piano_geometry, BLACK_FRONT_M
 
 # Yaw, elbow support and little finger initial spread current.
@@ -83,6 +84,7 @@ D5_LIFT = {"d5a":(.065,.126),"d5b":(.100,.126),
 D5_LOW = {"d5e":(.495,.154),"d5f":(.465,.154),"d5g":(.495,.178),"d5h":(.46,.178)}
 D5_SETTLE = {"d5i":(.026,-.033),"d5j":(.040,-.032),"d5k":(.044,-.045),"d5m":(.055,-.04)}
 D5_EARLY = {"d5n":.019,"d5p":.026,"d5q":.033}
+D5_EARLY.update(dict.fromkeys(index_approach.CASES,D5_EARLY["d5q"]))
 D5_SETTLE.update(dict.fromkeys(D5_EARLY,D5_SETTLE["d5m"]))
 D5_LOW.update(dict.fromkeys(D5_SETTLE,D5_LOW["d5g"]))
 D5_LIFT.update({k:(.100,w) for k,(_,w) in D5_LOW.items()})
@@ -130,6 +132,11 @@ def observe(driver,p,points):
     if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
+    if driver.spec["segment"]=="index13" and driver.fan_shape in index_approach.CASES:
+        motion = index_approach.observe(driver.feedback["survey"])
+        driver.feedback["index_motion"] = motion
+        if motion and motion[0]==6620:
+            driver.feedback["index_pickup"] = motion
     if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and driver.spec["segment"]=="entry13":
         estimator = descent.robust if driver.fan_shape in ("medianG","pairedG",*recovery.CASES) else descent.estimate
         cue = estimator(driver.feedback["survey"],round(driver.task[0].on*1000))
@@ -311,6 +318,8 @@ def currents(driver,t):
         a[[12,14,11]] += sweep(t)
     if driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT and 0 in driver.ready:
         a[16] += D5_LIFT[driver.fan_shape][0]*(ramp(t,6.68,.075)-ramp(t,7.60,.08))
+    if driver.spec["segment"]=="index13" and driver.fan_shape in index_approach.CASES:
+        index_approach.apply(driver,t,a)
     if driver.fan_shape=="free13":
         # Paired control. Keep score gates and support active but omit M7 flexion.
         a[6] = -.05
