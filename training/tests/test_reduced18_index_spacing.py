@@ -71,3 +71,15 @@ def test_carry_has_bounded_current_slew():
     assert np.flatnonzero(a).tolist()==[1,16]
     assert a[1]==pytest.approx(.00015)
     assert a[16]==pytest.approx(.10)
+
+
+def test_exit_is_only_a_release_change():
+    from openhand_rl import candeur_voices as voice
+    def pulse(name,t):
+        spec = dict(segment="index13",shape=name,pose="long")
+        d = NS(spec=spec,task=plan(spec),fan_shape=name,ready={0},bias=np.zeros(1),feedback={})
+        return voice.currents(d,t)
+    assert np.array_equal(pulse("exitD",6.74),pulse("rollD",6.74))
+    diff = pulse("exitD",7.64)-pulse("rollD",7.64)
+    assert np.flatnonzero(diff).tolist()==[0] and diff[0]<0
+    assert not set(conditions("preexit")) & set(conditions("preval"))

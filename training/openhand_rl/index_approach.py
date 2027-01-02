@@ -7,7 +7,7 @@ CASES = {"aimD":(.012,0.,0.),"loadD":(.012,.036,.018),"driveD":(.018,.058,.030)}
 
 
 FOLLOW = {"softD":(.014,.024,.016),"firmD":(.014,.030,.016)}
-PHASE = {"phaseD":.010,"rollD":.018}
+PHASE = {"phaseD":.010,"rollD":.018,"exitD":.018}
 EARLY = {"earlyD","easeD",*PHASE}
 SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))

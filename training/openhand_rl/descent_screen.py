@@ -9,8 +9,10 @@ from .reduced18_train import digest
 
 
 def conditions(group):
-    if group in ("pre","prehold","preval","preload"):
+    if group in ("pre","prehold","preval","preload","preexit"):
         seeds = [20315000] if group in ("pre","prehold") else [20315100,20315101]
+        if group=="preexit":
+            seeds = [20315200,20315201]
         for seed in seeds:
             for base in ("reference","stackHi"):
                 for age in ("20","40"):
@@ -68,7 +70,7 @@ def run(job):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["pre","prehold","preval","preload","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
