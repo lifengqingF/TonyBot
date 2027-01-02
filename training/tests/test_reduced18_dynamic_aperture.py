@@ -38,3 +38,19 @@ def test_missing_history_denies_and_load_trip_limits_slew():
     assert max(samples)==pytest.approx(.365)
     assert min(np.diff(samples))>=-.005001
     assert samples[-1]==pytest.approx(-.05)
+
+
+def test_head_rejects_obstructions_reference_motion_and_packet_gaps():
+    from openhand_rl.optical_probe import NOMINAL,reading,Controller,DIRECTIONS
+    raw = NOMINAL.copy()
+    raw[0] += 5*NOMINAL[0]/-DIRECTIONS[0,:,2]
+    assert reading(raw)==pytest.approx(5.)
+    raw[0,1] += 2
+    assert reading(raw) is None
+    assert reading(NOMINAL+1) is None
+    c = Controller(())
+    c.pending = [(6708,(6700,NOMINAL.tolist()),0.),(6716,(6708,None),0.)]
+    c.deliver(6708)
+    assert c.trip is None
+    c.deliver(6716)
+    assert c.trip==6716

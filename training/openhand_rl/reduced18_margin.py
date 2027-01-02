@@ -344,8 +344,14 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("D5 commissioning fixture only")
         from .key_patch import PaintedFront,Ramp,Corridor
         corridor = piece["patch"].get("corridor",False)
-        imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"],corridor=corridor)
-        calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)
+        head = piece["patch"].get("head",False)
+        if head:
+            from .optical_probe import Head,Controller
+            imager = Head(m,pipe.provider.groups,seed+piece["patch"]["repeat"])
+            calibration = Controller(pipe.cal)
+        else:
+            imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"],corridor=corridor)
+            calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)
         bad.add("commissioning")
     with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
         start_step = 0
@@ -452,7 +458,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     calibration.deliver(ms)
                     if not ctrl.visual.fault:
                         request[0] = calibration.current(ms,0 in ctrl.ready)
-                    if 6300<=ms<=8000 and ms%20==0:
+                    if head and 6300<=ms<=8000 and ms%4==0:
+                        frame = imager.capture(d,ms)
+                        if piece["patch"]["occlude"]==ms:
+                            frame = ms,None
+                        calibration.pending.append((ms+8,frame,float(request[0])))
+                    elif not head and 6300<=ms<=8000 and ms%20==0:
                         frame = imager.capture(d,ms)
                         if piece["patch"]["occlude"]==ms:
                             frame[1][0] = None
@@ -623,6 +634,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["thumb_energy"] = energy.rows
     if calibration is not None:
         config["patch"] = dict(trip=calibration.trip,rows=calibration.rows)
+        if head:
+            config["patch"]["audit"] = imager.audit
         if corridor:
             config["patch"]["current"] = calibration.monitor
     if routing:

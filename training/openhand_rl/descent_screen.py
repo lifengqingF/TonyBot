@@ -74,6 +74,9 @@ def run(job,diagnostic=None):
     if shape in ("scanA","scanB","scanEarly","scanLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="scanB"),corridor=True,
                     occlude={"scanEarly":6700,"scanLoaded":7100}.get(shape)))
+    if shape in ("headA","headB","headEarly","headLoaded"):
+        spec.update(shape="softD",patch=dict(repeat=int(shape=="headB"),corridor=True,head=True,
+                    occlude={"headEarly":6700,"headLoaded":7100}.get(shape)))
     for mount in ("patch","rear","pair","high","side"):
         if shape in (mount+"A",mount+"B",mount+"Loss"):
             spec.update(shape="softD",patch=dict(repeat=int(shape==mount+"B"),
