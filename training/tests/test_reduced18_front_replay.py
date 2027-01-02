@@ -29,6 +29,10 @@ def test_held_preflight_is_factorial():
     assert np.flatnonzero(test("turn8")-base).tolist()==[7,11]
     assert np.allclose(test("both48"),test("fan4")+test("turn8")-base)
     assert np.allclose(test("both48",46),base)
+    assert np.flatnonzero(test("yaw12")-test("fan4")).tolist()==[11]
+    assert np.flatnonzero(test("fold8")-test("fan4")).tolist()==[7]
+    assert np.allclose(test("yaw12")+test("fold8")-test("fan4"),test("both48"))
+    assert np.allclose(test("match48",46),base)
     assert np.flatnonzero(test("freeM7")).tolist()==[6]
 
 
@@ -36,3 +40,16 @@ def test_replay_not_in_fresh():
     cases = list(conditions("frontcheck"))
     assert len(cases)==4
     assert not {a[0] for a in cases} & {a[0] for a in conditions("prehold")}
+
+
+def test_trace_catches_motor_divergence():
+    import mujoco as mj
+    m = mj.MjModel.from_xml_string("<mujoco><worldbody><body><joint/><geom size='.01'/></body></worldbody></mujoco>")
+    d = mj.MjData(m)
+    p = Checkpoint()
+    p.model = m
+    p.trace(p.step,d,np.zeros(18),None,None)
+    p.restoring = True
+    p.first,p.hashes = p.hashes,[]
+    with pytest.raises(AssertionError,match="first divergence"):
+        p.trace(p.step,d,np.ones(18)*.0001,None,None)

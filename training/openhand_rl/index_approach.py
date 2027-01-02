@@ -11,7 +11,8 @@ PHASE = {"phaseD":.010,"rollD":.018,"exitD":.018}
 EARLY = {"earlyD","easeD",*PHASE}
 SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
-FRONT_TEST = {"freeM7","rest17","fan4","turn8","both48"}
+REACH = {"yaw12":(.042,0.),"fold8":(0.,.086),"match48":(.064,.12)}
+FRONT_TEST = {*REACH,"freeM7","rest17","fan4","turn8","both48"}
 FOLLOW.update(dict.fromkeys(FRONT_TEST,FOLLOW["softD"]))
 CASES.update(FOLLOW)
 
@@ -37,11 +38,20 @@ def position(driver,t,a):
                 # Move the whole hand right and simultaneously bring the
                 # little finger in. Existing align() still handles little marker drift.
                 target[1] = ramp(-index,26.,16.)*enter
+                if name=="match48":
+                    # Keep the arm aligned through the pickup rather than
+                    # unwinding as the index approaches its target.
+                    target[1] = ramp(-index,13.,12.)*enter
+                    target[0] = .029*ramp(23.-(mid-index),0.,6.)*enter
     prev = getattr(driver,"front_trim",np.zeros(2))
     trim = prev+np.clip(target-prev,[-.00015,-.003],[.00015,.003])
     driver.front_trim = trim
-    if name in ("fan4","both48"):
+    if name in ("fan4","both48","match48","yaw12","fold8"):
         a[3] += trim[0]
+    if name in REACH:
+        yaw,fold = REACH[name]
+        a[11] -= yaw*trim[1]
+        a[7] -= fold*trim[1]
     if name in ("turn8","both48"):
         a[11] -= .042*trim[1]
         a[7] -= .086*trim[1]
