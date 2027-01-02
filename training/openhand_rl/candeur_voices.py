@@ -81,6 +81,8 @@ GUIDE = {"laneA":(.35,.01,.13),"laneB":(.40,.005,.10),"laneC":(.33,.018,.09)}
 D5_LIFT = {"d5a":(.065,.126),"d5b":(.100,.126),
            "d5c":(.065,.154),"d5d":(.100,.154)}
 D5_LOW = {"d5e":(.495,.154),"d5f":(.465,.154),"d5g":(.495,.178),"d5h":(.46,.178)}
+D5_SETTLE = {"d5i":(.026,-.033),"d5j":(.040,-.032),"d5k":(.044,-.045),"d5m":(.055,-.04)}
+D5_LOW.update(dict.fromkeys(D5_SETTLE,D5_LOW["d5g"]))
 D5_LIFT.update({k:(.100,w) for k,(_,w) in D5_LOW.items()})
 GUIDE.update(dict.fromkeys(D5_LIFT,GUIDE["laneC"]))
 FRONT.update(GUIDE)
@@ -208,6 +210,9 @@ def currents(driver,t):
             width = D5_LIFT[driver.fan_shape][1]
             if driver.fan_shape in D5_LOW:
                 gain = D5_LOW[driver.fan_shape][0]
+            if driver.fan_shape in D5_SETTLE:
+                extra,at = D5_SETTLE[driver.fan_shape]
+                a[0] += extra*(ramp(u,at,.034)-ramp(u,.036,.058))
             load = ramp(u,-.14-.8*(width-.126),width)-ramp(end+.010*(driver.fan_shape in D5_LOW),-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
