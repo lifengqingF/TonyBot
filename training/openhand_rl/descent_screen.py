@@ -49,14 +49,16 @@ def conditions(group):
             yield first+j,base,"40",0,(4920,"little")
 
 
-def run(job):
+def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
-                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop)
+                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic)
+    if diagnostic is not None and diagnostic.restoring:
+        return row
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
     key = f"{kind}-{seed}-{base}-{delay}-{z}-{shape}"
     if drop and drop[0]!=4920:

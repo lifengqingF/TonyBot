@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -337,7 +337,19 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     passed_under = False
     prev = None
     with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
-        for i in range(round(end/DT)):
+        start_step = 0
+        if diagnostic is not None:
+            if not (duet and piece["segment"] in ("hold13","index13") and semantic=="direct"
+                    and delay in ("20","40") and rail and routing and spacing and inner=="ssi"
+                    and profile=="screen" and not (interlock or drop or watch or optical or left)):
+                raise ValueError("unsupported offline replay")
+            if diagnostic.restoring:
+                start_step = diagnostic.step
+                (p,d,drive,foc,ctrl,pipe,queue,request,config,survey,route_trace,samples,arm,bad,contact,track,frames,spans,peak,limit,compression,cushion,request_peaks,over_steps,sum2,amps,volts,excursions,clipped,minima,clearance,close,adjacent,small_gap,pitch) = diagnostic.restore(m,p.xml)
+                m = p.model
+        for i in range(start_step,round(end/DT)):
+            if diagnostic is not None and i==diagnostic.step and not diagnostic.restoring:
+                diagnostic.capture(m,(p,d,drive,foc,ctrl,pipe,queue,request,config,survey,route_trace,samples,arm,bad,contact,track,frames,spans,peak,limit,compression,cushion,request_peaks,over_steps,sum2,amps,volts,excursions,clipped,minima,clearance,close,adjacent,small_gap,pitch))
             t = i*DT
             # Additional evaluator-only thumb/index measurement every physics step.
             if support:
@@ -473,6 +485,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             if duet and piece["segment"] in ("probe","flatE","sharpF","whiteG","entry13","bar13","index13","hold13") and i%100==0:
                 from .candeur_link import record
                 record(p,i*.5,config)
+            if diagnostic is not None and i>=diagnostic.step:
+                diagnostic.trace(i,d,request,drive,ctrl)
             p.step()
             if duet and piece.get("resolution"):
                 replay.sample(p)
