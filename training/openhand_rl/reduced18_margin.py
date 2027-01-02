@@ -369,12 +369,18 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     passed_under = False
     prev = None
     landing = None
+    governor = None
+    from .approach_limit import Governor,PROFILES as governed
+    if piece and piece.get("shape") in governed and (not impact or meter or reversal):
+        raise ValueError("governed trajectories require the SSI hold bench")
     if impact and not reverse:
         if not duet or piece["segment"]!="hold13" or diagnostic is not None:
             raise ValueError("impact audit for continuous held drill only")
         from .settle_trace import ApproachTrace
         landing = ApproachTrace(p,74,unequal=fairlead)
-        if piece["shape"] in ("soft48","stageD","curveD","recoilD","pulseD") and not meter:
+        if piece["shape"] in governed:
+            governor = Governor()
+        if piece["shape"] in ("soft48","stageD","curveD","recoilD","pulseD",*governed) and not meter:
             config["pickup_ssi"] = []
         landing.start = 6600
         rotor = m.body("index_flex").inertia[2]+m.dof_armature[drive.v[0]]
@@ -504,6 +510,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if governor and 6650<=ms<=6765 and 1 in ctrl.ready and not ctrl.visual.fault:
+                    request = request.copy()
+                    request[0] = governor.limit(ms,config["pickup_ssi"],request[0])
                 if impact and piece["shape"] in ("recoilD","pulseD") and 6761<=ms<=6860:
                     from .index_approach import regulate,pulse
                     authorized = 1 in ctrl.ready and not ctrl.visual.fault
@@ -731,6 +740,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["reverse"] = dict(rows=reverse.rows,span=reverse.span,stop=reverse.stop,anchor=reverse.anchor.tolist(),nearest_m=nearest)
     if chain:
         config["chain"] = chain.report(p)
+    if governor:
+        config["governor"] = governor.trace
+        if governor.stale:
+            bad.add("governor_stale")
     if landing:
         config["impact"] = landing.rows
         if pad_meter is not None:
