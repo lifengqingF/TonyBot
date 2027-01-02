@@ -217,6 +217,8 @@ def apply(driver,t,a):
                     # Preplanned short sustain, independent of motor telemetry.
                     a[0] += .052*(ramp(t,6.753,.018)-ramp(t,6.775,.020))
                     a[0] -= .038*(ramp(t,6.775,.020)-ramp(t,6.801,.035))
+                    if driver.spec.get("carry"):
+                        a[0] = late_load(driver.spec["carry"],t,a[0],cue)
         if recover:
             # Move existing 55 mA plateau forward, after the low-energy approach.
             a[0] += .055*(ramp(t,6.712,.034)-ramp(t,6.727,.034))
@@ -249,3 +251,12 @@ def pulse(now,rows,ready):
     # Remove support ahead of the second winding peak, then restore the hold.
     amplitude = regulate(now,rows,ready)
     return amplitude*(1-1.65*(ramp(now,6774,20)-ramp(now,6801,35)))
+
+
+def late_load(name,t,base,cue):
+    """Only after coast admission and pickup. No load classification."""
+    if not cue or not (0<=cue[1]-cue[0]<=45 and 0<=1000*t-cue[1]<=30):
+        return base
+    start,extra = {"tail":(6.770,.085),"rise":(6.755,.060)}[name]
+    pulse = ramp(t,start,.020)-ramp(t,6.811,.033)
+    return base+min(extra*pulse,max(0.,.640-base))

@@ -85,7 +85,7 @@ def conditions(group):
             yield first+j,base,"40",0,(4920,"little")
 
 
-def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False,adjustment=None,little=None):
+def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False,adjustment=None,little=None,carry=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     # The fixture parameter never goes in the policy specification.
     card = None
@@ -124,6 +124,8 @@ def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False,adjustmen
             if mount!="patch":
                 spec["patch"]["rear"] = True if mount=="rear" else mount
             break
+    if carry:
+        spec["carry"] = carry
     if little:
         spec["little"] = little
     setup = fixture("stage2",base)
@@ -141,6 +143,8 @@ def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False,adjustmen
         return row
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
     key = f"{kind}-{seed}-{base}-{delay}-{z}-{label}"
+    if carry:
+        key += "-"+carry
     if little:
         key += "-"+little
     if adjustment:
