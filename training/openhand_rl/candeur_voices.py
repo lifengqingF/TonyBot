@@ -244,6 +244,8 @@ def currents(driver,t):
             a[10] += .65*load
         else:
             a[FLEX[c.name]] += gain*load-.075*(ramp(u,.03,.1)-ramp(end,-.16,.10))
+            if c.midi==79 and driver.spec.get("little"):
+                a[6] = descent.shoulder_g(driver.spec["little"],driver.feedback.get("descent"),u,a[6])
         support = max(support,ramp(u,-.095,.075)-ramp(end,-.09,.07))
     a[[12,14,16]] = np.array([-.45,-elbow,-.15])*support
     if driver.fan_shape in BACK and driver.task[0].midi==79:

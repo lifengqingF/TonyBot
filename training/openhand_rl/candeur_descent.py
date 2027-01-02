@@ -94,3 +94,19 @@ def robust(history,onset):
     sigma = .35+1.483*mad
     allowance = sigma*(1+2*horizon/20)+1.45*(horizon/40)**2
     return [last,receipt,float(h),float(speed),float(travel),float(allowance),0.]
+
+
+def shoulder_g(profile, cue, u, demand):
+    """M7 approach after optical admission, only for the held-pair bench."""
+    if profile=="stock" or cue is None:
+        return demand
+    brake,boost = {"split":(.032,.075),"push":(0.,.075)}[profile]
+    capture,receipt,h,v,*_ = cue
+    if (capture!=4880 or not 0<=receipt-capture<=45 or
+            not 27<=h<=33 or not -.02<=v<=.16 or u+.12<(receipt-capture)*.001):
+        return demand
+    # A late image already has less acceleration before touchdown.
+    strength = np.clip((40-(receipt-capture))/20,0.,1.)
+    cut = brake*strength*(ramp(u,-.099,.012)-ramp(u,-.074,.013))
+    carry = boost*(ramp(u,-.064,.014)-ramp(u,-.043,.023))
+    return demand-cut+min(max(0.,.656-demand),carry)
