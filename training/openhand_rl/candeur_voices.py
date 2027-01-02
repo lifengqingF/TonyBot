@@ -67,6 +67,8 @@ FAST = {"aimA":(7.,0.,0.),"aimB":(11.,0.,0.),"aimC":(7.,-1.,-.7)}
 SAMPLE = {"trackA":(4.,0.,0.),"trackB":(6.,0.,0.),"trackC":(5.,-.45,-.35)}
 SOFTEN = {"glideG":1.8,"glideH":2.8,"glideI":2.2}
 PICKUP = {"riseA":.154,"riseB":.174,"riseC":.194}
+LEAD_G = {"leadG":.018,"leadH":.031}
+PICKUP.update(leadG=.154,leadH=.174)
 SOFTEN.update(dict.fromkeys(PICKUP,SOFTEN["glideH"]))
 SAMPLE.update(dict.fromkeys(SOFTEN,SAMPLE["trackB"]))
 FAST.update(SAMPLE)
@@ -181,7 +183,7 @@ def currents(driver,t):
             a[7] += .021*(ramp(u,-.19,.106)-ramp(end,.04,.15))
         if driver.fan_shape in PICKUP and c.midi==79:
             width = PICKUP[driver.fan_shape]
-            load = ramp(u,-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
+            load = ramp(u+LEAD_G.get(driver.fan_shape,0.),-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
             load = ramp(u,-.034-width*.71,width)-ramp(end,-.108,.088)

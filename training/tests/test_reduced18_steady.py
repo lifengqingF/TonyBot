@@ -65,3 +65,15 @@ def test_rise_only_changes_little_pickup_before_hold():
     new = command("riseB")
     assert new[6]!=pytest.approx(old[6])
     assert np.allclose(np.delete(old,6),np.delete(new,6))
+
+
+def test_lead_keeps_score_clock_and_requires_permission():
+    for shape in v.LEAD_G:
+        spec = dict(segment="entry13",shape=shape,pose="long")
+        d = NS(spec=spec,fan_shape=shape,feedback={},task=plan(spec),
+               bias=np.zeros(2),ready=set())
+        assert d.task[0].on==5.
+        assert v.currents(d,4.87)[6]==pytest.approx(-.05)
+        d.ready.add(0)
+        assert v.currents(d,4.87)[6]>-.05
+        assert v.currents(d,8.65)[6]==pytest.approx(-.05)
