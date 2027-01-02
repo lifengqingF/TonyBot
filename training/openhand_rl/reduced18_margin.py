@@ -49,6 +49,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         from .reduced18_case_boundary import enclose,BOXES
         inner_mount = support
         support = lambda xml: enclose(inner_mount(xml))
+    if fairlead=="pair":
+        from . import exit_bridge
+        before_exit = support
+        support = lambda xml: exit_bridge.mount(before_exit(xml))
     if meter is not None:
         if not impact or not rail or inner!="ssi":
             raise ValueError("meter requires SSI impact fixture")
@@ -87,6 +91,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("needs meter and routed M1")
         from .fairlead import install, measure
         config["beam"] = install(m)
+        if fairlead=="pair":
+            config["outlet"] = exit_bridge.install(m)
     reverse = None
     if reversal:
         from .reverse_screen import Reversal
@@ -721,6 +727,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config['route'] = route_trace.finish()
         if fairlead:
             config["beam"].update(measure(route_trace.rows,seed))
+            if fairlead=="pair":
+                config["outlet"]["packets"] = exit_bridge.measure(route_trace.rows,seed)
     if fixture:
         angles,spool,speed = np.array(samples).T
         def travel(values):
