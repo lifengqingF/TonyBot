@@ -31,7 +31,7 @@ def observe(path):
 
 
 if __name__=="__main__":
-    rows = [observe(p) for group in sys.argv[2:] for p in sorted(Path("artifacts/reduced18",group).glob("*.json"))]
+    rows = [observe(p) for group in sys.argv[2:] for p in sorted(Path("artifacts/reduced18",group).glob("*.json")) if "digit48" not in p.name]
     with open(sys.argv[1],"x",newline="") as f:
         table = csv.DictWriter(f,list(rows[0]),lineterminator="\n")
         table.writeheader()

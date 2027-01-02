@@ -54,3 +54,17 @@ def test_head_rejects_obstructions_reference_motion_and_packet_gaps():
     assert c.trip is None
     c.deliver(6716)
     assert c.trip==6716
+
+
+def test_signature_uses_return_and_abstains_on_ambiguous_response():
+    from openhand_rl.response_audit import signature
+    def response(x,residual=0):
+        stamps = range(6300,8001,4)
+        rows = [[t,t+8,0.,x if 7100<t<7300 else residual if t>=7600 else 0.,True] for t in stamps]
+        current = [[t,0.,.22 if 6800<t<6900 or 7100<t<7300 else 0.] for t in stamps]
+        return signature(rows,current)["predicted"]
+    assert response(.6)=="earlier"
+    assert response(0.)=="later"
+    assert response(.2)=="abstain"
+    assert response(.6,.2)=="abstain"
+    assert signature([],[]) is None
