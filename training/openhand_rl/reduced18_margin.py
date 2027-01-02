@@ -357,11 +357,16 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if head:
             from .optical_probe import Head,Controller
             imager = Head(m,pipe.provider.groups,seed+piece["patch"]["repeat"])
-            calibration = Controller(pipe.cal)
+            from .staged_probe import TwoLoads
+            calibration = (TwoLoads if piece["patch"].get("staged") else Controller)(pipe.cal)
         else:
             imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"],corridor=corridor)
             calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)
         bad.add("commissioning")
+    chain = None
+    if impact or calibration is not None:
+        from .key_sequence import Chain
+        chain = Chain(p)
     with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
         start_step = 0
         if diagnostic is not None:
@@ -534,6 +539,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 shaft_speed = float(d.qvel[drive.v[0]])
                 effective = float(d.ctrl[0])
             p.step()
+            if chain:
+                chain.sample(p)
             if landing and 13200<=i<=13700:
                 landing.after(i)
                 landing.rows[-1].update(speed=shaft_speed,rotor_mJ=500*rotor*shaft_speed**2,
@@ -655,6 +662,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             config["patch"]["audit"] = imager.audit
         if corridor:
             config["patch"]["current"] = calibration.monitor
+    if chain:
+        config["chain"] = chain.report(p)
     if landing:
         config["impact"] = landing.rows
     if routing:

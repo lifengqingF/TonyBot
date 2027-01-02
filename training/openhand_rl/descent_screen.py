@@ -9,6 +9,9 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("twoProbe","blindProbe"):
+        yield (20315600 if group=="twoProbe" else 20315700),"reference","20",0,None
+        return
     if group in ("optProbe","optPlay"):
         for delay in ("20","40"):
             yield 20315600,"reference",delay,0,None
@@ -92,6 +95,9 @@ def run(job,diagnostic=None):
     if shape in ("scanA","scanB","scanEarly","scanLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="scanB"),corridor=True,
                     occlude={"scanEarly":6700,"scanLoaded":7100}.get(shape)))
+    if shape in ("stageA","stageB","stagePre","stageLoad"):
+        spec.update(shape="softD",patch=dict(repeat=int(shape=="stageB"),corridor=True,head=True,
+                    staged=True,occlude={"stagePre":6800,"stageLoad":7200}.get(shape)))
     if shape in ("headA","headB","headEarly","headNear","headLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="headB"),corridor=True,head=True,
                     occlude={"headEarly":6700,"headNear":6800,"headLoaded":7100}.get(shape)))
@@ -121,7 +127,7 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["optProbe","optPlay","impact","matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["twoProbe","blindProbe","optProbe","optPlay","impact","matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
