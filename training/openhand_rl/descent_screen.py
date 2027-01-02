@@ -85,7 +85,7 @@ def conditions(group):
             yield first+j,base,"40",0,(4920,"little")
 
 
-def run(job,diagnostic=None):
+def run(job,diagnostic=None,*,meter=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     # The fixture parameter never goes in the policy specification.
     card = None
@@ -124,7 +124,11 @@ def run(job,diagnostic=None):
             if mount!="patch":
                 spec["patch"]["rear"] = True if mount=="rear" else mount
             break
-    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
+    setup = fixture("stage2",base)
+    if meter in ("loose","rough"):
+        from dataclasses import replace
+        setup = replace(setup,trim_turns=-3.) if meter=="loose" else replace(setup,drag_scale=1.5)
+    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=setup,meter=meter,
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
                 inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic,d5_g=d5_g,impact=bool(segment and segment[0]=="impact"))
@@ -132,6 +136,8 @@ def run(job,diagnostic=None):
         return row
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
     key = f"{kind}-{seed}-{base}-{delay}-{z}-{label}"
+    if meter:
+        key += "-"+meter
     if drop and drop[0]!=4920:
         key += "-at"+str(drop[0])
     if card is not None:
