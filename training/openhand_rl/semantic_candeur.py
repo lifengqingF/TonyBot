@@ -61,7 +61,7 @@ def plan(spec):
     return tuple(cues[:spec["count"]])
 
 
-def keyboard(seed,radius,cap,support,spec):
+def keyboard(seed,radius,cap,support,spec,*,d5_g=None):
     rng = np.random.default_rng(seed)
     cfg = dict(offset=rng.uniform(-.001,.001),gap=rng.uniform(.004,.005),
                stiffness=rng.uniform(1300,1500))
@@ -89,7 +89,14 @@ def keyboard(seed,radius,cap,support,spec):
     if score_left and not left:
         raise ValueError("LH score needs reflected assembly")
     bounds = (36,67) if fan else (35,65) if opening_left else (45,76) if score_left else (33,64) if left else (60,101 if second else 91)
-    p = Piano(*bounds,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble)
+    override = None
+    if d5_g is not None:
+        if d5_g not in (46,54) or spec["segment"] not in ("index13","hold13"):
+            raise ValueError("matched D5 fixtures only")
+        override = {74:PianoKeyParams(downweight_g=d5_g)}
+    p = Piano(*bounds,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble,per_key_params=override)
+    if override:
+        cfg["fixture_D5_g"] = d5_g
     p.reset(0)
     if depth:
         cfg["pose_fit"] = depth

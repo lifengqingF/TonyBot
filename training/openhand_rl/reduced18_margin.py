@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None,d5_g=None):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -63,7 +63,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             from .candeur_duet import Duet as Opening,plan,audit as audit_duet
             if piece.get("segment") in ("bridge","complete"):
                 from .candeur_bridge import Bridge as Opening,plan
-        p,config = keyboard(seed,radius,cap,support,piece)
+        p,config = keyboard(seed,radius,cap,support,piece,d5_g=d5_g)
     else:
         p,config = bench(seed,radius,cap,support=support)
     if rail:

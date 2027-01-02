@@ -9,6 +9,9 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("matchProbe","transferProbe"):
+        yield (20315400 if group=="matchProbe" else 20315500),"reference","20",0,None
+        return
     if group=="patch":
         for seed in (20315300,20315400):
             yield seed,"reference","20",0,None
@@ -69,14 +72,22 @@ def conditions(group):
 
 def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
+    # The fixture parameter never goes in the policy specification.
+    label = shape
+    d5_g = None
+    if shape.endswith(("_46","_54")):
+        shape,setting = shape.rsplit("_",1)
+        d5_g = int(setting)
+        if shape=="digit48":
+            segment = ["hold13"]
     spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
     if shape in ("scanA","scanB","scanEarly","scanLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="scanB"),corridor=True,
                     occlude={"scanEarly":6700,"scanLoaded":7100}.get(shape)))
-    if shape in ("headA","headB","headEarly","headLoaded"):
+    if shape in ("headA","headB","headEarly","headNear","headLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="headB"),corridor=True,head=True,
-                    occlude={"headEarly":6700,"headLoaded":7100}.get(shape)))
+                    occlude={"headEarly":6700,"headNear":6800,"headLoaded":7100}.get(shape)))
     for mount in ("patch","rear","pair","high","side"):
         if shape in (mount+"A",mount+"B",mount+"Loss"):
             spec.update(shape="softD",patch=dict(repeat=int(shape==mount+"B"),
@@ -87,11 +98,11 @@ def run(job,diagnostic=None):
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
-                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic)
+                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic,d5_g=d5_g)
     if diagnostic is not None and diagnostic.restoring:
         return row
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
-    key = f"{kind}-{seed}-{base}-{delay}-{z}-{shape}"
+    key = f"{kind}-{seed}-{base}-{delay}-{z}-{label}"
     if drop and drop[0]!=4920:
         key += "-at"+str(drop[0])
     with (out/(key+".json")).open("x") as f:
@@ -103,14 +114,14 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
     if args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
         jobs = [(*job,"hold13") for job in jobs]
-    elif args.group.startswith(("d","pre","patch")):
+    elif args.group.endswith("Probe") or args.group.startswith(("d","pre","patch")):
         jobs = [(*job,"index13") for job in jobs]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
