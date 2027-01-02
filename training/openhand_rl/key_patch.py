@@ -15,7 +15,7 @@ class PaintedFront:
         self.rng = np.random.default_rng(seed+753)
         self.grid = (np.indices((25,25)).reshape(2,-1).T-12+.5)/2
         _,half,z = m.geom_size[self.key]
-        self.local = np.array([[x,.015-half,z] for x in (-.005,.005)])
+        self.local = np.array([[x,.006-half,z] for x in (-.005,.005)])
 
     def capture(self,d,ms):
         # Hidden transform or ray depths never leave the image generator.
@@ -65,7 +65,7 @@ def displacement(cals,stamp,receipt,dots,refs):
         coords.append(point*1000)
     a,b = coords
     if (abs(b[0]-a[0]-10)>1.5 or abs(a[2]-b[2])>1.5 or
-            abs((a[0]+b[0])/2+23.5)>2 or max(abs(a[1]-15),abs(b[1]-15))>2):
+            abs((a[0]+b[0])/2+23.5)>2 or max(abs(a[1]-6),abs(b[1]-6))>2):
         return None
     return float(datum[0]-(a[2]+b[2])/2)
 
