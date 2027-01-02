@@ -258,5 +258,5 @@ def late_load(name,t,base,cue):
     if not cue or not (0<=cue[1]-cue[0]<=45 and 0<=1000*t-cue[1]<=30):
         return base
     start,extra = {"tail":(6.770,.085),"rise":(6.755,.060)}[name]
-    pulse = ramp(t,start,.020)-ramp(t,6.811,.033)
+    pulse = ramp(t,start,.020)-ramp(t,6.790 if name=="rise" else 6.811,.033)
     return base+min(extra*pulse,max(0.,.640-base))
