@@ -10,7 +10,7 @@ def audit(p):
     c = r["config"]
     spans = [x for x in r["contacts"] if x[2]=="index_pad"]
     stamp = spans[0][0]*.5 if spans else None
-    before = next((x for x in c["impact"] if x["ms"]==stamp),{})
+    before = next((x for x in c.get("impact",[]) if x["ms"]==stamp),{})
     note = next((x for x in c["performed"] if x["key"]==74),{})
     return dict(file=str(p),strict=r["sustained"],faults=r["faults"],touch=stamp,
                 spans=len(spans),onset=note.get("on_ms"),release=note.get("off_ms"),hold=note.get("hold_ms"),
