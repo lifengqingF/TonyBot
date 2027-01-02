@@ -56,7 +56,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if meter=="gap":
             main_mount = support
             support = lambda xml: recessed(main_mount(xml))
-        elif meter not in ("normal","loose","rough"):
+        elif meter not in ("normal","loose","rough","withdraw"):
             raise ValueError("unknown bench")
     duet = piece and piece.get("policy")=="duet"
     left = bool(piece and piece.get("mirror"))
@@ -495,6 +495,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                         calibration.pending.append((ms+int(delay),frame,float(request[0])))
                 if left:
                     request = currents(request,config["left_score" if piece["segment"].startswith("lh") else "mirror_drill"]["polarity"])
+                if meter=="withdraw" and ms>=6650:
+                    request = request.copy()
+                    request[0] = max(-.05,previous_m1-.005)
+                if meter=="withdraw":
+                    previous_m1 = request[0]
                 if seat:
                     request = request.copy()
                     request[10] += trim(seat)
@@ -681,7 +686,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["impact"] = landing.rows
         if pad_meter is not None:
             config["pad_meter"] = pad_meter.report()
-            if meter=="gap":
+            if meter in ("gap","withdraw"):
                 bad.add("unloaded_bench")
     if routing:
         config['route'] = route_trace.finish()
