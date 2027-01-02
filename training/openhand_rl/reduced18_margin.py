@@ -336,6 +336,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     spans = {}
     passed_under = False
     prev = None
+    calibration = None
+    if duet and piece.get("patch"):
+        if (diagnostic is not None or piece["segment"]!="index13" or piece["shape"]!="softD"
+                or semantic!="direct" or not rail or delay not in ("20","40")):
+            raise ValueError("D5 commissioning fixture only")
+        from .key_patch import PaintedFront,Ramp
+        imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"])
+        calibration = Ramp(pipe.cal)
+        bad.add("commissioning")
     with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
         start_step = 0
         if diagnostic is not None:
@@ -437,6 +446,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if calibration is not None:
+                    calibration.deliver(ms)
+                    if not ctrl.visual.fault:
+                        request[0] = calibration.current(ms,0 in ctrl.ready)
+                    if 6300<=ms<=8000 and ms%20==0:
+                        frame = imager.capture(d,ms)
+                        if piece["patch"]["occlude"]==ms:
+                            frame[1][0] = None
+                        calibration.pending.append((ms+int(delay),frame,float(request[0])))
                 if left:
                     request = currents(request,config["left_score" if piece["segment"].startswith("lh") else "mirror_drill"]["polarity"])
                 if seat:
@@ -599,6 +617,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["thumb_lag"] = ctrl.lag
     if energy is not None:
         config["thumb_energy"] = energy.rows
+    if calibration is not None:
+        config["patch"] = dict(trip=calibration.trip,rows=calibration.rows)
     if routing:
         config['route'] = route_trace.finish()
     if fixture:

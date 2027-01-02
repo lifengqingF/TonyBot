@@ -9,6 +9,10 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group=="patch":
+        for seed in (20315300,20315400):
+            yield seed,"reference","20",0,None
+        return
     if group=="frontnew":
         for seed in (20315400,20315401):
             for base in ("reference","stackHi"):
@@ -67,6 +71,9 @@ def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
+    if shape in ("patchA","patchB","patchLoss"):
+        spec.update(shape="softD",patch=dict(repeat=int(shape=="patchB"),
+                    occlude=6960 if shape=="patchLoss" else None))
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
@@ -86,14 +93,14 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
     if args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
         jobs = [(*job,"hold13") for job in jobs]
-    elif args.group.startswith(("d","pre")):
+    elif args.group.startswith(("d","pre","patch")):
         jobs = [(*job,"index13") for job in jobs]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):
