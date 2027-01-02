@@ -44,4 +44,4 @@ def test_only_authorized_m7_changes(shape):
         assert abs(a[6])<=.675
     slower = descent.estimate(survey(40,70.8),5000)
     diff = command(shape,4.99,slower)[6]-command(shape,4.99,cue)[6]
-    assert diff>0 if shape=="phaseG" else diff<0
+    assert diff>0 if shape in ("phaseG","medianG","pairedG") else diff<0

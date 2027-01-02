@@ -9,15 +9,15 @@ from .reduced18_train import digest
 
 
 def conditions(group):
-    first = 20314600 if group=="cal" else 20314700
+    first = 20314700 if group=="new" else 20314600
     for j in range(4):
         base = "reference" if j%2==0 else "stackHi"
         for delay in ("20","40"):
             yield first+j,base,delay,0,None
-            if j==0:
+            if group!="tune" and j==0:
                 for offset in (-.35,.35):
                     yield first+j,base,delay,offset,None
-        if j in (0,1):
+        if group!="tune" and j in (0,1):
             yield first+j,base,"jitter",0,None
             yield first+j,base,"40",0,(4920,"little")
 
@@ -41,7 +41,7 @@ def run(job):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["cal","new"])
+    parser.add_argument("group",choices=["cal","tune","new"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)

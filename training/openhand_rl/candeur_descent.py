@@ -3,7 +3,8 @@ import numpy as np
 from .reduced18_visual_policy import ramp
 
 # Max pickup advance after optical admission (ms), settling boost (A).
-PROFILES = {"flowA":(17.,.065),"flowB":(25.,.090),"flowC":(30.,.115),"phaseG":(25.,.090)}
+PROFILES = {"flowA":(17.,.065),"flowB":(25.,.090),"flowC":(30.,.115),"phaseG":(25.,.090),
+            "medianG":(25.,.090),"pairedG":(25.,.090)}
 
 
 def estimate(history, onset):
@@ -49,8 +50,42 @@ def pickup(shape, cue, u, end):
         # Bound the activation-height trim independently from the speed term.
         pace += .035*np.clip((z-(25.-9.*fraction))/error,-1.,1.)
         pace = float(np.clip(pace,.80,1.20))
+    if shape in ("medianG","pairedG"):
+        # Survey offset cancels in the height difference. Uncertainty only
+        # attenuates the small speed correction. Keep the same release clock.
+        f = float(np.clip((r-s-20)/20,0.,1.))
+        trim_speed = float(np.clip((.060-v)/.035,-1.,1.))
+        pace = .87+.30*f+.035*trim_speed*min(1.,2.2/error)
+        brake = .08+.05*float(np.clip((v-.060)/.035,-1.,1.))
     blend = ramp(u,start,.036)
     load = base+blend*(ramp(u+advance*.001*pace,-.1664,.174)-base)
     trim = -.070*brake*(ramp(u,start,.012)-ramp(u,-.054,.018))
     trim += settle*pace*(ramp(u,-.054,.027)-ramp(u,.008,.048))
     return load-off,float(trim)
+
+
+def robust(history,onset):
+    """Anchored secant from pre-motion median, not an instantaneous velocity."""
+    if len(history)<6 or history[-1][0]!=onset-120:
+        return None
+    window = history[-6:]
+    last,receipt,_ = window[-1]
+    if any(t!=last-100+20*i or not 0<=r-t<=45 or "little" not in p
+           for i,(t,r,p) in enumerate(window)):
+        return None
+    heights = np.array([p["little"][2]-40 for _,_,p in window])
+    if not np.isfinite(heights).all():
+        return None
+    anchor = np.median(heights[:-1])
+    mad = np.median(abs(heights[:-1]-anchor))
+    h = heights[-1]
+    speed = (anchor-h)/20
+    if not (27<=h<=33 and -.02<=speed<=.16 and mad<=.40):
+        return None
+    # The five precursor exposures are approximately level. Model variation
+    # after departure about a fixed 174 ms pickup, not across ramp families.
+    horizon = receipt-last+2
+    travel = h-speed*horizon-11.8*(horizon/40)**2
+    sigma = .35+1.483*mad
+    allowance = sigma*(1+2*horizon/20)+1.45*(horizon/40)**2
+    return [last,receipt,float(h),float(speed),float(travel),float(allowance),0.]
