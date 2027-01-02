@@ -60,3 +60,20 @@ def backing(xml):
                            stiffness=str(K),springlength=f"-1 {GAP}")
     ET.SubElement(spring,"joint",joint="index_compression",coef="1")
     return ET.tostring(root,encoding="unicode")
+
+
+def pad_drive(model,data,radius,cap,base):
+    # Only the last coordinate is the internal compression bumper. Keep
+    # every pre-existing transmission and balance branch in the slack audit.
+    j = model.tendon("index_backing").id
+    a = model.tendon_adr[j]
+    if (j!=model.ntendon-1 or model.tendon_num[j]!=1 or
+            model.wrap_objid[a]!=model.joint("index_compression").id or
+            model.wrap_prm[a]!=1 or model.tendon_stiffness[j]!=K):
+        raise ValueError("unexpected backing routing")
+
+    class BackedDrive(base):
+        def tensions(self):
+            return super().tensions()[:j]
+
+    return BackedDrive(model,data,radius,cap)

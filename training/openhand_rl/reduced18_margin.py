@@ -173,7 +173,12 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     cam = camera(m)
     opt = mj.MjvOption()
     opt.sitegroup[:] = 0
-    drive = LimitedDrive(m,d,radius,cap)
+    if backing_test:
+        from .index_coupon import pad_drive
+        drive = pad_drive(m,d,radius,cap,LimitedDrive)
+        config["audited_branches"] = len(drive.tensions())
+    else:
+        drive = LimitedDrive(m,d,radius,cap)
     foc = None
     if inner is not None:
         from .reduced18_local_foc import LocalFOC
