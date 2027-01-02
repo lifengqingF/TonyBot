@@ -10,11 +10,16 @@ from .semantic_provider import calibration,cameras,RGB,Direct
 
 
 class Pipeline:
-    def __init__(self,m,d,opt,kind,seed,optical=None,*,centered=False):
+    def __init__(self,m,d,opt,kind,seed,optical=None,*,centered=False,patch_mount=False):
         self.cams = cameras(m)
         if centered:
             for cam in self.cams:
                 cam.lookat[0] = 0.0
+        if patch_mount:
+            # Separate calibration-only installation. Do not alter the lead
+            # camera or change extrinsics while acquiring measurements.
+            self.cams[1].azimuth,self.cams[1].elevation = 245,-65
+            self.cams[2].azimuth,self.cams[2].elevation = 300,-63
         self.cal = calibration(m,d,self.cams,opt)
         self.kind = kind
         self.optics = None

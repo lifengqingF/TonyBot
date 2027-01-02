@@ -251,7 +251,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if not (semantic in ("direct","rgb") and spacing and lead and dual and beat in (800,900)
                 and not rig and loss is None and fault in (None,"mixed","missing","ambiguous")):
             raise ValueError("unsupported semantic fixture")
-        pipe = Pipeline(m,d,opt,semantic,seed,optical,centered=bool(piece and piece.get("centered")))
+        pipe = Pipeline(m,d,opt,semantic,seed,optical,centered=bool(piece and piece.get("centered")),
+                        patch_mount=bool(duet and piece.get("patch",{}).get("rear")))
         if left:
             from .semantic_provider import Direct
             rays = canonical_rays(pipe.cal)
