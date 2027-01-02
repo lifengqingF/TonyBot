@@ -10,6 +10,8 @@ from .semantic_trial import Pipeline
 
 
 def targets(fine=False):
+    if fine=="both":
+        return targets()+targets(True)
     if fine:
         return [(x,y,0) for y in (6,8,10,12,14,16,18) for x in (0,1,2,3,4,5,6)]
     return [(x,y,0) for y in (4,10,16,23,32,46) for x in (-8,-3,3,8)]+[
@@ -91,6 +93,7 @@ class Survey:
 
 def audit(out,seed,fine=False):
     out.mkdir(parents=True)
+    isolated = fine=="both"
     original = Pipeline.capture
     surveys = []
     def capture(pipe,renderer,d,opt,stamp):
@@ -101,7 +104,7 @@ def audit(out,seed,fine=False):
         return original(pipe,renderer,d,opt,stamp)
     Pipeline.capture = capture
     try:
-        key,*_ = run((out,"digit48",seed,"reference","20",0,None,"hold13"))
+        key,*_ = run((out,"softD" if isolated else "digit48",seed,"reference","20",0,None,"index13" if isolated else "hold13"))
     finally:
         Pipeline.capture = original
     ref = "clock-factor" if seed==20315300 else "clock-new"
@@ -110,7 +113,8 @@ def audit(out,seed,fine=False):
         for field in ("elapsed_s","provider_s"):
             row["config"]["semantic"].pop(field)
         return row
-    assert read(out)==read(Path("artifacts/reduced18",ref))
+    if not isolated:
+        assert read(out)==read(Path("artifacts/reduced18",ref))
     with (out/"coverage.audit").open("x") as f:
         json.dump(surveys[0].report(),f,allow_nan=False)
 
@@ -120,5 +124,6 @@ if __name__=="__main__":
     parser.add_argument("out",type=Path)
     parser.add_argument("seed",type=int,choices=[20315300,20315400])
     parser.add_argument('--fine',action='store_true')
+    parser.add_argument("--isolated",action="store_true")
     args = parser.parse_args()
-    audit(args.out,args.seed,args.fine)
+    audit(args.out,args.seed,"both" if args.isolated else args.fine)

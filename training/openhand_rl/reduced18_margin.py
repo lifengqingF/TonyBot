@@ -342,9 +342,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if (diagnostic is not None or piece["segment"]!="index13" or piece["shape"]!="softD"
                 or semantic!="direct" or not rail or delay not in ("20","40")):
             raise ValueError("D5 commissioning fixture only")
-        from .key_patch import PaintedFront,Ramp
-        imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"])
-        calibration = Ramp(pipe.cal)
+        from .key_patch import PaintedFront,Ramp,Corridor
+        corridor = piece["patch"].get("corridor",False)
+        imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"],corridor=corridor)
+        calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)
         bad.add("commissioning")
     with (nullcontext() if semantic=="direct" else mj.Renderer(m,height=160,width=320)) as renderer:
         start_step = 0
@@ -488,6 +489,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     thumb_return.sample(i,d,foc)
                 accepted = d.ctrl.copy()
                 d.ctrl[:] = foc.apply(i,drive)
+                if calibration is not None and corridor:
+                    calibration.record(i*.5,request[0],foc.tracked[:,0].mean())
                 if interlock:
                     audit.sample(i*500,drive,foc)
             if wave and 3970<=i*.5<=4330:
@@ -620,6 +623,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["thumb_energy"] = energy.rows
     if calibration is not None:
         config["patch"] = dict(trip=calibration.trip,rows=calibration.rows)
+        if corridor:
+            config["patch"]["current"] = calibration.monitor
     if routing:
         config['route'] = route_trace.finish()
     if fixture:

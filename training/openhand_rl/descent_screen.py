@@ -71,6 +71,9 @@ def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
+    if shape in ("scanA","scanB","scanEarly","scanLoaded"):
+        spec.update(shape="softD",patch=dict(repeat=int(shape=="scanB"),corridor=True,
+                    occlude={"scanEarly":6700,"scanLoaded":7100}.get(shape)))
     for mount in ("patch","rear","pair","high","side"):
         if shape in (mount+"A",mount+"B",mount+"Loss"):
             spec.update(shape="softD",patch=dict(repeat=int(shape==mount+"B"),
