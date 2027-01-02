@@ -85,7 +85,7 @@ def conditions(group):
             yield first+j,base,"40",0,(4920,"little")
 
 
-def run(job,diagnostic=None,*,meter=None,fairlead=False):
+def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False):
     out,shape,seed,base,delay,z,drop,*segment = job
     # The fixture parameter never goes in the policy specification.
     card = None
@@ -128,7 +128,7 @@ def run(job,diagnostic=None,*,meter=None,fairlead=False):
     if meter in ("loose","rough","partial"):
         from dataclasses import replace
         setup = replace(setup,drag_scale=1.5) if meter=="rough" else replace(setup,trim_turns=-3. if meter=="loose" else -.55)
-    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=setup,meter=meter,fairlead=fairlead,
+    row = trial(seed,"scale",900,42,.675,profile="screen",fixture=setup,meter=meter,fairlead=fairlead,reversal=reversal,
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
                 inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic,d5_g=d5_g,impact=bool(segment and segment[0]=="impact"))

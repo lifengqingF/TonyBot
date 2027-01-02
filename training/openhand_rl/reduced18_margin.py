@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None,d5_g=None,impact=False,meter=None,fairlead=False):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None,d5_g=None,impact=False,meter=None,fairlead=False,reversal=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -87,7 +87,16 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("needs meter and routed M1")
         from .fairlead import install, measure
         config["beam"] = install(m)
-    pad_meter = Meter(m,seed) if meter is not None else None
+    reverse = None
+    if reversal:
+        from .reverse_screen import Reversal
+        if not meter or fairlead or meter not in ("normal","partial","loose","rough"):
+            raise ValueError("unloaded diagnostics only")
+        reverse = Reversal(seed)
+        tip = m.geom("index_pad").id
+        keys = np.array(list(p.key_geoms))
+        nearest = [.1,None,None]
+    pad_meter = Meter(m,seed) if meter is not None and not reverse else None
     watch = None
     if duet and piece["segment"]=="lhCC":
         from .candeur_fan import WATCH
@@ -353,7 +362,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     passed_under = False
     prev = None
     landing = None
-    if impact:
+    if impact and not reverse:
         if not duet or piece["segment"]!="hold13" or diagnostic is not None:
             raise ValueError("impact audit for continuous held drill only")
         from .settle_trace import ApproachTrace
@@ -380,6 +389,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)
         bad.add("commissioning")
     chain = None
+    if reverse:
+        end = 3.6
     if impact or calibration is not None:
         from .key_sequence import Chain
         chain = Chain(p)
@@ -484,6 +495,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if reverse:
+                    request = reverse.command(ms,request,ctrl.visual.fault)
                 if calibration is not None:
                     calibration.deliver(ms)
                     if not ctrl.visual.fault:
@@ -535,6 +548,14 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     thumb_return.sample(i,d,foc)
                 accepted = d.ctrl.copy()
                 d.ctrl[:] = foc.apply(i,drive)
+                if reverse:
+                    reverse.sample(i,foc,request)
+                    # Offline only. Bounding spheres exclude distant key parts.
+                    lo = np.linalg.norm(d.geom_xpos[keys]-d.geom_xpos[tip],axis=1)-m.geom_rbound[keys]-m.geom_rbound[tip]
+                    for key in keys[lo<nearest[0]]:
+                        dist = mj.mj_geomDistance(m,d,tip,key,.1,None)
+                        if dist<nearest[0]:
+                            nearest = [dist,i*.5,m.geom(key).name]
                 if pad_meter is not None:
                     pad_meter.sample(i,d,foc,request)
                 if calibration is not None and corridor:
@@ -685,6 +706,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             config["patch"]["audit"] = imager.audit
         if corridor:
             config["patch"]["current"] = calibration.monitor
+    if reverse:
+        bad.add("offline_reversal")
+        config["reverse"] = dict(rows=reverse.rows,stop=reverse.stop,anchor=reverse.anchor.tolist(),nearest_m=nearest)
     if chain:
         config["chain"] = chain.report(p)
     if landing:
