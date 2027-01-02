@@ -374,6 +374,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("impact audit for continuous held drill only")
         from .settle_trace import ApproachTrace
         landing = ApproachTrace(p,74,unequal=fairlead)
+        if piece["shape"] in ("soft48","stageD","curveD") and not meter:
+            config["pickup_ssi"] = []
         landing.start = 6600
         rotor = m.body("index_flex").inertia[2]+m.dof_armature[drive.v[0]]
         config["M1_inertia"] = float(rotor)
@@ -555,6 +557,10 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     thumb_return.sample(i,d,foc)
                 accepted = d.ctrl.copy()
                 d.ctrl[:] = foc.apply(i,drive)
+                if "pickup_ssi" in config and i%2==0 and 6500<=ms<=7900:
+                    config["pickup_ssi"].append([ms,ms+3,float(foc.last_stamp),
+                        round(foc.last_code*16384/(2*np.pi))%16384,
+                        round(float(foc.tracked[:,0].mean()),3),float(request[0]),foc.trip_us is None])
                 if reverse:
                     reverse.sample(i,foc,request)
                     # Offline only. Bounding spheres exclude distant key parts.
