@@ -4,7 +4,7 @@ from .key_patch import Corridor
 from .dynamic_aperture import beam_hits
 
 SOURCE = (-24,-90,235)
-TARGETS = ((-17,5,40),(-17,-21,35))
+TARGETS = ((-17,5,40),(100,-21,35))
 BUNDLE = np.array([[0,0,0],[.5,0,0],[-.5,0,0],[0,.5,0],[0,-.5,0]])
 DIRECTIONS = np.asarray(TARGETS)[:,None,:]+BUNDLE-SOURCE
 NOMINAL = np.linalg.norm(DIRECTIONS,axis=2)
