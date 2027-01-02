@@ -298,7 +298,10 @@ def currents(driver,t):
         a[[12,14,16]] = np.array([-.24,-.16,-.15])*support
         if driver.fan_shape in CALM:
             pull += getattr(driver,"reach_trim",0.)/strength*(1-ramp(t,5.04,.34))
-        if driver.fan_shape in CENTER13 and 1 in driver.ready:
+        # Legacy profiles intentionally preserved. A D5 index admission must
+        # not pulse the middle finger as though it were the omitted Eb5.
+        if (driver.fan_shape in CENTER13 and 1 in driver.ready and
+                (driver.fan_shape!="digit48" or driver.task[1].name=="middle")):
             center,off,_,_ = CENTER13[driver.fan_shape]
             a[3] -= center*(ramp(t,5.74,.14)-ramp(t,6.76,.17))
             a[2] -= off*(ramp(t,5.88,.075)-ramp(t,6.68,.075))

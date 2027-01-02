@@ -53,3 +53,18 @@ def test_trace_catches_motor_divergence():
     p.first,p.hashes = p.hashes,[]
     with pytest.raises(AssertionError,match="first divergence"):
         p.trace(p.step,d,np.ones(18)*.0001,None,None)
+
+
+def test_second_permission_routes_to_named_digit():
+    from openhand_rl.candeur_duet import plan
+    from openhand_rl.candeur_voices import currents
+    def current(name,ready):
+        spec = dict(segment="hold13",pose="long",shape=name)
+        driver = NS(spec=spec,task=plan(spec),fan_shape=name,ready=ready,
+                    bias=np.zeros(2),feedback={})
+        assert driver.task[1].name=="index"
+        return currents(driver,6.63)
+    assert np.array_equal(current("digit48",{0}),current("match48",{0}))
+    delta = current("digit48",{0,1})-current("match48",{0,1})
+    assert np.flatnonzero(delta).tolist()==[2,3]
+    assert np.allclose(delta[[2,3]],[.108,.016])
