@@ -71,18 +71,13 @@ def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
-    if shape in ("highA","highB","highLoss"):
-        spec.update(shape="softD",patch=dict(repeat=int(shape=="highB"),rear="high",
-                    occlude=6960 if shape=="highLoss" else None))
-    if shape in ("pairA","pairB","pairLoss"):
-        spec.update(shape="softD",patch=dict(repeat=int(shape=="pairB"),rear="pair",
-                    occlude=6960 if shape=="pairLoss" else None))
-    if shape in ("rearA","rearB","rearLoss"):
-        spec.update(shape="softD",patch=dict(repeat=int(shape=="rearB"),rear=True,
-                    occlude=6960 if shape=="rearLoss" else None))
-    if shape in ("patchA","patchB","patchLoss"):
-        spec.update(shape="softD",patch=dict(repeat=int(shape=="patchB"),
-                    occlude=6960 if shape=="patchLoss" else None))
+    for mount in ("patch","rear","pair","high","side"):
+        if shape in (mount+"A",mount+"B",mount+"Loss"):
+            spec.update(shape="softD",patch=dict(repeat=int(shape==mount+"B"),
+                        occlude=6960 if shape==mount+"Loss" else None))
+            if mount!="patch":
+                spec["patch"]["rear"] = True if mount=="rear" else mount
+            break
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
