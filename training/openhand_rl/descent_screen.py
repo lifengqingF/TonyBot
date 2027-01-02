@@ -135,7 +135,7 @@ def run(job,diagnostic=None):
     if drop and drop[0]!=4920:
         key += "-at"+str(drop[0])
     if card is not None:
-        row["config"]["installation"] = dict(card=card,profile=shape)
+        row["config"]["response_card"] = dict(card=card,profile=shape)
     with (out/(key+".json")).open("x") as f:
         json.dump(dict(rows=[row],fixture=job[1:],sources={p.name:digest(p)
                   for p in Path(__file__).parent.glob("*.py")}),f,allow_nan=False,separators=(",",":"))

@@ -45,3 +45,13 @@ def test_staged_support_keeps_pickup_and_only_modifies_authorized_index():
     diff = request("sustain48",6.79)-request("soft48",6.79)
     assert np.flatnonzero(diff).tolist()==[0] and np.isclose(diff[0],.015)
     assert np.array_equal(request("sustain48",6.79,permit=False),request("soft48",6.79,permit=False))
+
+
+def test_split_profiles_have_separate_m1_windows():
+    for t in (6.69,6.72,6.728):
+        assert np.array_equal(request("continuous48",t),request("soft48",t))
+    for name,t,low,high in (("gentle48",6.699,-.015,-.010),("continuous48",6.78,.024,.026)):
+        delta = request(name,t)-request("soft48",t)
+        assert np.flatnonzero(delta).tolist()==[0] and low<delta[0]<high
+        assert np.array_equal(request(name,t,permit=False),request("soft48",t,permit=False))
+    assert np.array_equal(request("gentle48",6.77),request("soft48",6.77))
