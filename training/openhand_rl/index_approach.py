@@ -13,7 +13,7 @@ SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 REACH = {"yaw12":(.042,0.),"fold8":(0.,.086),"match48":(.064,.12),"digit48":(.064,.12)}
 TIMING = {"pick48":(True,False),"off48":(False,True),"clock48":(True,True)}
-BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045}
+BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045,"gentle48":.058,"continuous48":.045}
 TIMING.update(dict.fromkeys(BRAKE,(False,False)))
 REACH.update(dict.fromkeys(TIMING,REACH["digit48"]))
 ROUTED = {"digit48",*TIMING}
@@ -185,6 +185,9 @@ def apply(driver,t,a):
         if driver.fan_shape=="sustain48":
             # Clocked after the approach. No contact-based switching.
             a[0] += .015*(ramp(t,6.730,.040)-ramp(t,6.841,.060))
+        if driver.fan_shape=="continuous48":
+            # Universal diagnostic only, independent of the installation class.
+            a[0] += .025*(ramp(t,6.728,.032)-ramp(t,6.841,.060))
         if recover:
             # Move existing 55 mA plateau forward, after the low-energy approach.
             a[0] += .055*(ramp(t,6.712,.034)-ramp(t,6.727,.034))
