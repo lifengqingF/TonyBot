@@ -3,7 +3,7 @@ import numpy as np
 from .reduced18_visual_policy import ramp
 
 # Max pickup advance after optical admission (ms), settling boost (A).
-PROFILES = {"flowA":(17.,.065),"flowB":(25.,.090),"flowC":(30.,.115)}
+PROFILES = {"flowA":(17.,.065),"flowB":(25.,.090),"flowC":(30.,.115),"phaseG":(25.,.090)}
 
 
 def estimate(history, onset):
@@ -40,6 +40,15 @@ def pickup(shape, cue, u, end):
     confidence = min(1.,2.2/error)
     pace = np.clip((late-9.)/34.,0.,1.)*confidence
     brake = np.clip((v-.055)*6.+(15.-z)*.04,0.,.4)*confidence
+    if shape=="phaseG":
+        # Same 174 ms rise in every case. Velocity error below the optical
+        # noise floor can adjust at most 6% of the nominal pickup.
+        fraction = np.clip((r-s-20)/20,0.,1.)
+        slow = np.clip((.069-v)/.035,-1.,1.)
+        pace = .89+.25*fraction+.06*slow
+        # Bound the activation-height trim independently from the speed term.
+        pace += .035*np.clip((z-(25.-9.*fraction))/error,-1.,1.)
+        pace = float(np.clip(pace,.80,1.20))
     blend = ramp(u,start,.036)
     load = base+blend*(ramp(u+advance*.001*pace,-.1664,.174)-base)
     trim = -.070*brake*(ramp(u,start,.012)-ramp(u,-.054,.018))
