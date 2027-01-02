@@ -4,7 +4,7 @@ import mujoco as mj
 
 
 class ApproachTrace:
-    def __init__(self,p,key=67):
+    def __init__(self,p,key=67,*,unequal=False):
         self.note = key
         self.start = 3900 if key==67 else 1200
         self.p = p
@@ -14,7 +14,9 @@ class ApproachTrace:
         self.pad = m.geom("index_pad").id
         self.key = m.geom(f"piano_key_{key}_surface_0").id
         self.k = m.tendon_stiffness[self.ids]
-        assert np.allclose(self.k[::2],self.k[1::2])
+        self.unequal = unequal
+        if not unequal:
+            assert np.allclose(self.k[::2],self.k[1::2])
         self.rows = []
 
     def before(self,i):
@@ -36,6 +38,10 @@ class ApproachTrace:
         # Ideal relaxation with each pair's sum of extensions fixed. Ignores
         # losses, finite stroke and constraints on achieving the minima.
         differential = 250*float(self.k[::2]@((x[::2]-x[1::2])**2))
+        if self.unequal:
+            # Exchange length within each pair until both forces match.
+            ka,kb = self.k[::2],self.k[1::2]
+            differential = 500*float(np.sum((ka*x[::2]-kb*x[1::2])**2/(ka+kb)))
         dist = 1000*mj.mj_geomDistance(m,d,self.pad,self.key,.1,None)
         prev = self.rows[-1]["gap_mm"] if self.rows else None
         self.rows.append(dict(**self.pre,gap_mm=dist,
