@@ -257,6 +257,10 @@ def late_load(name,t,base,cue):
     """Only after coast admission and pickup. No load classification."""
     if not cue or not (0<=cue[1]-cue[0]<=45 and 0<=1000*t-cue[1]<=30):
         return base
+    if name=="arch":
+        # Shift the support crest away from the 6801 ms reaction peak.
+        pulse = ramp(t,6.745,.024)-ramp(t,6.781,.033)
+        return base+min(.048*pulse,max(0.,.636-base))
     start,extra = {"tail":(6.770,.085),"rise":(6.755,.060)}[name]
     pulse = ramp(t,start,.020)-ramp(t,6.790 if name=="rise" else 6.811,.033)
     return base+min(extra*pulse,max(0.,.640-base))

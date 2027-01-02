@@ -49,3 +49,9 @@ def test_line_slack_remains_auditable():
         d.qpos[0] = x
         mj.mj_forward(m,d)
         np.testing.assert_allclose(drive.tensions(),[100*x])
+
+
+def test_arch_leaves_touch_and_unload_intact():
+    for ms in (6720,6745,6815,6870):
+        assert late_load("arch",ms/1000,.52,[ms-40,ms])==.52
+    assert late_load("arch",6.77,.62,[6730,6770])==.636
