@@ -32,7 +32,7 @@ def after_release(events,contacts):
     return late
 
 
-def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None,d5_g=None):
+def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixture=None,delay=20,dual=False,rig=None,lead=False,spacing=False,semantic=None,optical=None,guard=False,drop=None,braking=None,routing=False,axis_caps=None,inner=None,interlock=None,seat=None,wave=None,posture=None,rail=False,piece=None,survey_z_mm=0,diagnostic=None,d5_g=None,impact=False):
     from .reduced18_sector_balance import passive
     support = passive if profile!="original" else None
     if fixture:
@@ -337,6 +337,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
     spans = {}
     passed_under = False
     prev = None
+    landing = None
+    if impact:
+        if not duet or piece["segment"]!="hold13" or diagnostic is not None:
+            raise ValueError("impact audit for continuous held drill only")
+        from .settle_trace import ApproachTrace
+        landing = ApproachTrace(p,74)
+        landing.start = 6600
+        rotor = m.body("index_flex").inertia[2]+m.dof_armature[drive.v[0]]
+        config["M1_inertia"] = float(rotor)
     calibration = None
     if duet and piece.get("patch"):
         if (diagnostic is not None or piece["segment"]!="index13" or piece["shape"]!="softD"
@@ -520,7 +529,15 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                 record(p,i*.5,config)
             if diagnostic is not None and i>=diagnostic.step:
                 diagnostic.trace(i,d,request,drive,ctrl)
+            if landing and 13200<=i<=13700:
+                landing.before(i)
+                shaft_speed = float(d.qvel[drive.v[0]])
+                effective = float(d.ctrl[0])
             p.step()
+            if landing and 13200<=i<=13700:
+                landing.after(i)
+                landing.rows[-1].update(speed=shaft_speed,rotor_mJ=500*rotor*shaft_speed**2,
+                                        requested=float(request[0]),effective=effective)
             if duet and piece.get("resolution"):
                 replay.sample(p)
             if watch and 8.2<=t<=8.95:
@@ -638,6 +655,8 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             config["patch"]["audit"] = imager.audit
         if corridor:
             config["patch"]["current"] = calibration.monitor
+    if landing:
+        config["impact"] = landing.rows
     if routing:
         config['route'] = route_trace.finish()
     if fixture:

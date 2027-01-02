@@ -9,6 +9,13 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("optProbe","optPlay"):
+        for delay in ("20","40"):
+            yield 20315600,"reference",delay,0,None
+        return
+    if group=="impact":
+        yield 20315500,"reference","20",0,None
+        return
     if group in ("matchProbe","transferProbe"):
         yield (20315400 if group=="matchProbe" else 20315500),"reference","20",0,None
         return
@@ -75,12 +82,12 @@ def run(job,diagnostic=None):
     # The fixture parameter never goes in the policy specification.
     label = shape
     d5_g = None
-    if shape.endswith(("_46","_54")):
+    if shape.endswith(("_46","_50","_54")):
         shape,setting = shape.rsplit("_",1)
         d5_g = int(setting)
-        if shape=="digit48":
+        if shape in ("digit48","coast48","soft48") and segment!=["impact"]:
             segment = ["hold13"]
-    spec = dict(policy="duet",start=1,segment=segment[0] if segment else "entry13",shape=shape,
+    spec = dict(policy="duet",start=1,segment=("hold13" if segment[0]=="impact" else segment[0]) if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
     if shape in ("scanA","scanB","scanEarly","scanLoaded"):
         spec.update(shape="softD",patch=dict(repeat=int(shape=="scanB"),corridor=True,
@@ -98,7 +105,7 @@ def run(job,diagnostic=None):
     row = trial(seed,"scale",900,42,.675,profile="screen",fixture=fixture("stage2",base),
                 delay=delay,dual=True,lead=True,spacing=True,semantic="direct",routing=True,
                 axis_caps=[.675 if j in (1,3,5,7,11,12,18) else .5 for j in range(1,19)],
-                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic,d5_g=d5_g)
+                inner="ssi",rail=True,piece=spec,survey_z_mm=z,drop=drop,diagnostic=diagnostic,d5_g=d5_g,impact=bool(segment and segment[0]=="impact"))
     if diagnostic is not None and diagnostic.restoring:
         return row
     kind = "loss" if drop else "bias" if z else "jitter" if delay=="jitter" else "fixed"
@@ -114,12 +121,14 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["optProbe","optPlay","impact","matchProbe","transferProbe","patch","frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
-    if args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
+    if args.group in ("impact","optPlay"):
+        jobs = [(*job,"impact") for job in jobs]
+    elif args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
         jobs = [(*job,"hold13") for job in jobs]
     elif args.group.endswith("Probe") or args.group.startswith(("d","pre","patch")):
         jobs = [(*job,"index13") for job in jobs]

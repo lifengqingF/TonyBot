@@ -91,7 +91,7 @@ def keyboard(seed,radius,cap,support,spec,*,d5_g=None):
     bounds = (36,67) if fan else (35,65) if opening_left else (45,76) if score_left else (33,64) if left else (60,101 if second else 91)
     override = None
     if d5_g is not None:
-        if d5_g not in (46,54) or spec["segment"] not in ("index13","hold13"):
+        if d5_g not in (46,50,54) or spec["segment"] not in ("index13","hold13"):
             raise ValueError("matched D5 fixtures only")
         override = {74:PianoKeyParams(downweight_g=d5_g)}
     p = Piano(*bounds,PianoKeyParams(downweight_g=down),dt=DT,augment_xml=assemble,per_key_params=override)
