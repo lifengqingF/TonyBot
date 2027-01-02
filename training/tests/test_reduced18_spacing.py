@@ -50,3 +50,24 @@ def test_separate_seeds():
     assert set(conditions("prehold"))==set(conditions("pre"))
     assert len(list(conditions("preval")))==8
     assert not set(conditions("preval")) & set(conditions("dfresh"))
+
+
+def test_shift_actual_plateau_not_authority():
+    from openhand_rl import candeur_voices as voice
+    spec = dict(segment="index13",shape="phaseD",pose="long")
+    def pulse(speed,t):
+        d = NS(spec=spec,task=plan(spec),fan_shape="phaseD",ready={0},bias=np.zeros(1),
+               feedback={"index_fall":[6640,6680,-23,45,33,speed]})
+        return voice.currents(d,t)
+    assert pulse(.0,6.75)[0] > pulse(.12,6.75)[0]
+    assert np.allclose(pulse(.0,6.8),pulse(.12,6.8))
+    assert np.allclose(pulse(.0,6.67),pulse(.12,6.67))
+
+
+def test_carry_has_bounded_current_slew():
+    d = NS(feedback={"index_motion":[6260,6300,-46,44,35,0]})
+    a = np.zeros(18)
+    approach.carry(d,6.31,a)
+    assert np.flatnonzero(a).tolist()==[1,16]
+    assert a[1]==pytest.approx(.00015)
+    assert a[16]==pytest.approx(.10)

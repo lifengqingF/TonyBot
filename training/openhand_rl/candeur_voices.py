@@ -233,7 +233,7 @@ def currents(driver,t):
             advance = D5_EARLY.get(driver.fan_shape,0.)+index_approach.advance(driver)
             if driver.fan_shape in D5_SETTLE:
                 extra,at = D5_SETTLE[driver.fan_shape]
-                a[0] += extra*(ramp(u+advance,at,.034)-ramp(u,.036,.058))
+                a[0] += extra*(ramp(u+advance+index_approach.settle(driver),at,.034)-ramp(u,.036,.058))
             load = ramp(u+advance,-.14-.8*(width-.126),width)-ramp(end+.010*(driver.fan_shape in D5_LOW and not advance),-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
@@ -335,6 +335,8 @@ def currents(driver,t):
         # Paired control. Keep score gates and support active but omit M7 flexion.
         a[6] = -.05
     if loaded(driver):
+        if driver.fan_shape=="carryD":
+            index_approach.carry(driver,t,a)
         align(driver,t,a,"time78")
         recovery.modify(driver,t,a,"time78")
     elif driver.fan_shape in ALIGN:

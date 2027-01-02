@@ -7,8 +7,9 @@ CASES = {"aimD":(.012,0.,0.),"loadD":(.012,.036,.018),"driveD":(.018,.058,.030)}
 
 
 FOLLOW = {"softD":(.014,.024,.016),"firmD":(.014,.030,.016)}
-SPACE = {"spaceD","earlyD","easeD"}
-EARLY = {"earlyD","easeD"}
+PHASE = {"phaseD":.010,"rollD":.018}
+EARLY = {"earlyD","easeD",*PHASE}
+SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 CASES.update(FOLLOW)
 
@@ -50,6 +51,28 @@ def advance(driver):
     # More lead when the observed fingertip is still high and rearward.
     _,_,_,y,h,v = cue
     return .005*ramp(y,44.,1.6)*ramp(h-20*v,32.,1.6)
+
+
+def settle(driver):
+    cue = driver.feedback.get("index_fall")
+    if driver.fan_shape not in PHASE or not cue:
+        return 0.
+    _,_,_,y,h,v = cue
+    # Move the existing 55 mA plateau forward only for high, slow arrivals.
+    return PHASE[driver.fan_shape]*ramp(h-20*v,31.,1.8)*ramp(y,43.8,1.)
+
+
+def carry(driver,t,a):
+    # Relieve wrist pull while approaching the front row under G5 load.
+    enter = ramp(t,5.18,.88)-ramp(t,7.85,.65)
+    a[16] += .10*enter
+    motion = driver.feedback.get("index_motion")
+    goal = 0.
+    if motion and 0<=1000*t-motion[1]<=30 and 5.35<=t<=6.62:
+        goal = .052*ramp(-motion[2],27.,19.)*enter
+    old = getattr(driver,"carry_trim",0.)
+    driver.carry_trim = float(old+np.clip(goal-old,-.00015,.00015))
+    a[1] += driver.carry_trim
 
 
 def observe(history):
