@@ -13,7 +13,7 @@ SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 REACH = {"yaw12":(.042,0.),"fold8":(0.,.086),"match48":(.064,.12),"digit48":(.064,.12)}
 TIMING = {"pick48":(True,False),"off48":(False,True),"clock48":(True,True)}
-BRAKE = {"coast48":.022,"soft48":.045}
+BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045}
 TIMING.update(dict.fromkeys(BRAKE,(False,False)))
 REACH.update(dict.fromkeys(TIMING,REACH["digit48"]))
 ROUTED = {"digit48",*TIMING}
@@ -180,5 +180,9 @@ def apply(driver,t,a):
         # true pad velocity, key resistance or contact in this phase.
         gain = float(np.clip(1.+.025*(35-h)+.5*v,.88,1.12))
         onset = max(6.650,(r+2)*.001)
-        a[0] -= BRAKE[driver.fan_shape]*gain*(ramp(t,onset,.033)-ramp(t,6.710,.044))
+        recover = driver.fan_shape=="easeIn48"
+        a[0] -= BRAKE[driver.fan_shape]*gain*(ramp(t,onset,.033)-ramp(t,6.710,.023 if recover else .044))
+        if recover:
+            # Move existing 55 mA plateau forward, after the low-energy approach.
+            a[0] += .055*(ramp(t,6.712,.034)-ramp(t,6.727,.034))
     a[16] -= wrist*support*(ramp(t,start,.05)-ramp(t,6.86,.10))
