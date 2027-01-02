@@ -1,0 +1,74 @@
+[
+  {
+    "card": "card-000.json",
+    "source": "fixed-20315800-reference-20-0-shortA_46.json",
+    "sha256": "ea63b70aa53e9e5d1acce7e6efdf667d033ae578ff718e36053f1112be825e82",
+    "veto": false
+  },
+  {
+    "card": "card-001.json",
+    "source": "fixed-20315800-reference-20-0-shortA_50.json",
+    "sha256": "416e5862a729ae7209aede87a0be37091e039c3d2c6a785dd8aaf74345cfdaec",
+    "veto": false
+  },
+  {
+    "card": "card-002.json",
+    "source": "fixed-20315800-reference-20-0-shortA_54.json",
+    "sha256": "ed024eb0ef744295e93b2d9178f868701d53efe444ce02262453fd8e3c98ab91",
+    "veto": false
+  },
+  {
+    "card": "card-003.json",
+    "source": "fixed-20315800-reference-40-0-shortA_46.json",
+    "sha256": "b5bad75270130b7ad259dc4bb4c974eaa7d085d42454741ef1aa08f32f1de869",
+    "veto": false
+  },
+  {
+    "card": "card-004.json",
+    "source": "fixed-20315800-reference-40-0-shortA_50.json",
+    "sha256": "5129c9297755dc536aeb6d4bfc102a527cf87f870d1fe2a5c29c0ce8f5b2d114",
+    "veto": false
+  },
+  {
+    "card": "card-005.json",
+    "source": "fixed-20315800-reference-40-0-shortA_54.json",
+    "sha256": "b6fa86c562cb13705cb39a699d81d01558b82c7abb780e205894a4e4a9dc18f4",
+    "veto": false
+  },
+  {
+    "card": "card-006.json",
+    "source": "fixed-20315801-reference-20-0-shortA_46.json",
+    "sha256": "aa2edc515c458c7b5aaee892c65ecb7012893115b3924e0fca9d3177242abb0d",
+    "veto": false
+  },
+  {
+    "card": "card-007.json",
+    "source": "fixed-20315801-reference-20-0-shortA_50.json",
+    "sha256": "d07bf0492f0223bf46e46ce3aa85b8987f6d07dd733d80fd291c91e2347659d1",
+    "veto": false
+  },
+  {
+    "card": "card-008.json",
+    "source": "fixed-20315801-reference-20-0-shortA_54.json",
+    "sha256": "5830664fad09c8b2f2e770e6d1337102a07446bfb80fe212fe04a3f2dc8d963b",
+    "veto": false
+  },
+  {
+    "card": "card-009.json",
+    "source": "fixed-20315801-reference-40-0-shortA_46.json",
+    "sha256": "3f8af42dad309f60974ed581a5d8aca8c6c409470e8299a9a45ee6b6d471c305",
+    "veto": false
+  },
+  {
+    "card": "card-010.json",
+    "source": "fixed-20315801-reference-40-0-shortA_50.json",
+    "sha256": "8f8d09469adf4417d066b4af05e580beeb2b71505173ad783b5a8ce24462074a",
+    "veto": false
+  },
+  {
+    "card": "card-011.json",
+    "source": "fixed-20315801-reference-40-0-shortA_54.json",
+    "sha256": "cfee00a1ecb475158399233cbc16c712d2bae719257d297340688c700edaa745",
+    "veto": false
+  }
+]

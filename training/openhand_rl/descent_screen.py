@@ -88,6 +88,9 @@ def conditions(group):
 def run(job,diagnostic=None):
     out,shape,seed,base,delay,z,drop,*segment = job
     # The fixture parameter never goes in the policy specification.
+    card = None
+    if isinstance(shape,tuple):
+        shape,card = shape
     label = shape
     d5_g = None
     if shape.endswith(("_46","_50","_54")):
@@ -95,6 +98,11 @@ def run(job,diagnostic=None):
         d5_g = int(setting)
         if shape in ("digit48","coast48","soft48") and segment!=["impact"]:
             segment = ["hold13"]
+    if card is not None:
+        from .response_class import select_profile
+        if shape!="observed48" or segment!=["impact"]:
+            raise ValueError("unexpected card")
+        shape = select_profile(card)
     spec = dict(policy="duet",start=1,segment=("hold13" if segment[0]=="impact" else segment[0]) if segment else "entry13",shape=shape,
                 centered=True,setback_mm=7,pose="long")
     if shape in ("scanA","scanB","scanEarly","scanLoaded"):
@@ -126,6 +134,8 @@ def run(job,diagnostic=None):
     key = f"{kind}-{seed}-{base}-{delay}-{z}-{label}"
     if drop and drop[0]!=4920:
         key += "-at"+str(drop[0])
+    if card is not None:
+        row["config"]["installation"] = dict(card=card,profile=shape)
     with (out/(key+".json")).open("x") as f:
         json.dump(dict(rows=[row],fixture=job[1:],sources={p.name:digest(p)
                   for p in Path(__file__).parent.glob("*.py")}),f,allow_nan=False,separators=(",",":"))
