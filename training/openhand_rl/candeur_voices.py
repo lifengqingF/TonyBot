@@ -183,6 +183,7 @@ def observe(driver,p,points):
 
 def currents(driver,t):
     yaw,elbow,spread = VOICES[driver.fan_shape]
+    early,release_d = index_approach.TIMING.get(driver.fan_shape,(False,False)) if loaded(driver) else (False,False)
     a = np.zeros(18)
     a[:8:2] = -.05
     a[9:11] = [-.012,-.145]
@@ -220,7 +221,7 @@ def currents(driver,t):
             width = PICKUP[driver.fan_shape]
             load = ramp(u+LEAD_G.get(driver.fan_shape,0.),-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
         if c.midi==79 and (loaded(driver) or (driver.fan_shape in (*descent.PROFILES,*recovery.CASES) and driver.spec["segment"]=="entry13")):
-            load,trim = descent.pickup("pairedG" if loaded(driver) or driver.fan_shape in recovery.CASES else driver.fan_shape,driver.feedback.get("descent"),u,end)
+            load,trim = descent.pickup("pairedG" if loaded(driver) or driver.fan_shape in recovery.CASES else driver.fan_shape,driver.feedback.get("descent"),u,end,early=early)
             a[6] += trim
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
@@ -235,6 +236,8 @@ def currents(driver,t):
                 extra,at = D5_SETTLE[driver.fan_shape]
                 a[0] += extra*(ramp(u+advance+index_approach.settle(driver),at,.034)-ramp(u,.036,.058))
             release = .008 if driver.fan_shape=="exitD" else .010*(driver.fan_shape in D5_LOW and not advance)
+            if release_d:
+                release = .006
             load = ramp(u+advance,-.14-.8*(width-.126),width)-ramp(end+release,-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
@@ -301,7 +304,7 @@ def currents(driver,t):
         # Legacy profiles intentionally preserved. A D5 index admission must
         # not pulse the middle finger as though it were the omitted Eb5.
         if (driver.fan_shape in CENTER13 and 1 in driver.ready and
-                (driver.fan_shape!="digit48" or driver.task[1].name=="middle")):
+                (driver.fan_shape not in index_approach.ROUTED or driver.task[1].name=="middle")):
             center,off,_,_ = CENTER13[driver.fan_shape]
             a[3] -= center*(ramp(t,5.74,.14)-ramp(t,6.76,.17))
             a[2] -= off*(ramp(t,5.88,.075)-ramp(t,6.68,.075))

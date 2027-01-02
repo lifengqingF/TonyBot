@@ -9,6 +9,12 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group=="frontnew":
+        for seed in (20315400,20315401):
+            for base in ("reference","stackHi"):
+                for age in ("20","40"):
+                    yield seed,base,age,0,None
+        return
     if group=="frontdev":
         yield 20315000,"stackHi","40",0,None
         return
@@ -80,12 +86,12 @@ def run(job,diagnostic=None):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["frontdev","frontcheck","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["frontdev","frontcheck","frontnew","pre","prehold","preval","preload","preexit","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
-    if args.group in ("prehold","preload","frontdev","frontcheck"):
+    if args.group in ("prehold","preload","frontdev","frontcheck","frontnew"):
         jobs = [(*job,"hold13") for job in jobs]
     elif args.group.startswith(("d","pre")):
         jobs = [(*job,"index13") for job in jobs]

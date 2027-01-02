@@ -29,7 +29,7 @@ def estimate(history, onset):
     return [s,r,h,speed,predicted,uncertainty,float(np.clip(late,0,65))]
 
 
-def pickup(shape, cue, u, end):
+def pickup(shape, cue, u, end, *, early=False):
     base = ramp(u,-.1664,.174)
     off = ramp(end,-.108,.088)
     if cue is None:
@@ -58,7 +58,12 @@ def pickup(shape, cue, u, end):
         pace = .87+.30*f+.035*trim_speed*min(1.,2.2/error)
         brake = .08+.05*float(np.clip((v-.060)/.035,-1.,1.))
     blend = ramp(u,start,.036)
-    load = base+blend*(ramp(u+advance*.001*pace,-.1664,.174)-base)
+    phase = advance*.001*pace
+    if early and shape=="pairedG" and s==4880 and 0<=r-s<=45:
+        # Advance only the rising component. Preserve brake, peak and release.
+        slow = np.clip((.065-v)/.035,-1.,1.)*confidence
+        phase += .004+.001*slow
+    load = base+blend*(ramp(u+phase,-.1664,.174)-base)
     trim = -.070*brake*(ramp(u,start,.012)-ramp(u,-.054,.018))
     trim += settle*pace*(ramp(u,-.054,.027)-ramp(u,.008,.048))
     return load-off,float(trim)
