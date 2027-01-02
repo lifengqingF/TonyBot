@@ -9,7 +9,9 @@ from .descent_screen import run
 from .semantic_trial import Pipeline
 
 
-def targets():
+def targets(fine=False):
+    if fine:
+        return [(x,y,0) for y in (6,8,10,12,14,16,18) for x in (0,1,2,3,4,5,6)]
     return [(x,y,0) for y in (4,10,16,23,32,46) for x in (-8,-3,3,8)]+[
         (x,0,-5) for x in (-8,-3,3,8)]
 
@@ -37,13 +39,14 @@ def beam_hits(m,d,groups,source,target):
 
 
 class Survey:
-    def __init__(self,pipe):
+    def __init__(self,pipe,fine=False):
+        self.marks = targets(fine)
         self.cals = pipe.cal
         self.m = m = pipe.provider.m
         self.groups = pipe.provider.groups
         self.key = m.geom("piano_key_74_surface_0").id
         half = m.geom_size[self.key]
-        self.local = np.array(targets())*.001+[0,-half[1],half[2]]
+        self.local = np.array(self.marks)*.001+[0,-half[1],half[2]]
         self.grid = (np.indices((17,17)).reshape(2,-1).T-8+.5)/2
         self.rows = []
         self.block = Counter()
@@ -52,7 +55,7 @@ class Survey:
         rot = d.geom_xmat[self.key].reshape(3,3)
         centers = d.geom_xpos[self.key]+self.local@rot.T
         normals = np.tile(rot[:,2],(len(centers),1))
-        normals[-4:] = -rot[:,1]
+        normals[np.array(self.marks)[:,1]==0] = -rot[:,1]
         counts = []
         for c in self.cals:
             origin = np.array(c.origin_m)
@@ -78,7 +81,7 @@ class Survey:
     def report(self):
         counts = np.array([r[1] for r in self.rows])
         visible = (counts>=12).all(1)
-        return dict(marks=targets(),radius_mm=2,min_pixels=12,frames=self.rows,
+        return dict(marks=self.marks,radius_mm=2,min_pixels=12,frames=self.rows,
                     clear_frames=visible.sum(0).tolist(),per_view=(counts>=12).sum(0).tolist(),
                     beam_layout=beams(),beam_clear=np.sum([r[2] for r in self.rows],0).tolist(),
                     blocks=[(self.m.geom(i).name if i>=0 else "miss",n) for i,n in self.block.most_common()],
@@ -86,14 +89,14 @@ class Survey:
                              float(np.linalg.norm(np.array(c.origin_m)-[-.0235,.005,.040]))) for c in self.cals])
 
 
-def audit(out,seed):
+def audit(out,seed,fine=False):
     out.mkdir(parents=True)
     original = Pipeline.capture
     surveys = []
     def capture(pipe,renderer,d,opt,stamp):
         if 6200<=stamp<=8000:
             if not surveys:
-                surveys.append(Survey(pipe))
+                surveys.append(Survey(pipe,fine))
             surveys[0].sample(d,stamp)
         return original(pipe,renderer,d,opt,stamp)
     Pipeline.capture = capture
@@ -116,5 +119,6 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
     parser.add_argument("seed",type=int,choices=[20315300,20315400])
+    parser.add_argument('--fine',action='store_true')
     args = parser.parse_args()
-    audit(args.out,args.seed)
+    audit(args.out,args.seed,args.fine)
