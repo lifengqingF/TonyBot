@@ -374,7 +374,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             raise ValueError("impact audit for continuous held drill only")
         from .settle_trace import ApproachTrace
         landing = ApproachTrace(p,74,unequal=fairlead)
-        if piece["shape"] in ("soft48","stageD","curveD") and not meter:
+        if piece["shape"] in ("soft48","stageD","curveD","recoilD") and not meter:
             config["pickup_ssi"] = []
         landing.start = 6600
         rotor = m.body("index_flex").inertia[2]+m.dof_armature[drive.v[0]]
@@ -504,6 +504,13 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
                     track.append([ms,layout(p),((d.site("wrist_B").xpos-wrist)*1000).round(2).tolist()])
             if i%2==0:
                 request = ctrl.command(i//2)
+                if impact and piece["shape"]=="recoilD" and 6761<=ms<=6860:
+                    from .index_approach import regulate
+                    authorized = 1 in ctrl.ready and not ctrl.visual.fault
+                    correction = regulate(ms,config["pickup_ssi"],authorized)
+                    request = request.copy()
+                    request[0] += correction
+                    config.setdefault("recoil_A",[]).append([ms,correction])
                 if reverse:
                     request = reverse.command(ms,request,ctrl.visual.fault)
                 if calibration is not None:

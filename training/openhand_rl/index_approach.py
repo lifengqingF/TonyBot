@@ -13,7 +13,7 @@ SPACE = {"spaceD",*EARLY,"carryD"}
 FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 REACH = {"yaw12":(.042,0.),"fold8":(0.,.086),"match48":(.064,.12),"digit48":(.064,.12)}
 TIMING = {"pick48":(True,False),"off48":(False,True),"clock48":(True,True)}
-BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045,"gentle48":.058,"continuous48":.045,"stageD":.045,"curveD":.045}
+BRAKE = {"coast48":.022,"soft48":.045,"easeIn48":.045,"sustain48":.045,"gentle48":.058,"continuous48":.045,"stageD":.045,"curveD":.045,"recoilD":.045}
 TIMING.update(dict.fromkeys(BRAKE,(False,False)))
 REACH.update(dict.fromkeys(TIMING,REACH["digit48"]))
 ROUTED = {"digit48",*TIMING}
@@ -157,11 +157,11 @@ def apply(driver,t,a):
     old = getattr(driver,"index_trim",0.)
     driver.index_trim = float(old+np.clip(target-old,-.00023,.00023))
     a[1] += driver.index_trim
-    if driver.fan_shape in ("stageD","curveD"):
+    if driver.fan_shape in ("stageD","curveD","recoilD"):
         # Only after visual admission. Redistribute current from late descent
         # into take-up without advancing the scheduled note.
         a[0] += .065*(ramp(t,6.600,.028)-ramp(t,6.640,.036))
-        if driver.fan_shape=="curveD":
+        if driver.fan_shape in ("curveD","recoilD"):
             a[0] -= .048*(ramp(t,6.654,.030)-ramp(t,6.690,.022))
         else:
             a[0] -= .058*(ramp(t,6.654,.030)-ramp(t,6.710,.032))
@@ -198,7 +198,7 @@ def apply(driver,t,a):
             a[0] += .025*(ramp(t,6.728,.032)-ramp(t,6.841,.060))
         if driver.fan_shape=="stageD":
             a[0] += .035*(ramp(t,6.721,.032)-ramp(t,6.841,.060))
-        if driver.fan_shape=="curveD" and update:
+        if driver.fan_shape in ("curveD","recoilD") and update:
             capture,receipt,_,_,height,speed = update
             if capture==6660 and 0<=receipt-capture<=40 and t*1000>=receipt+2:
                 # Project the accepted frame to 6702 ms. +/-10 mA based on
@@ -210,3 +210,25 @@ def apply(driver,t,a):
             # Move existing 55 mA plateau forward, after the low-energy approach.
             a[0] += .055*(ramp(t,6.712,.034)-ramp(t,6.727,.034))
     a[16] -= wrist*support*(ramp(t,start,.05)-ramp(t,6.86,.10))
+
+
+def recoil(rows,now):
+    """M1 payout reversal, mm, on the delayed driver clock only."""
+    if not 6761<=now<=6860:
+        return None
+    samples = [q for q in rows if 6735<=q[0]<=now-3]
+    if len(samples)!=now-6737 or any(
+            t!=6735+i or recv!=t+3 or recv>now or not ok or
+            not 0<=code<16384 or int(code)!=code or not 0<t*1000+437.5-stamp<160 or
+            not .39<=amps<=.675 for i,(t,recv,stamp,code,amps,_,ok) in enumerate(samples)):
+        return None
+    position = np.unwrap(np.array([q[3] for q in samples[:24]])*(2*np.pi/16384))*4.4
+    return float(max(position)-position[-1])
+
+
+def regulate(now,rows,ready):
+    # A single bounded proportional law. No key identity inference.
+    delta = recoil(rows,now) if ready else None
+    if delta is None:
+        return 0.
+    return float(np.clip(2.*(delta-.082),0.,.075))*(ramp(now,6761,14)-ramp(now,6805,55))

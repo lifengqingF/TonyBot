@@ -236,7 +236,7 @@ def currents(driver,t):
                 extra,at = D5_SETTLE[driver.fan_shape]
                 a[0] += extra*(ramp(u+advance+index_approach.settle(driver),at,.034)-ramp(u,.036,.058))
             release = .008 if driver.fan_shape=="exitD" else .010*(driver.fan_shape in D5_LOW and not advance)
-            if release_d:
+            if release_d or driver.fan_shape=="recoilD":
                 release = .006
             load = ramp(u+advance,-.14-.8*(width-.126),width)-ramp(end+release,-.108,.088)
         if c.name=="thumb":
