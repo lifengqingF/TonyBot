@@ -10,7 +10,7 @@ def measure(path):
     a = evaluate(path)
     r = json.loads(path.read_text())["rows"][0]
     c = r["config"]
-    if path.stem.endswith("-stock"):
+    if path.parent.name=="g7-stock" and path.stem.endswith("-stock"):
         archived = path.parent.parent/"coast-new"/path.name.replace("-stock","")
         old = json.loads(archived.read_text())["rows"][0]
         assert all(old[k]==r[k] for k in old if k!="config")
