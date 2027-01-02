@@ -9,6 +9,13 @@ from .reduced18_train import digest
 
 
 def conditions(group):
+    if group in ("pre","prehold","preval","preload"):
+        seeds = [20315000] if group in ("pre","prehold") else [20315100,20315101]
+        for seed in seeds:
+            for base in ("reference","stackHi"):
+                for age in ("20","40"):
+                    yield seed,base,age,0,None
+        return
     if group in ("dtest","dcross","dfresh"):
         seeds = [20314900] if group=="dtest" else ([20314900,20314901] if group=="dcross" else [20315000,20315001])
         for seed in seeds:
@@ -61,12 +68,14 @@ def run(job):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out",type=Path)
-    parser.add_argument("group",choices=["dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
+    parser.add_argument("group",choices=["pre","prehold","preval","preload","dtest","dcross","dfresh","cal","tune","new","return","check","abort"])
     parser.add_argument("shapes",nargs="+")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     jobs = [(args.out,name,*case) for case in conditions(args.group) for name in args.shapes]
-    if args.group.startswith("d"):
+    if args.group in ("prehold","preload"):
+        jobs = [(*job,"hold13") for job in jobs]
+    elif args.group.startswith(("d","pre")):
         jobs = [(*job,"index13") for job in jobs]
     with ProcessPoolExecutor(max_workers=5) as pool:
         for result in pool.map(run,jobs):

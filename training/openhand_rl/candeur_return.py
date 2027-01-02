@@ -8,12 +8,13 @@ CASES = {"ease7":(.042,0.,-.12),"guide8":(0.,.012,-.12),
          "time78":(.042,.012,-.025)}
 
 
-def modify(driver,t,a):
-    relief,side,_ = CASES[driver.fan_shape]
+def modify(driver,t,a,profile=None):
+    profile = profile or driver.fan_shape
+    relief,side,_ = CASES[profile]
     if 0 not in driver.ready:
         return
     cue = driver.feedback.get("descent")
-    if driver.fan_shape=="time78" and cue is not None:
+    if profile=="time78" and cue is not None:
         # Extra M7 load only after a valid delayed receipt and during approach.
         capture,receipt = cue[:2]
         age = receipt-capture

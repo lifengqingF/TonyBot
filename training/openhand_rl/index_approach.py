@@ -7,7 +7,49 @@ CASES = {"aimD":(.012,0.,0.),"loadD":(.012,.036,.018),"driveD":(.018,.058,.030)}
 
 
 FOLLOW = {"softD":(.014,.024,.016),"firmD":(.014,.030,.016)}
+SPACE = {"spaceD","earlyD","easeD"}
+EARLY = {"earlyD","easeD"}
+FOLLOW.update(dict.fromkeys(SPACE,FOLLOW["softD"]))
 CASES.update(FOLLOW)
+
+
+def distance(history):
+    """Projected marker spacing in mm. Never used for strike authorization."""
+    if len(history)<3:
+        return None
+    frames = history[-3:]
+    stamp,receipt,_ = frames[-1]
+    vectors = []
+    for j,(s,r,points) in enumerate(frames):
+        if s!=stamp-40+20*j or not 0<=r-s<=45 or r>receipt:
+            return None
+        if not {"index","middle"}<=points.keys():
+            return None
+        v = np.array(points["middle"])-points["index"]
+        if v.shape!=(3,) or not np.isfinite(v).all():
+            return None
+        vectors.append(v)
+    velocity = np.clip((vectors[-1]-vectors[0])/40,-.1,.1)
+    return receipt,float(np.linalg.norm(vectors[-1]+velocity*(receipt-stamp+45)))
+
+
+def space(driver,t,a):
+    cue = driver.feedback.get("spacing")
+    target = 0.
+    if cue and 0<=1000*t-cue[0]<=30:
+        target = .019*ramp(22.-cue[1],0.,6.)*(ramp(t,6.26,.08)-ramp(t,6.68,.10))
+    old = getattr(driver,"middle_trim",0.)
+    driver.middle_trim = float(old+np.clip(target-old,-.00027,.00027))
+    a[3] += driver.middle_trim
+
+
+def advance(driver):
+    cue = driver.feedback.get("index_lead")
+    if driver.fan_shape not in EARLY or not cue:
+        return 0.
+    # More lead when the observed fingertip is still high and rearward.
+    _,_,_,y,h,v = cue
+    return .005*ramp(y,44.,1.6)*ramp(h-20*v,32.,1.6)
 
 
 def observe(history):
@@ -28,7 +70,9 @@ def observe(history):
 
 
 def apply(driver,t,a):
-    if 0 not in driver.ready:
+    if driver.fan_shape in SPACE:
+        space(driver,t,a)
+    if int(getattr(driver,"spec",{}).get("segment")=="hold13") not in driver.ready:
         return
     side,thrust,wrist = CASES[driver.fan_shape]
     cue = driver.feedback.get("index_motion")
@@ -55,5 +99,9 @@ def apply(driver,t,a):
         # Late speed information regulates take-up only after packet receipt.
         _,when,_,_,above,speed = update
         trim = float(np.clip(.15*(.05-speed)+.002*(above-31.),-.006,.006))
+        if driver.fan_shape in EARLY:
+            trim = float(np.clip(.003*(above-33.)-.18*speed,-.006,.003))
+            if driver.fan_shape=="easeD":
+                trim -= .009*ramp(speed,0.,.018)
         a[0] += trim*(ramp(t,(when+2)*.001,.018)-ramp(t,6.722,.032))
     a[16] -= wrist*support*(ramp(t,start,.05)-ramp(t,6.86,.10))

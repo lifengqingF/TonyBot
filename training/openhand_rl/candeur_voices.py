@@ -128,19 +128,28 @@ def score():
     return tuple(sorted(task,key=lambda c:c.on))
 
 
+def loaded(driver):
+    return driver.spec["segment"]=="hold13" and driver.fan_shape in index_approach.CASES
+
+
 def observe(driver,p,points):
     if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
-    if driver.spec["segment"]=="index13" and driver.fan_shape in index_approach.CASES:
+    if driver.spec["segment"] in ("index13","hold13") and driver.fan_shape in index_approach.CASES:
         motion = index_approach.observe(driver.feedback["survey"])
         driver.feedback["index_motion"] = motion
-        if motion and motion[0]==6620:
+        early = driver.fan_shape in index_approach.EARLY
+        if driver.fan_shape in index_approach.SPACE:
+            driver.feedback["spacing"] = index_approach.distance(driver.feedback["survey"])
+        if early and motion and motion[0]==6540:
+            driver.feedback["index_lead"] = motion
+        if motion and motion[0]==(6600 if early else 6620):
             driver.feedback["index_pickup"] = motion
-        if motion and motion[0]==6660:
+        if motion and motion[0]==(6640 if early else 6660):
             driver.feedback["index_fall"] = motion
-    if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and driver.spec["segment"]=="entry13":
-        estimator = descent.robust if driver.fan_shape in ("medianG","pairedG",*recovery.CASES) else descent.estimate
+    if loaded(driver) or (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and driver.spec["segment"]=="entry13":
+        estimator = descent.robust if loaded(driver) or driver.fan_shape in ("medianG","pairedG",*recovery.CASES) else descent.estimate
         cue = estimator(driver.feedback["survey"],round(driver.task[0].on*1000))
         if cue is not None:
             driver.feedback["descent"] = cue
@@ -210,18 +219,18 @@ def currents(driver,t):
         if driver.fan_shape in PICKUP and c.midi==79:
             width = PICKUP[driver.fan_shape]
             load = ramp(u+LEAD_G.get(driver.fan_shape,0.),-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
-        if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and c.midi==79 and driver.spec["segment"]=="entry13":
-            load,trim = descent.pickup("pairedG" if driver.fan_shape in recovery.CASES else driver.fan_shape,driver.feedback.get("descent"),u,end)
+        if c.midi==79 and (loaded(driver) or (driver.fan_shape in (*descent.PROFILES,*recovery.CASES) and driver.spec["segment"]=="entry13")):
+            load,trim = descent.pickup("pairedG" if loaded(driver) or driver.fan_shape in recovery.CASES else driver.fan_shape,driver.feedback.get("descent"),u,end)
             a[6] += trim
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
             tweak = driver.fan_shape in ("pairedG",*recovery.CASES) and c.midi==75 and driver.spec["segment"]=="entry13"
             load = ramp(u+.009*tweak,-.034-width*.71,width)-ramp(end-.007*tweak,-.108,.088)
-        if driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT:
+        if c.midi==74 and (loaded(driver) or driver.spec["segment"]=="index13") and driver.fan_shape in D5_LIFT:
             width = D5_LIFT[driver.fan_shape][1]
             if driver.fan_shape in D5_LOW:
                 gain = D5_LOW[driver.fan_shape][0]
-            advance = D5_EARLY.get(driver.fan_shape,0.)
+            advance = D5_EARLY.get(driver.fan_shape,0.)+index_approach.advance(driver)
             if driver.fan_shape in D5_SETTLE:
                 extra,at = D5_SETTLE[driver.fan_shape]
                 a[0] += extra*(ramp(u+advance,at,.034)-ramp(u,.036,.058))
@@ -301,7 +310,7 @@ def currents(driver,t):
             if driver.fan_shape in GUIDE:
                 a[3] += .018*enter
                 a[5] += .018*enter
-                if driver.spec["segment"]=="hold13":
+                if driver.spec["segment"]=="hold13" and not loaded(driver):
                     a[1] += .014*enter
                     a[7] -= .022*enter
             else:
@@ -318,14 +327,17 @@ def currents(driver,t):
     elif driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
-    if driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT and 0 in driver.ready:
+    if (loaded(driver) and 1 in driver.ready) or (driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT and 0 in driver.ready):
         a[16] += D5_LIFT[driver.fan_shape][0]*(ramp(t,6.68,.075)-ramp(t,7.60,.08))
-    if driver.spec["segment"]=="index13" and driver.fan_shape in index_approach.CASES:
+    if driver.spec["segment"] in ("index13","hold13") and driver.fan_shape in index_approach.CASES:
         index_approach.apply(driver,t,a)
     if driver.fan_shape=="free13":
         # Paired control. Keep score gates and support active but omit M7 flexion.
         a[6] = -.05
-    if driver.fan_shape in ALIGN:
+    if loaded(driver):
+        align(driver,t,a,"time78")
+        recovery.modify(driver,t,a,"time78")
+    elif driver.fan_shape in ALIGN:
         align(driver,t,a)
     if driver.fan_shape in recovery.CASES and driver.spec["segment"]=="entry13":
         recovery.modify(driver,t,a)
@@ -333,7 +345,8 @@ def currents(driver,t):
     return a
 
 
-def align(driver,t,a):
+def align(driver,t,a,profile=None):
+    profile = profile or driver.fan_shape
     # Survey is already validated by the synchronized three-view tracker.
     history = driver.feedback.get("survey",[])
     prev = getattr(driver,"lateral",np.zeros(3))
@@ -342,7 +355,7 @@ def align(driver,t,a):
         stamp,receipt,new = history[-1]
         oldstamp,_,old = history[-3]
         age = t*1000-stamp
-        if driver.fan_shape in SAMPLE and 0<=t*1000-receipt<=30:
+        if profile in SAMPLE and 0<=t*1000-receipt<=30:
             # Hold a command between valid exposures, never predict beyond receipt.
             age = receipt-stamp
         dt = stamp-oldstamp
@@ -351,13 +364,13 @@ def align(driver,t,a):
             velocity = np.clip((xy-old["little"][:2])/dt,-.10,.10)
             x,y = xy+velocity*age
             target = 46.5-1.2*ramp(t,4.89,.10)
-            if driver.fan_shape in SOFTEN:
-                offset = SOFTEN[driver.fan_shape]
+            if profile in SOFTEN:
+                offset = SOFTEN[profile]
                 target += offset*(ramp(t,4.77,.12)-ramp(t,8.44,.12))
             error = np.clip(target-x,-3.,6.)
-            goal = .001*np.array(ALIGN[driver.fan_shape])*error
+            goal = .001*np.array(ALIGN[profile])*error
             goal[2] *= np.clip((y-42.)/10.,0.,1.)
-    rate = .00045 if driver.fan_shape in FAST else .00012
+    rate = .00045 if profile in FAST else .00012
     driver.lateral = prev+np.clip(goal-prev,-rate,rate)
     a[[7,11,17]] += driver.lateral
 
