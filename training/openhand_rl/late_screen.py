@@ -6,10 +6,12 @@ from .descent_screen import run
 
 
 def batch(out,group,profile):
-    start = {"match":20316500,"fresh":20316600}[group]
+    start = {"ablate":20316500,"match":20316500,"fresh":20316600}[group]
     for seed in (start,start+1):
         for delay in ("20","40"):
             for g in (46,54,50):
+                if group=="ablate" and (g==50 or delay!=("20" if seed==start else "40")):
+                    continue
                 yield (out,"coastA_"+str(g),seed,"reference",delay,0,None,"impact"),profile,None
     if group=="fresh":
         for name,drag in (("easy",.85),("drag",1.15)):

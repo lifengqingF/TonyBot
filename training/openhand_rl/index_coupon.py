@@ -49,3 +49,14 @@ def test_cycle(k,damping=3.):
 if __name__=="__main__":
     with open(sys.argv[1],"x") as out:
         json.dump([test_cycle(k,d) for k,d in [(0.,3.),(K,3.),(.75*K,2.25),(1.25*K,3.75)]],out)
+
+
+def backing(xml):
+    # A scalar dead-zone elastic element inside the pad, no new routing or drive.
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml)
+    assert root.find('.//joint[@name="index_compression"]') is not None
+    spring = ET.SubElement(root.find("tendon"),"fixed",name="index_backing",
+                           stiffness=str(K),springlength=f"-1 {GAP}")
+    ET.SubElement(spring,"joint",joint="index_compression",coef="1")
+    return ET.tostring(root,encoding="unicode")

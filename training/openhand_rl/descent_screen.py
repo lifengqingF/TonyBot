@@ -125,7 +125,9 @@ def run(job,diagnostic=None,*,meter=None,fairlead=False,reversal=False,adjustmen
                 spec["patch"]["rear"] = True if mount=="rear" else mount
             break
     if carry:
-        spec["carry"] = carry
+        spec["carry"] = "rise" if carry=="coupon" else carry
+        if carry=="coupon":
+            spec["backing_test"] = True
     if little:
         spec["little"] = little
     setup = fixture("stage2",base)

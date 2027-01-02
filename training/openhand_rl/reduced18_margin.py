@@ -62,6 +62,11 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
             support = lambda xml: recessed(main_mount(xml))
         elif meter not in ("normal","loose","rough","withdraw","partial"):
             raise ValueError("unknown bench")
+    backing_test = bool(piece and piece.get("backing_test"))
+    if backing_test:
+        from .index_coupon import backing
+        bare_pad = support
+        support = lambda xml: backing(bare_pad(xml))
     duet = piece and piece.get("policy")=="duet"
     left = bool(piece and piece.get("mirror"))
     if left:
@@ -83,7 +88,7 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         config["assumed_boundary_mm"] = BOXES
     if support:
         config.update(profile=profile,branches=p.model.ntendon)
-        if p.model.ntendon!=44+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
+        if p.model.ntendon!=44+int(backing_test)+getattr(fixture,"extra",0) or p.model.nu!=18 or p.model.body_gravcomp.any():
             raise ValueError("unexpected coupled rig")
     m,d = p.model,p.data
     if fairlead:
