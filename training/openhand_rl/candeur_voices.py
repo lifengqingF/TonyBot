@@ -2,6 +2,7 @@
 import json
 import numpy as np
 from .semantic_candeur import SCORE,FINGERS,midi,ramp,FLEX
+from . import candeur_descent as descent
 from .piano import piano_geometry, BLACK_FRONT_M
 
 # Yaw, elbow support and little finger initial spread current.
@@ -70,6 +71,7 @@ PICKUP = {"riseA":.154,"riseB":.174,"riseC":.194}
 LEAD_G = {"leadG":.018,"leadH":.031}
 PICKUP.update(leadG=.154,leadH=.174)
 SOFTEN.update(dict.fromkeys(PICKUP,SOFTEN["glideH"]))
+SOFTEN.update(dict.fromkeys(descent.PROFILES,SOFTEN["glideH"]))
 SAMPLE.update(dict.fromkeys(SOFTEN,SAMPLE["trackB"]))
 FAST.update(SAMPLE)
 ALIGN.update(FAST)
@@ -118,6 +120,10 @@ def observe(driver,p,points):
     if driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         driver.feedback.setdefault("survey",[]).append([p.views[0].capture_ms,p.receipt_ms,
             {k:(np.asarray(v)*1000).tolist() for k,v in points.items()}])
+    if driver.fan_shape in descent.PROFILES and driver.spec["segment"]=="entry13":
+        cue = descent.estimate(driver.feedback["survey"],round(driver.task[0].on*1000))
+        if cue is not None:
+            driver.feedback["descent"] = cue
     if driver.fan_shape in TRACK and "middle" in points:
         driver.depth_reading = (p.views[0].capture_ms,1000*points["middle"][1])
         stamp,y = driver.depth_reading
@@ -184,6 +190,9 @@ def currents(driver,t):
         if driver.fan_shape in PICKUP and c.midi==79:
             width = PICKUP[driver.fan_shape]
             load = ramp(u+LEAD_G.get(driver.fan_shape,0.),-.14-.55*(width-.126),width)-ramp(end,-.108,.088)
+        if driver.fan_shape in descent.PROFILES and c.midi==79 and driver.spec["segment"]=="entry13":
+            load,trim = descent.pickup(driver.fan_shape,driver.feedback.get("descent"),u,end)
+            a[6] += trim
         if driver.fan_shape in SOFT and c.midi in (75,78):
             width = SOFT[driver.fan_shape][0]
             load = ramp(u,-.034-width*.71,width)-ramp(end,-.108,.088)
