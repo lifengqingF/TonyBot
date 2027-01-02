@@ -78,6 +78,9 @@ FAST.update(SAMPLE)
 ALIGN.update(FAST)
 FRONT = {"landA":(.36,.070,.19),"landB":(.48,.095,.25)}
 GUIDE = {"laneA":(.35,.01,.13),"laneB":(.40,.005,.10),"laneC":(.33,.018,.09)}
+D5_LIFT = {"d5a":(.065,.126),"d5b":(.100,.126),
+           "d5c":(.065,.154),"d5d":(.100,.154)}
+GUIDE.update(dict.fromkeys(D5_LIFT,GUIDE["laneC"]))
 FRONT.update(GUIDE)
 FLOAT13.update(dict.fromkeys([*ALIGN,"free13",*FRONT],FLOAT13["clear4"]))
 for name,(forward,stop,relief) in FLOAT13.items():
@@ -199,6 +202,9 @@ def currents(driver,t):
             width = SOFT[driver.fan_shape][0]
             tweak = driver.fan_shape in ("pairedG",*recovery.CASES) and c.midi==75 and driver.spec["segment"]=="entry13"
             load = ramp(u+.009*tweak,-.034-width*.71,width)-ramp(end-.007*tweak,-.108,.088)
+        if driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT:
+            width = D5_LIFT[driver.fan_shape][1]
+            load = ramp(u,-.14-.8*(width-.126),width)-ramp(end,-.108,.088)
         if c.name=="thumb":
             a[9] += .362*load
             a[10] += .65*load
@@ -291,6 +297,8 @@ def currents(driver,t):
     elif driver.spec["segment"] in ("probe","entry13","bar13","index13","hold13"):
         from .candeur_depth import sweep
         a[[12,14,11]] += sweep(t)
+    if driver.spec["segment"]=="index13" and driver.fan_shape in D5_LIFT and 0 in driver.ready:
+        a[16] += D5_LIFT[driver.fan_shape][0]*(ramp(t,6.68,.075)-ramp(t,7.60,.08))
     if driver.fan_shape=="free13":
         # Paired control. Keep score gates and support active but omit M7 flexion.
         a[6] = -.05
