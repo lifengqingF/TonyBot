@@ -137,6 +137,8 @@ def observe(driver,p,points):
         driver.feedback["index_motion"] = motion
         if motion and motion[0]==6620:
             driver.feedback["index_pickup"] = motion
+        if motion and motion[0]==6660:
+            driver.feedback["index_fall"] = motion
     if (driver.fan_shape in descent.PROFILES or driver.fan_shape in recovery.CASES) and driver.spec["segment"]=="entry13":
         estimator = descent.robust if driver.fan_shape in ("medianG","pairedG",*recovery.CASES) else descent.estimate
         cue = estimator(driver.feedback["survey"],round(driver.task[0].on*1000))
