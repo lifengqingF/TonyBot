@@ -357,8 +357,9 @@ def trial(seed,mode,beat,radius,cap,fault=None,loss=None,profile='original',fixt
         if head:
             from .optical_probe import Head,Controller
             imager = Head(m,pipe.provider.groups,seed+piece["patch"]["repeat"])
-            from .staged_probe import TwoLoads
-            calibration = (TwoLoads if piece["patch"].get("staged") else Controller)(pipe.cal)
+            from .staged_probe import TwoLoads,ShortReturn
+            kind = piece["patch"].get("staged")
+            calibration = (ShortReturn if kind=="short" else TwoLoads if kind else Controller)(pipe.cal)
         else:
             imager = PaintedFront(m,pipe.provider,seed+piece["patch"]["repeat"],corridor=corridor)
             calibration = Corridor(pipe.cal) if corridor else Ramp(pipe.cal)

@@ -24,3 +24,17 @@ class TwoLoads(Controller):
             target = -.05
         self.amps += float(np.clip(target-self.amps,-.005,.002))
         return self.amps
+
+
+class ShortReturn(TwoLoads):
+    """End the dwell early if motion is already optically resolved."""
+    returned = False
+
+    def current(self,ms,authorized):
+        if (ms>=7216 and self.trip is None and len(self.rows)>=5
+                and np.median([r[3] for r in self.rows[-5:]])>.30):
+            self.returned = True
+        if self.returned and authorized:
+            self.amps = max(-.05,self.amps-.004)
+            return self.amps
+        return super().current(ms,authorized)
